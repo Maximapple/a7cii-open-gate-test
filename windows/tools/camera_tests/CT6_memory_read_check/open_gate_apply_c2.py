@@ -222,6 +222,14 @@ DDX_NOTES = [
     "defect-pixel lookups (rect_h > 3958) to Sony's full-sensor 0x8000 BASE defect list; stock 16:9, S35, and still modes pass through untouched.",
     "OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).",
 ]
+# Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_c2_v1, contrib/a7cii/hbr): 160 av-cam.bin data sites, 0 code sites, 0 libmpr writes.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of hardware-proven ZV-E1 PR #38).
+HBR = step(19, "hbr_c2_v1", "higher bitrates (200/300 Mbps for 40 4K Long-GOP profiles, 23.98p/25p/29.97p: 160 av-cam.bin data sites, 0 code sites)")
+HBR_NOTES = [
+    "Higher bitrates (hbr_c2_v1): raises 40 4K Long-GOP movie profiles (XAVC HS 4K & XAVC S 4K at 23.98p, 25p, 29.97p) to 200 / 300 Mbps.",
+    "Use a fast SD card (V60 / V90) for sustained ~300 Mbps writes. Works standalone or with 3840x2560 open gate; refuses cleanly if 5.7K/6.9K/beyond-5.7K is applied.",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of hardware-proven ZV-E1 PR #38: 140M -> 299.5 Mbps).",
+]
 STATES["size-6912x2880"] = {
     "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
     "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
@@ -679,6 +687,69 @@ def ibisroll_standalone(argv):
     say("=" * 78)
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
+def hbr_standalone(argv):
+    """Standalone apply (--hbr-only) or putback (--hbr-putback or --hbr-only --putback) of hbr_c2_v1.
+    Ignores unrelated open-gate choices from the desktop window; respects --putback, --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = ("--putback" in argv) or ("--hbr-putback" in argv)
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([HBR]) if putback else [HBR]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back higher bitrates (hbr_c2_v1) on the Sony A7C II" if putback
+             else "Higher bitrates 200/300 Mbps (hbr_c2_v1) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY data bytes into av-cam.bin RAM (160 data sites, 0 code sites, 0 libmpr.so writes).")
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in HBR_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: higher bitrates (hbr_c2_v1) PUT BACK." if putback else "DONE: higher bitrates (hbr_c2_v1) APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
 
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
@@ -693,6 +764,10 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    if "--hbr-only" in sys.argv[1:] or "--hbr-putback" in sys.argv[1:]:
+        if "--hbr-only" in sys.argv[1:] and "--hbr-putback" in sys.argv[1:]:
+            raise SystemExit("--hbr-only and --hbr-putback do not go together. Nothing was sent.")
+        return hbr_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +804,9 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--hbr", action="store_true", help="higher bitrates (hbr_c2_v1): raise 40 4K Long-GOP profiles (23.98p/25p/29.97p) to 200/300 Mbps (4K open gate only; OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II)")
+    ap.add_argument("--hbr-only", action="store_true", help="apply (or with --putback, put back) only higher bitrates (hbr_c2_v1)")
+    ap.add_argument("--hbr-putback", action="store_true", help="put back higher bitrates (hbr_c2_v1) to stock")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -807,6 +885,11 @@ def main():
     if args.ibis_roll_lock:
         steps = steps + [IBISROLL]
         st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
+    if args.hbr:
+        if args.real57 or args.size:
+            raise SystemExit("--hbr goes with 4K open gate (3840x2560) or standalone --hbr-only (5.7K / 6.9K / beyond-5.7K already raise 100M settings to 300 Mbps). Nothing was sent.")
+        steps = steps + [HBR]
+        st = dict(st, notes=st["notes"] + HBR_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
