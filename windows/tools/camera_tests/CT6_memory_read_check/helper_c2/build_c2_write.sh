@@ -35,6 +35,7 @@ MPS=(ogfile2560_hs_s_c2_v1 ogfile57r300_c2_v1 ogfile57_c2_v1 ogfile2560_hs_s_c2_
 MPS+=(ogfilesi2560_c2_v1 ogfilesi57_c2_v1 ogfilesih57p1_c2_v1 ogfilesih2560p1_c2_v1)
 if [ -f expected_mp_lcdcycle_c2_v1.h ]; then MPS+=(lcdcycle_c2_v1); fi
 if [ -f expected_mp_hevc25_c2_v1.h ]; then MPS+=(hevc25_c2_v1); fi      # 2026-12-01: XAVC S 4K 4:2:2 as HEVC, appFw.so's two code words (modding/OGHEVC25_PORT.md)
+if [ -f expected_mp_hbr_c2_v1.h ]; then MPS+=(hbr_c2_v1); fi            # Higher bitrates 200/300 Mbps for 4K Long-GOP (contrib/a7cii/hbr/build_hbr.py)
 for D in "${MPS[@]}"; do
   for L in 19 20; do
     "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")

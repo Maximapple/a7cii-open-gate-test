@@ -1,0 +1,7 @@
+=== Emulation of hbr_c2_v1 (libJit_c2_level19_hbr_c2_v1.so / libJit_c2_level20_hbr_c2_v1.so) ===
+PASS A1 profile check: 40 4K Long-GOP profiles (16 high 300M, 24 mid/low 200M; 23.98p, 25p, 29.97p), 160 av-cam.bin data sites (0 code sites), 5.7K crosscheck 60/60 identical
+PASS B1 (stock): level 19 apply (160 sites, 0 libmpr writes), re-apply no-op, level 20 putback bit-exact, re-putback no-op
+PASS B1 (with ogfile2560_hs_s_c2_v2 applied): level 19 apply (160 sites, 0 libmpr writes), re-apply no-op, level 20 putback bit-exact, re-putback no-op
+PASS B2 refusals: 5.7K/6.9K/beyond-5.7K conflicts + all 204/204 guard/site 1-bit flips refused with 0 writes
+PASS B3 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact (apply & putback)
+ALL PASS

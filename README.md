@@ -200,6 +200,7 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
 | **4-Axis Anamorphic IBIS Roll Lock**: disables Roll axis IBIS compensation while keeping Pitch, Yaw, X, and Y active (`ibisroll_c2_v1`, 5 words in `cpapp-b.bin` RAM; offline-emulated only) | `ibisroll_apply.cmd` / `.command` / `.sh`, or `--ibisroll-only` / `--ibis-roll-lock` | same mechanism ran on ZV-E1 / FX3 |
+| **Higher bitrates 200 / 300 Mbps (4K Long-GOP)**: raises 40 XAVC HS 4K & XAVC S 4K profiles (23.98p, 25p, 29.97p) to 200 / 300 Mbps (`hbr_c2_v1`: 160 `av-cam.bin` data sites, 0 code sites; works standalone or with 3840x2560 open gate; offline-emulated only, NOT yet run on an A7C II) | `hbr_apply.cmd` / `.command` / `.sh`, or `--hbr` with 4K open gate (`hbr_putback.*` or `--hbr-putback` puts it back) | hardware-proven on ZV-E1 2.02 (PR #38: 140M -> 299.5 Mbps) |
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
 

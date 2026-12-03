@@ -164,6 +164,12 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_c2_v1, contrib/a7cii/hbr): 160 av-cam.bin data sites, 0 code sites, 0 libmpr writes.
+# OFFLINE-EMULATED ONLY (ALL PASS in Unicorn ARM64); NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of hardware-proven ZV-E1 PR #38).
+PINS.update({
+    (19, "hbr_c2_v1"): "6893922b9c10ba5e535e3ad9a8861badcfa774f4848cc2c13f588022b529fe4e",
+    (20, "hbr_c2_v1"): "6beb77336824b31675897837def8151ca56391038aac99e362ef00a475e75b5e",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
