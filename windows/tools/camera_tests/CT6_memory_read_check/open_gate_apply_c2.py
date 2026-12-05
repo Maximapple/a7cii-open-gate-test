@@ -679,6 +679,85 @@ def ibisroll_standalone(argv):
     say("=" * 78)
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
+BATTPCT_CHECK = (36, "battpct_c2_v1", P.PINS[(36, "battpct_c2_v1")], "level3638",
+                 "check (read-only) battpct_c2_v1: appFw.so ELF header, 12 guards, 20 sites (12 pct + 8 caution); no write")
+BATTPCT_APPLY = (37, "battpct_c2_v1", P.PINS[(37, "battpct_c2_v1")], "level3638",
+                 "apply battpct_c2_v1 (third-party battery % display & non-InfoLITHIUM caution suppression in appFw.so; offline-emulated only)")
+BATTPCT_PUTBACK = (38, "battpct_c2_v1", P.PINS[(38, "battpct_c2_v1")], "level3638",
+                   "put back battpct_c2_v1 (restore 20 battery pct / caution instructions in appFw.so)")
+BATTPCT_NOTES = [
+    "Third-party battery % & caution suppression (battpct_c2_v1, 20 sites in appFw.so RAM): enables battery % display",
+    "in translator_battery_* and suppresses non-InfoLITHIUM caution popups when auth_state == 4 (low-battery warnings intact).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 battpct_zv_v1).",
+]
+
+
+def battpct_standalone(mode, argv):
+    """Standalone third-party battery % & caution check / apply / put back (battpct_c2_v1)."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    replug = "--replug" in argv or mode == "putback"
+    steps = [BATTPCT_CHECK] if mode == "check" else ([BATTPCT_PUTBACK] if mode == "putback" else [BATTPCT_APPLY])
+    title = ("Sony A7C II (firmware %s) — third-party battery %% check (read-only)" % FIRMWARE if mode == "check"
+             else "Sony A7C II (firmware %s) — put back third-party battery %% / caution fix" % FIRMWARE if mode == "putback"
+             else "Sony A7C II (firmware %s) — third-party battery %% display & caution off (offline-emulated)" % FIRMWARE)
+    if "--selftest" in argv:
+        return offline("--selftest", steps, one=not replug)
+    if "--dry-run" in argv:
+        return offline("--dry-run", steps, one=not replug)
+    say(title)
+    say("-" * 78)
+    say()
+    if mode == "check":
+        say("This is READ-ONLY (zero memory writes): checks appFw.so ELF header, 12 guards, and 20 sites.")
+    else:
+        say("This writes TEMPORARY bytes into appFw.so in the camera's RAM (not flash, not settings).")
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in BATTPCT_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+    say()
+    say("=" * 78)
+    say("DONE: third-party battery % check complete (read-only)." if mode == "check"
+        else "DONE: third-party battery % / caution fix PUT BACK." if mode == "putback"
+        else "DONE: third-party battery % display & caution suppression APPLIED (RAM only).")
+    say("=" * 78)
+    if mode != "check":
+        say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
 
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
@@ -693,6 +772,12 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    bp_flags = [f for f in ("--battpct-check", "--battpct-only", "--battpct-putback") if f in sys.argv[1:]]
+    if bp_flags:
+        if len(bp_flags) > 1:
+            raise SystemExit("Use only one of --battpct-check, --battpct-only, --battpct-putback. Nothing was sent.")
+        mode = "check" if bp_flags[0] == "--battpct-check" else ("putback" if bp_flags[0] == "--battpct-putback" else "apply")
+        return battpct_standalone(mode, sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +814,7 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--batt-pct", action="store_true", help="third-party battery %% display & non-InfoLITHIUM caution suppression (battpct_c2_v1, appFw.so RAM)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -807,6 +893,9 @@ def main():
     if args.ibis_roll_lock:
         steps = steps + [IBISROLL]
         st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
+    if args.batt_pct:
+        steps = steps + [BATTPCT_APPLY]
+        st = dict(st, notes=st["notes"] + BATTPCT_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")

@@ -200,6 +200,7 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
 | **4-Axis Anamorphic IBIS Roll Lock**: disables Roll axis IBIS compensation while keeping Pitch, Yaw, X, and Y active (`ibisroll_c2_v1`, 5 words in `cpapp-b.bin` RAM; offline-emulated only) | `ibisroll_apply.cmd` / `.command` / `.sh`, or `--ibisroll-only` / `--ibis-roll-lock` | same mechanism ran on ZV-E1 / FX3 |
+| **Third-party battery % & caution suppression**: enables battery % display and suppresses non-InfoLITHIUM caution popups on third-party batteries (`battpct_c2_v1`, 20 instructions in `appFw.so` RAM; offline-emulated only) | `battpct_apply.cmd` / `.command` / `.sh`, or `--battpct-only` / `--batt-pct` | ZV-E1 `battpct_zv_v1` port |
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
 
