@@ -131,6 +131,27 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "Third-party battery % & caution check (read-only)",
+   "args": [
+    "--battpct-check"
+   ],
+   "text": "READ-ONLY check (level 36) for battpct_c2_v1: verifies appFw.so ELF header, 12 guards, and 20 sites. Zero writes."
+  },
+  {
+   "name": "Third-party battery % & caution off (untested on A7C II)",
+   "args": [
+    "--battpct-only"
+   ],
+   "text": "RAM-only appFw.so step (battpct_c2_v1, level 37): enables third-party battery % display and suppresses non-InfoLITHIUM caution popups (low-battery warnings intact). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back third-party battery % & caution fix",
+   "args": [
+    "--battpct-putback"
+   ],
+   "text": "Put back battpct_c2_v1 (level 38): restores 20 appFw.so battery instructions to stock. A cold boot does the same."
   }
  ],
  "choices": [
@@ -265,6 +286,14 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Third-party battery % & caution off (untested on A7C II)",
+   "args": [
+    "--batt-pct"
+   ],
+   "default": false,
+   "text": "One RAM-only step in appFw.so (battpct_c2_v1, level 37; putback level 38): shows battery % and suppresses non-InfoLITHIUM caution popups on third-party batteries. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +305,7 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--batt-pct",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

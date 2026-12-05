@@ -164,6 +164,14 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# battpct_c2_v1 (contrib/a7cii/battpct): third-party battery percentage display & non-InfoLITHIUM caution suppression
+# in appFw.so RAM (20 sites + 12 guards via PB_H, levels 36/37/38).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 battpct_zv_v1).
+PINS.update({
+    (36, "battpct_c2_v1"): "c1e0603a5f2ef7f973c4bfd437a8203213a542713a3dea61ca79a3fdcd23c1f4",
+    (37, "battpct_c2_v1"): "1c24f518d748dfca1df3f16bb757390b9c4d1b806b55390952e075304490e578",
+    (38, "battpct_c2_v1"): "95218080187c272c8596a18175d159b7b3c56f8b8f8c1d4bc9d078b1204ee65a",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
