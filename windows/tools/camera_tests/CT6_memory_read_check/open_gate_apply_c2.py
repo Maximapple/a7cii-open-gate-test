@@ -335,6 +335,9 @@ def outcome(folder, facts_key):
         return False, "the camera gave no complete result", sha
     if f.get("undo_incomplete"):
         return False, "A STEP FAILED AND ITS UNDO DID NOT COMPLETE", sha
+    if facts_key == "level18":
+        v = f.get("verdict")
+        return (v in ("READY", "APPLIED"), "verdict: %s" % (v or "UNKNOWN"), sha)
     if f.get("done"):
         return True, "done", sha
     if f.get("nothing_to_do"):
@@ -679,6 +682,86 @@ def ibisroll_standalone(argv):
     say("=" * 78)
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
+CARDSPEED400_CHECK = (18, "cardspeed400_c2_v1", P.PINS[(18, "cardspeed400_c2_v1")], "level18",
+                      "check (read-only) cardspeed400_c2_v1: libmpr.so ELF header, 636B code guard, 2x120B table guards, 2 code + 8 data sites")
+CARDSPEED400_APPLY = (19, "cardspeed400_c2_v1", P.PINS[(19, "cardspeed400_c2_v1")], "level1920",
+                      "apply cardspeed400_c2_v1 (tiered V30/V60 safe card-speed cap <= 400 Mbps in libmpr.so; offline-emulated only)")
+CARDSPEED400_PUTBACK = (20, "cardspeed400_c2_v1", P.PINS[(20, "cardspeed400_c2_v1")], "level1920",
+                        "put back cardspeed400_c2_v1 (restore 8 table bytes first, then 2 libmpr.so instructions)")
+CARDSPEED400_NOTES = [
+    "Tiered card-speed cap <= 400 Mbps (cardspeed400_c2_v1): allows single-card <= 400 Mbps recording (XAVC HS/S 4K up to 280M/300M,",
+    "XAVC S-I HD 89M-222M, XAVC S-I 4K 24p/25p/30p 240M-300M) on V30/V60 cards while keeping 500M-1200M, S&Q 120p, and dual-slot blocked.",
+    "OFFLINE-EMULATED ONLY (71/71 Unicorn RateCheck cases pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE.",
+    "If a card cannot keep up physically, recording stops cleanly. Disjoint from cardspeed_c2_v1.",
+]
+
+
+def cardspeed400_standalone(mode, argv):
+    """Standalone tiered card-speed check / apply / putback (cardspeed400_c2_v1)."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    replug = "--replug" in argv or mode == "putback"
+    steps = [CARDSPEED400_CHECK] if mode == "check" else ([CARDSPEED400_PUTBACK] if mode == "putback" else [CARDSPEED400_APPLY])
+    title = ("Sony A7C II (firmware %s) — tiered card-speed cap <=400M check (read-only)" % FIRMWARE if mode == "check"
+             else "Sony A7C II (firmware %s) — put back tiered card-speed cap <=400M" % FIRMWARE if mode == "putback"
+             else "Sony A7C II (firmware %s) — tiered card-speed cap <=400M (offline-emulated)" % FIRMWARE)
+    if "--selftest" in argv:
+        return offline("--selftest", steps, one=not replug)
+    if "--dry-run" in argv:
+        return offline("--dry-run", steps, one=not replug)
+    say(title)
+    say("-" * 78)
+    say()
+    if mode == "check":
+        say("This is READ-ONLY (zero memory writes): checks libmpr.so's ELF header, 636B code guard, 2x120B table guards, and 10 sites.")
+    else:
+        say("This writes TEMPORARY bytes into libmpr.so in the camera's RAM (not firmware, not settings).")
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in CARDSPEED400_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+    say()
+    say("=" * 78)
+    say("DONE: tiered card-speed <=400M check complete (read-only)." if mode == "check"
+        else "DONE: tiered card-speed <=400M PUT BACK." if mode == "putback"
+        else "DONE: tiered card-speed <=400M APPLIED (RAM only).")
+    say("=" * 78)
+    if mode != "check":
+        say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
 
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
@@ -693,6 +776,12 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    cs400_flags = [f for f in ("--cardspeed400-check", "--cardspeed400-only", "--cardspeed400-putback") if f in sys.argv[1:]]
+    if cs400_flags:
+        if len(cs400_flags) > 1:
+            raise SystemExit("Use only one of --cardspeed400-check, --cardspeed400-only, --cardspeed400-putback. Nothing was sent.")
+        mode = "check" if cs400_flags[0] == "--cardspeed400-check" else ("putback" if cs400_flags[0] == "--cardspeed400-putback" else "apply")
+        return cardspeed400_standalone(mode, sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +818,7 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--cardspeed400", action="store_true", help="tiered V30/V60 safe card-speed cap <= 400 Mbps (cardspeed400_c2_v1, libmpr.so)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -807,6 +897,9 @@ def main():
     if args.ibis_roll_lock:
         steps = steps + [IBISROLL]
         st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
+    if args.cardspeed400:
+        steps = steps + [CARDSPEED400_APPLY]
+        st = dict(st, notes=st["notes"] + CARDSPEED400_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")

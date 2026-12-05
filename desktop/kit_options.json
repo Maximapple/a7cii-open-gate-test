@@ -131,6 +131,27 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "Tiered card-speed <=400M check (read-only)",
+   "args": [
+    "--cardspeed400-check"
+   ],
+   "text": "READ-ONLY check (level 18) for cardspeed400_c2_v1: verifies libmpr.so ELF header, 636B code guard, 2x120B table guards, and 10 sites. Zero writes."
+  },
+  {
+   "name": "Tiered card-speed cap <= 400 Mbps (untested on A7C II)",
+   "args": [
+    "--cardspeed400-only"
+   ],
+   "text": "RAM-only libmpr.so step (cardspeed400_c2_v1): allows <= 400 Mbps modes (4K up to 280M/300M, S-I HD, S-I 4K 24p/25p/30p 240M-300M) on V30/V60 cards while keeping 500M-1200M/S&Q 120p/dual-slot blocked. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back tiered card-speed cap <= 400 Mbps",
+   "args": [
+    "--cardspeed400-putback"
+   ],
+   "text": "Put back cardspeed400_c2_v1 (level 20): restores the 8 table bytes first, then the 2 libmpr.so instructions. A cold boot does the same."
   }
  ],
  "choices": [
@@ -265,6 +286,14 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Tiered card-speed cap <= 400 Mbps (untested on A7C II)",
+   "args": [
+    "--cardspeed400"
+   ],
+   "default": false,
+   "text": "One RAM-only step in libmpr.so (cardspeed400_c2_v1, level 19; putback level 20): allows single-card <= 400 Mbps modes on V30/V60 cards while keeping 500M-1200M, S&Q 120p, and dual-slot blocked. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +305,7 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--cardspeed400",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
