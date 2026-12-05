@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "design": "brightmag_c2_v1",
+ "build": "a7cii_201",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "title": "Unlock Focus Magnifier during Bright Monitoring (volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+ },
+ "patches": [
+  {
+   "id": "FM-bright-mag",
+   "binary": "appFw.so",
+   "kind": "FM-rodata",
+   "function": "feature_manager::exclusive_focus_mag_during_bright_monitoring",
+   "getter_va": "0x179859c",
+   "caller_va": "0x1af9c1c",
+   "file_off": "0x370fc20",
+   "va": "0x370fc20",
+   "length": 4,
+   "old": "01000000",
+   "new": "00000000",
+   "note": "Clear TYPE_EXCLUSION (1 -> 0) for A7C II (index 16) so caller at 0x1af9c1c opens Focus Magnifier even when Bright Monitoring is active."
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x179859c",
+   "va": "0x179859c",
+   "length": 16,
+   "bytes": "402102f001b085b9a0fb00f000802f91",
+   "note": "exclusive_focus_mag_during_bright_monitoring getter"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1af9c18",
+   "va": "0x1af9c18",
+   "length": 16,
+   "bytes": "51902894607af29780000035e00314aa",
+   "note": "Focus Magnifier caller decision sequence"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x370fc10",
+   "va": "0x370fc10",
+   "length": 16,
+   "bytes": "00000000000000000000000001000000",
+   "note": "pre-site 16B feature_manager table row"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x370fc24",
+   "va": "0x370fc24",
+   "length": 16,
+   "bytes": "00000000000000000000000001000000",
+   "note": "post-site 16B feature_manager table row"
+  }
+ ]
+}

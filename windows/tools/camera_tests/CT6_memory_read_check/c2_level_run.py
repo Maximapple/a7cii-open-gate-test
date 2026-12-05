@@ -164,6 +164,14 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# brightmag_c2_v1 (contrib/a7cii/brightmag): Unlock Focus Magnifier during Bright Monitoring by clearing
+# feature_manager::exclusive_focus_mag_during_bright_monitoring index 16 (PRODUCT_MODEL_PP) in appFw.so .rodata.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 brightmag_zv_v1).
+PINS.update({
+    (36, "brightmag_c2_v1"): "e9201e716cc280a6a62f1e3acbfec070b88303494b2a3a04bb9219d7ff8f085d",
+    (37, "brightmag_c2_v1"): "4231cb3a8801e4885b6f1314d2a1a726e7650869bfe1a5196a3b8338e93fb8dc",
+    (38, "brightmag_c2_v1"): "8a52a07fb6caa4e6fafc5a101978c8d04c7d7570fc267a391b60af5a52f44d15",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

@@ -131,6 +131,27 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "Bright Monitoring Focus Magnifier check (read-only)",
+   "args": [
+    "--brightmag-check"
+   ],
+   "text": "READ-ONLY check (level 36) for brightmag_c2_v1: verifies appFw.so ELF header, 5 guards, and 1 .rodata site. Zero writes."
+  },
+  {
+   "name": "Focus Magnifier during Bright Monitoring only (untested on A7C II)",
+   "args": [
+    "--brightmag-only"
+   ],
+   "text": "RAM-only appFw.so step (brightmag_c2_v1, level 37): unlocks Focus Magnifier while Bright Monitoring is active (4 bytes in feature_manager table). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back Bright Monitoring Focus Magnifier unlock",
+   "args": [
+    "--brightmag-putback"
+   ],
+   "text": "Put back brightmag_c2_v1 (level 38): restores feature_manager Bright Monitoring exclusion word in appFw.so. A cold boot does the same."
   }
  ],
  "choices": [
@@ -265,6 +286,14 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Focus Magnifier during Bright Monitoring (untested on A7C II)",
+   "args": [
+    "--bright-mag"
+   ],
+   "default": false,
+   "text": "One RAM-only step in appFw.so (brightmag_c2_v1, level 37; putback level 38): unlocks Focus Magnifier while Bright Monitoring is active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +305,7 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--bright-mag",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
