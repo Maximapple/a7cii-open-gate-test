@@ -164,6 +164,14 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# cardspeed400_c2_v1 (contrib/a7cii/cardspeed400): tiered V30/V60 safe card-speed cap (<= 400 Mbps allowed on slower cards;
+# 500M-1200M remain blocked by RateCheck::GetMediaTransferRateInh in libmpr.so). Disjoint from cardspeed_c2_v1.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (port of ZV-E1 cardspeed400).
+PINS.update({
+    (18, "cardspeed400_c2_v1"): "17b8714954423828ed05e64e09a0322b0c17e126393b7c9170b6543cc4c63dbc",
+    (19, "cardspeed400_c2_v1"): "631dfffc436426c3bde51f11b6eacca00006b70430d6bc012678f8ee615aed56",
+    (20, "cardspeed400_c2_v1"): "2fda7cfc302558e1d12d0df5a1e94494d9f8637abcb0eed109a43637a6e39a62",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

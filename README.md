@@ -200,6 +200,7 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
 | **4-Axis Anamorphic IBIS Roll Lock**: disables Roll axis IBIS compensation while keeping Pitch, Yaw, X, and Y active (`ibisroll_c2_v1`, 5 words in `cpapp-b.bin` RAM; offline-emulated only) | `ibisroll_apply.cmd` / `.command` / `.sh`, or `--ibisroll-only` / `--ibis-roll-lock` | same mechanism ran on ZV-E1 / FX3 |
+| **Tiered card-speed cap <= 400 Mbps**: allows `<= 400M` modes (up to 4K 280M/300M + S-I 4K 24p/25p/30p) on V30/V60 cards while keeping `500M–1200M`/S&Q 120p/dual-slot blocked (`cardspeed400_c2_v1`, offline-emulated only) | `cardspeed400_apply.cmd` / `.command` / `.sh`, or `--cardspeed400-only` / `--cardspeed400` | ZV-E1 `cardspeed400` port |
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
 

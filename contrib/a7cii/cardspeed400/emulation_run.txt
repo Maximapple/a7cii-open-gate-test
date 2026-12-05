@@ -1,0 +1,16 @@
+PASS  level 18 read-only on stock: READY, 10 STOCK sites, 0 writes
+PASS  RateCheck::GetMediaTransferRateInh stock semantics verified in Unicorn
+PASS  level 19 apply: 10 writes in order (2 code then 8 data)
+PASS  in-memory ELF-patched libmpr.so passes Unicorn RateCheck (<=400M allowed, 500M-1200M/0x400 blocked)
+PASS  level 19 idempotency: NOTHING TO DO, 0 writes
+PASS  level 18 on patched process: APPLIED, 10 TARGET sites
+PASS  level 20 putback: 10 writes in reverse order, stock restored bit-for-bit
+PASS  libJit_c2_level18_cardspeed400_c2_v1.so: cardspeed_c2_v1 site 0x105810 conflict refused with 0 writes
+PASS  libJit_c2_level19_cardspeed400_c2_v1.so: cardspeed_c2_v1 site 0x105810 conflict refused with 0 writes
+PASS  libJit_c2_level20_cardspeed400_c2_v1.so: cardspeed_c2_v1 site 0x105810 conflict refused with 0 writes
+PASS  level 19 data table guard mismatch: refused with 0 writes
+PASS  level 19 ELF header mismatch: refused with 0 writes
+PASS  level 19 foreign site byte: refused with 0 writes
+PASS  level 19 rollback on unseen write #5: restores stock bit-for-bit
+PASS  level 19 rollback on EIO write #5: restores stock bit-for-bit
+ALL 15 UNICORN CHECKS PASSED.

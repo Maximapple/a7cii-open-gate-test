@@ -46,6 +46,9 @@ class DesignAdapter:
         if not facts.get("complete"):
             return False, "the camera gave no complete result", False
         f = facts.get(step[3]) or {}
+        if step[3] == "level18":
+            v = f.get("verdict")
+            return (v in ("READY", "APPLIED"), "verdict: %s" % (v or "UNKNOWN"), False)
         if f.get("undo_incomplete"):
             return False, "A STEP FAILED AND ITS UNDO DID NOT COMPLETE", True
         if f.get("done"):
