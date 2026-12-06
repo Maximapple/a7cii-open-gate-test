@@ -156,6 +156,20 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# Cine EI bundle (contrib/a7cii/cineei): cineei2_c2_v1 (RX cave 0x0164c008, undo 0x09882000), ceiiso_c2_v1 (PP class-map slot 0x5ce7238),
+# bkclamp3_c2_v1 (Backup_write PLT clamp cave 0x0164d010, slots 0x09882200/0x09882208). Levels 36 check, 37 apply, 38 putback.
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
+PINS.update({
+    (36, "cineei2_c2_v1"): "5995e36027f2f79299364cde71ce8a525c3b8c91397c13d5d5ded670b098c3dd",
+    (37, "cineei2_c2_v1"): "5b3951859ff59d7db480c20cd57371bab468cc82f65a5bd5cdbcce91acb3cd4b",
+    (38, "cineei2_c2_v1"): "1ac094f699499b7e2449e10354ca480069f0599bef346e8624e6f1130c481951",
+    (36, "ceiiso_c2_v1"): "bae2b60450ea73821ebaef0ace98de32dc013dccd09d5b381588110dea376463",
+    (37, "ceiiso_c2_v1"): "31f3f75a7d7a885fecd6eb4ad84b200d9d85e5ba368ef59dc0e2f085d41aa60f",
+    (38, "ceiiso_c2_v1"): "2cbb2335684d31a81fe9cb754aebf16ac6d63228b52d1596172e287fc67b7805",
+    (36, "bkclamp3_c2_v1"): "4046d78d8300f6780b1be6022b3484fb788db03c844080d114b0eb7c3aedce37",
+    (37, "bkclamp3_c2_v1"): "1929eeceb69ba4b4146eb336e91b40f09efdb073ed5284d08b730dedb8dffb5a",
+    (38, "bkclamp3_c2_v1"): "a7478be4b3de7016b802130c766b1855efb69b4a50d8a3fc25d609a79d29b15b",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
