@@ -15,6 +15,7 @@ Every stock byte is compared with the 2.01 files here. gen_expected.py is not us
 """
 import hashlib
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -22,13 +23,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "helper"
 ROOT = HERE.parents[2]
-EX = ROOT / "work/extracted/a7c2_201/0700_part_image/dev"
+EX = Path(os.environ["C2_FW_ROOT"]) if os.environ.get("C2_FW_ROOT") else (ROOT / "work/extracted/a7c2_201/0700_part_image/dev")
 DES = ROOT / "modding/designs"
 sys.path.insert(0, str(ROOT / "build"))
-import parse_dmmcfg  # noqa: E402
+
+
+def fw_bytes(rel):
+    p = EX / rel
+    if p.is_file():
+        return p.read_bytes()
+    parts = Path(rel).parts
+    alt = EX / (parts[0] + "_unpacked") / Path(*parts[1:])
+    return alt.read_bytes()
+
 
 BASE = 0x108000
-IMAGE = (EX / "nflasha8/cpapp-b.bin").read_bytes()
+IMAGE = fw_bytes("nflasha8/cpapp-b.bin")
 IMAGE_END = BASE + len(IMAGE)
 AV_SHIFT = 0xDF50
 DESC, UNIT, CLIP, COMB = 0x38393C + AV_SHIFT, 0x38389C + AV_SHIFT, 0x38F710, 0x2D32B8 - 0x57B0
@@ -72,6 +82,7 @@ def sites_header(name):
 
 def dmm_header(name="dmmwb4688_c2_v1"):
     """gen_expected.py --dmm with this build's DmmCfg.bin, RAM copy and groups (0x8c steer, 0x8d grow)."""
+    import parse_dmmcfg  # noqa: E402
     design = json.loads((DES / f"{name}.json").read_text(encoding="utf8"))
     assert design["build"] == "a7c2_201"
     cfg = parse_dmmcfg.Config(parse_dmmcfg.find_file("a7c2_201"), "a7c2_201")
@@ -124,7 +135,12 @@ FIT = (0x1F8F48, 0x1F8F8C)
 FRAMES = ((0xEC4310, 0xEC4388), (0xEC4388, 0xEC4400), (0xEC4400, 0xEC4478))
 WORD_REGIONS = {"outsz2560_c2_v1": ((SIZE_TABLE,), ()),
                 "og57cp_c2_v3": ((SIZE_TABLE, SETTING, ID_ROWS), ((0x1A533AC, 0x1A533BC), KEY_LISTS)),
-                "lcdfill_c2_v2": ((FIT,) + FRAMES, ((0x1F8EF8, 0x1F8F8C),))}
+                "lcdfill_c2_v2": ((FIT,) + FRAMES, ((0x1F8EF8, 0x1F8F8C),)),
+                # Video noise reduction control levers (CamNrv 3DNR bypass, CAMNRS spatial NR bypass, LIM28 bypass)
+                "nrvoff_c2_v1": (((0x1A53450, 0x1A53454),), ((0x4BE6B0, 0x4BE6BE), (0x1A5344C, 0x1A53458))),
+                "nrsoff_c2_v1": (((0x2041DA0, 0x2041DA4),), ((0x934434, 0x93443C), (0x38C22A, 0x38C22E), (0x396640, 0x396648), (0x2041DA4, 0x2041DA8))),
+                "lim28off_c2_v1": (((0x2041DA0, 0x2041DA4),), ((0x934434, 0x93443C), (0x38C22A, 0x38C22E), (0x396640, 0x396648), (0x2041DA4, 0x2041DA8))),
+                "nrslim28off_c2_v1": (((0x2041DA0, 0x2041DA4),), ((0x934434, 0x93443C), (0x38C22A, 0x38C22E), (0x396640, 0x396648), (0x2041DA4, 0x2041DA8)))}
 # 2026-12-01 (session BEYOND; build/build_og_beyond57k.py): the beyond-5.7K output designs are og57cp_c2_v3's with the output size and, from 6144x4096
 # up, the size fields of the three unit records of key 0x5f2 (records at 0x257d124 + 0x14 x n; the key word at +8): sites the size fields, guards the key
 # and the attributes with the next record's first word.
@@ -144,12 +160,10 @@ def words_header(name):
     within = lambda a, n, regions: any(lo <= a and a + n <= hi for lo, hi in regions)
     assert sites and all(len(o) == len(n) == 4 and o != n and a % 4 == 0 and within(a, 4, site_regions) for a, o, n in sites)
     assert guards and all(0 < len(b) <= 16 and within(a, len(b), site_regions + guard_only) for a, b in guards)
-    for a, o, _ in sites:                                  # words inside the loaded image: the file's bytes
-        if BASE <= a < IMAGE_END:
-            assert IMAGE[a - BASE:a - BASE + 4] == o
+    for a, o, _ in sites:                                  # words inside the loaded image: the file's bytes (or zero in BSS)
+        assert (IMAGE[a - BASE:a - BASE + 4] == o) if (BASE <= a < IMAGE_END) else (o == b"\0" * 4)
     for a, b in guards:
-        if BASE <= a < IMAGE_END:
-            assert IMAGE[a - BASE:a - BASE + len(b)] == b
+        assert (IMAGE[a - BASE:a - BASE + len(b)] == b) if (BASE <= a < IMAGE_END) else (b == b"\0" * len(b))
     assert not any(a < sa + 4 and sa < a + len(b) for a, b in guards for sa, _, _ in sites), "a guard overlaps a site"
     out = [HEAD % name, "/* Words of the coprocessor's RAM tables (cpapp-b.bin 2.01): %d site(s), %d guard(s). */" % (len(sites), len(guards)),
            '#define WORDS_DESIGN "%s"' % name, "struct ram_word { u32 address; u8 stock[4]; u8 changed[4]; };", "static const struct ram_word ram_words[] = {"]
@@ -158,7 +172,8 @@ def words_header(name):
             "struct ram_guard { u32 address; u32 len; u8 bytes[16]; };", "static const struct ram_guard ram_guards[] = {"]
     out += ["    { 0x%x, %d, { %s } }," % (a, len(b), hx(b.ljust(16, b"\0"))) for a, b in guards]
     out += ["};"]
-    (OUT / f"expected_words_{name}.h").write_text("\n".join(out) + "\n", encoding="utf8", newline="\n")
+    with open(OUT / f"expected_words_{name}.h", "w", encoding="utf8", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
     return len(sites), len(guards)
 
 
@@ -316,6 +331,10 @@ def mp_hevc25_header(name="hevc25_c2_v1"):
 
 
 if __name__ == "__main__":
+    if "--only-nroff" in sys.argv[1:]:
+        for n in ("nrvoff_c2_v1", "nrsoff_c2_v1", "lim28off_c2_v1", "nrslim28off_c2_v1"):
+            print("words header, NR %s:" % n, words_header(n))
+        raise SystemExit(0)
     for n in ("ogsq_c2_v1", "og57n_c2_v1", "ogsq880_c2_v1", "og57n880_c2_v1"):
         print("sites header", n, sites_header(n))
     print("dmm header:", dmm_header())

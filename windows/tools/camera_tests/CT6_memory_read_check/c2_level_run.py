@@ -156,6 +156,17 @@ PINS.update({
     (17, "ddxbase_cave_c2_v1"): "40fc4bcb1f9b7ab0166b7078af7dc1c96f7b02326e097f949243b4c70d878ded",
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
+    # Video noise-reduction control levers (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE):
+    # nrvoff_c2_v1 (CamNrv temporal 3DNR bypass, 0x1a53450), nrsoff_c2_v1 (CamNrOnOff spatial NR, 0x2041da0),
+    # lim28off_c2_v1 (S_LIM28_ONOFF high-ISO limiter, 0x2041da0), nrslim28off_c2_v1 (spatial + LIM28).
+    (16, "nrvoff_c2_v1"): "ef36e4ceab42e5393f73eba3428591ac7476b499fadacf2dc9af3fad09016883",
+    (17, "nrvoff_c2_v1"): "af0848ee547ba9c06774a1dedf62c8ad86e40e78a88c4a577abd5072fbf81225",
+    (16, "nrsoff_c2_v1"): "8bc1bdd0e2a75b53dcb5a4adf1363c6b52526c08cb643216e6b88e7a4e83781a",
+    (17, "nrsoff_c2_v1"): "b8337af1735f79a9d261f7ecf4f5a3e07cd0f8b43c9d36cad92c3281f0a10b7e",
+    (16, "lim28off_c2_v1"): "c3207ce4e38a4e49b6081c39deb13c217592f7df62086afd7ebf0431afe472e7",
+    (17, "lim28off_c2_v1"): "b3f0de00ddc15200d563956f793d093a767e73e623817c2c4d6d279973f53b6f",
+    (16, "nrslim28off_c2_v1"): "9fe1316ca496632e9ef111cee947d9d38fe20e8734d2e8f766d0f531cd59bc94",
+    (17, "nrslim28off_c2_v1"): "ed8d92f532e41712e5c21fc72e83a6fbeee3d3404d984e4387d1b1452b0f496c",
 })
 # ibisroll_c2_v1 (contrib/a7cii/ibisroll): 4-Axis Anamorphic IBIS Roll Lock in cpapp-b.bin RAM (5 Thumb-2 words, 7 guards).
 # Disables Roll IBIS compensation and zeroes reported Roll XY/angle while keeping Pitch, Yaw, X, and Y active.

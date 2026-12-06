@@ -1,0 +1,39 @@
+{
+ "design": "lim28off_c2_v1",
+ "build": "a7c2_201",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "kind": "ram_words",
+ "title": "High-ISO LIM28 spatial clamping limiter bypass in video",
+ "artifact_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+ "sites": [
+  {
+   "ram_address": "0x2041da0",
+   "old": "00000000",
+   "new": "00000001",
+   "what": "LIM28 byte (+3, 0x2041da3 = 0x2041c28 + 0x17b) = 1: disables high-ISO LIM28 stage in CAMNRS"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x934434",
+   "bytes": "41f62846c0f20426",
+   "what": "CAMNRS setup loading flag_block base 0x2041c28 into r6"
+  },
+  {
+   "ram_address": "0x38c22a",
+   "bytes": "99f87911",
+   "what": "CAMNRS::job_YC_CalcParam reading [sb, #0x179] (CamNrOnOff)"
+  },
+  {
+   "ram_address": "0x396640",
+   "bytes": "91f87b01012801d1",
+   "what": "LIM28 calculation reading [r1, #0x17b] (S_LIM28_ONOFF)"
+  },
+  {
+   "ram_address": "0x2041da4",
+   "bytes": "00000000",
+   "what": "adjacent BSS word after CAMNR/LIM28 flag word"
+  }
+ ],
+ "restore": "put back word to 00000000, or a cold boot (battery out for 10 seconds)"
+}
