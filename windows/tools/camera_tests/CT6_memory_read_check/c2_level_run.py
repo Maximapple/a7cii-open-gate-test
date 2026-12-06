@@ -164,6 +164,14 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# HDMI 3:2 monitoring & Cinema OSD (contrib/a7cii/hdmi32): 100% volatile cpapp-b.bin RAM (WORDS_ORDERED=1).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE (mechanism hardware-proven on ZV-E1 / FX3).
+PINS.update({
+    (16, "hdmi32_c2_v1"): "7d36445ce84b5fd4aed842e8d9665efbcbab5c201af0aeaf8b0ff4ee86c74f3f",
+    (17, "hdmi32_c2_v1"): "c488fa79f3f5a003a252ebf179185dd179e4fb9f3f0a6c1e6bacdc4612cdc18d",
+    (16, "hdmi32_pro_c2_v1"): "3981be2ecfb356ca1d613d79d086b49c7d743a612776f3b77a233535adda44b7",
+    (17, "hdmi32_pro_c2_v1"): "7c0e37285e33956c3f771702558cafdb1525700cd7a428427a99d035a68069f7",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

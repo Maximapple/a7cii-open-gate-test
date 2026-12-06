@@ -1,0 +1,437 @@
+{
+ "schema_version": 1,
+ "design": "hdmi32_pro_c2_v1",
+ "build": "a7c2_201",
+ "kind": "ram_words",
+ "version_txt": "32014_05.2025101101",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "title": "HDMI Cinema OSD 3:2 (HDMI Info. Display = On + Cinema OSD rect preservation, volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+ "generated_by": "contrib/a7cii/hdmi32/gen_c2_hdmi32.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "cave_range": [
+  "0xc2f410",
+  "0xc2f4f8"
+ ],
+ "cave_allocation": [
+  "0xc2f410",
+  "0xc2f600"
+ ],
+ "compatible_with": [
+  "ogsq_c2_v1",
+  "ogsq880_c2_v1",
+  "og57n_c2_v1",
+  "og57n880_c2_v1",
+  "outsz2560_c2_v1",
+  "og57cp_c2_v3",
+  "lcdfill_c2_v2",
+  "dsqmenu_c2_v1",
+  "ddxbase_cave_c2_v1",
+  "ddxbase_commit_c2_v1",
+  "hdmi32_c2_v1"
+ ],
+ "summary": {
+  "sites": 60,
+  "bytes": 240,
+  "cave_bytes": 232,
+  "guards": 6,
+  "all_words_4byte_aligned": true
+ },
+ "sites": [
+  {
+   "ram_address": "0xc2f410",
+   "old": "00000000",
+   "new": "8188c288",
+   "note": "hdmi32_pro Thumb-2 cave word +0x0 @ 0xc2f410"
+  },
+  {
+   "ram_address": "0xc2f414",
+   "old": "00000000",
+   "new": "31b32ab3",
+   "note": "hdmi32_pro Thumb-2 cave word +0x4 @ 0xc2f414"
+  },
+  {
+   "ram_address": "0xc2f418",
+   "old": "00000000",
+   "new": "4b0002eb",
+   "note": "hdmi32_pro Thumb-2 cave word +0x8 @ 0xc2f418"
+  },
+  {
+   "ram_address": "0xc2f41c",
+   "old": "00000000",
+   "new": "420c6345",
+   "note": "hdmi32_pro Thumb-2 cave word +0xc @ 0xc2f41c"
+  },
+  {
+   "ram_address": "0xc2f420",
+   "old": "00000000",
+   "new": "20d012d8",
+   "note": "hdmi32_pro Thumb-2 cave word +0x10 @ 0xc2f420"
+  },
+  {
+   "ram_address": "0xc2f424",
+   "old": "00000000",
+   "new": "4af6ab2c",
+   "note": "hdmi32_pro Thumb-2 cave word +0x14 @ 0xc2f424"
+  },
+  {
+   "ram_address": "0xc2f428",
+   "old": "00000000",
+   "new": "caf6aa2c",
+   "note": "hdmi32_pro Thumb-2 cave word +0x18 @ 0xc2f428"
+  },
+  {
+   "ram_address": "0xc2f42c",
+   "old": "00000000",
+   "new": "a3fb0cc3",
+   "note": "hdmi32_pro Thumb-2 cave word +0x1c @ 0xc2f42c"
+  },
+  {
+   "ram_address": "0xc2f430",
+   "old": "00000000",
+   "new": "5b0823f0",
+   "note": "hdmi32_pro Thumb-2 cave word +0x20 @ 0xc2f430"
+  },
+  {
+   "ram_address": "0xc2f434",
+   "old": "00000000",
+   "new": "0103b2eb",
+   "note": "hdmi32_pro Thumb-2 cave word +0x24 @ 0xc2f434"
+  },
+  {
+   "ram_address": "0xc2f438",
+   "old": "00000000",
+   "new": "030c4288",
+   "note": "hdmi32_pro Thumb-2 cave word +0x28 @ 0xc2f438"
+  },
+  {
+   "ram_address": "0xc2f43c",
+   "old": "00000000",
+   "new": "02eb5c02",
+   "note": "hdmi32_pro Thumb-2 cave word +0x2c @ 0xc2f43c"
+  },
+  {
+   "ram_address": "0xc2f440",
+   "old": "00000000",
+   "new": "22f00102",
+   "note": "hdmi32_pro Thumb-2 cave word +0x30 @ 0xc2f440"
+  },
+  {
+   "ram_address": "0xc2f444",
+   "old": "00000000",
+   "new": "4280c380",
+   "note": "hdmi32_pro Thumb-2 cave word +0x34 @ 0xc2f444"
+  },
+  {
+   "ram_address": "0xc2f448",
+   "old": "00000000",
+   "new": "70475fea",
+   "note": "hdmi32_pro Thumb-2 cave word +0x38 @ 0xc2f448"
+  },
+  {
+   "ram_address": "0xc2f44c",
+   "old": "00000000",
+   "new": "5c0323f0",
+   "note": "hdmi32_pro Thumb-2 cave word +0x3c @ 0xc2f44c"
+  },
+  {
+   "ram_address": "0xc2f450",
+   "old": "00000000",
+   "new": "0303b1eb",
+   "note": "hdmi32_pro Thumb-2 cave word +0x40 @ 0xc2f450"
+  },
+  {
+   "ram_address": "0xc2f454",
+   "old": "00000000",
+   "new": "030c0188",
+   "note": "hdmi32_pro Thumb-2 cave word +0x44 @ 0xc2f454"
+  },
+  {
+   "ram_address": "0xc2f458",
+   "old": "00000000",
+   "new": "01eb5c01",
+   "note": "hdmi32_pro Thumb-2 cave word +0x48 @ 0xc2f458"
+  },
+  {
+   "ram_address": "0xc2f45c",
+   "old": "00000000",
+   "new": "21f00101",
+   "note": "hdmi32_pro Thumb-2 cave word +0x4c @ 0xc2f45c"
+  },
+  {
+   "ram_address": "0xc2f460",
+   "old": "00000000",
+   "new": "01808380",
+   "note": "hdmi32_pro Thumb-2 cave word +0x50 @ 0xc2f460"
+  },
+  {
+   "ram_address": "0xc2f464",
+   "old": "00000000",
+   "new": "704700b5",
+   "note": "hdmi32_pro Thumb-2 cave word +0x54 @ 0xc2f464"
+  },
+  {
+   "ram_address": "0xc2f468",
+   "old": "00000000",
+   "new": "49f29e10",
+   "note": "hdmi32_pro Thumb-2 cave word +0x58 @ 0xc2f468"
+  },
+  {
+   "ram_address": "0xc2f46c",
+   "old": "00000000",
+   "new": "c0f21f00",
+   "note": "hdmi32_pro Thumb-2 cave word +0x5c @ 0xc2f46c"
+  },
+  {
+   "ram_address": "0xc2f470",
+   "old": "00000000",
+   "new": "00780028",
+   "note": "hdmi32_pro Thumb-2 cave word +0x60 @ 0xc2f470"
+  },
+  {
+   "ram_address": "0xc2f474",
+   "old": "00000000",
+   "new": "02d000f0",
+   "note": "hdmi32_pro Thumb-2 cave word +0x64 @ 0xc2f474"
+  },
+  {
+   "ram_address": "0xc2f478",
+   "old": "00000000",
+   "new": "2ff800bd",
+   "note": "hdmi32_pro Thumb-2 cave word +0x68 @ 0xc2f478"
+  },
+  {
+   "ram_address": "0xc2f47c",
+   "old": "00000000",
+   "new": "00bd00bf",
+   "note": "hdmi32_pro Thumb-2 cave word +0x6c @ 0xc2f47c"
+  },
+  {
+   "ram_address": "0xc2f480",
+   "old": "00000000",
+   "new": "0fb5fff7",
+   "note": "hdmi32_pro Thumb-2 cave word +0x70 @ 0xc2f480"
+  },
+  {
+   "ram_address": "0xc2f484",
+   "old": "00000000",
+   "new": "f0ff78b1",
+   "note": "hdmi32_pro Thumb-2 cave word +0x74 @ 0xc2f484"
+  },
+  {
+   "ram_address": "0xc2f488",
+   "old": "00000000",
+   "new": "5046b3f6",
+   "note": "hdmi32_pro Thumb-2 cave word +0x78 @ 0xc2f488"
+  },
+  {
+   "ram_address": "0xc2f48c",
+   "old": "00000000",
+   "new": "53f60128",
+   "note": "hdmi32_pro Thumb-2 cave word +0x7c @ 0xc2f48c"
+  },
+  {
+   "ram_address": "0xc2f490",
+   "old": "00000000",
+   "new": "06d017a8",
+   "note": "hdmi32_pro Thumb-2 cave word +0x80 @ 0xc2f490"
+  },
+  {
+   "ram_address": "0xc2f494",
+   "old": "00000000",
+   "new": "fff7bcff",
+   "note": "hdmi32_pro Thumb-2 cave word +0x84 @ 0xc2f494"
+  },
+  {
+   "ram_address": "0xc2f498",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro Thumb-2 cave word +0x88 @ 0xc2f498"
+  },
+  {
+   "ram_address": "0xc2f49c",
+   "old": "00000000",
+   "new": "c9f5a89f",
+   "note": "hdmi32_pro Thumb-2 cave word +0x8c @ 0xc2f49c"
+  },
+  {
+   "ram_address": "0xc2f4a0",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro Thumb-2 cave word +0x90 @ 0xc2f4a0"
+  },
+  {
+   "ram_address": "0xc2f4a4",
+   "old": "00000000",
+   "new": "c9f5919f",
+   "note": "hdmi32_pro Thumb-2 cave word +0x94 @ 0xc2f4a4"
+  },
+  {
+   "ram_address": "0xc2f4a8",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro Thumb-2 cave word +0x98 @ 0xc2f4a8"
+  },
+  {
+   "ram_address": "0xc2f4ac",
+   "old": "00000000",
+   "new": "bdf84000",
+   "note": "hdmi32_pro Thumb-2 cave word +0x9c @ 0xc2f4ac"
+  },
+  {
+   "ram_address": "0xc2f4b0",
+   "old": "00000000",
+   "new": "c9f5449f",
+   "note": "hdmi32_pro Thumb-2 cave word +0xa0 @ 0xc2f4b0"
+  },
+  {
+   "ram_address": "0xc2f4b4",
+   "old": "00000000",
+   "new": "0eb50c99",
+   "note": "hdmi32_pro Thumb-2 cave word +0xa4 @ 0xc2f4b4"
+  },
+  {
+   "ram_address": "0xc2f4b8",
+   "old": "00000000",
+   "new": "02290ad1",
+   "note": "hdmi32_pro Thumb-2 cave word +0xa8 @ 0xc2f4b8"
+  },
+  {
+   "ram_address": "0xc2f4bc",
+   "old": "00000000",
+   "new": "2046b3f6",
+   "note": "hdmi32_pro Thumb-2 cave word +0xac @ 0xc2f4bc"
+  },
+  {
+   "ram_address": "0xc2f4c0",
+   "old": "00000000",
+   "new": "39f60128",
+   "note": "hdmi32_pro Thumb-2 cave word +0xb0 @ 0xc2f4c0"
+  },
+  {
+   "ram_address": "0xc2f4c4",
+   "old": "00000000",
+   "new": "05d0fff7",
+   "note": "hdmi32_pro Thumb-2 cave word +0xb4 @ 0xc2f4c4"
+  },
+  {
+   "ram_address": "0xc2f4c8",
+   "old": "00000000",
+   "new": "ceff10b1",
+   "note": "hdmi32_pro Thumb-2 cave word +0xb8 @ 0xc2f4c8"
+  },
+  {
+   "ram_address": "0xc2f4cc",
+   "old": "00000000",
+   "new": "14a8fff7",
+   "note": "hdmi32_pro Thumb-2 cave word +0xbc @ 0xc2f4cc"
+  },
+  {
+   "ram_address": "0xc2f4d0",
+   "old": "00000000",
+   "new": "9fffbdf8",
+   "note": "hdmi32_pro Thumb-2 cave word +0xc0 @ 0xc2f4d0"
+  },
+  {
+   "ram_address": "0xc2f4d4",
+   "old": "00000000",
+   "new": "54000ebd",
+   "note": "hdmi32_pro Thumb-2 cave word +0xc4 @ 0xc2f4d4"
+  },
+  {
+   "ram_address": "0xc2f4d8",
+   "old": "00000000",
+   "new": "4ff25030",
+   "note": "hdmi32_pro Thumb-2 cave word +0xc8 @ 0xc2f4d8"
+  },
+  {
+   "ram_address": "0xc2f4dc",
+   "old": "00000000",
+   "new": "c0f28a10",
+   "note": "hdmi32_pro Thumb-2 cave word +0xcc @ 0xc2f4dc"
+  },
+  {
+   "ram_address": "0xc2f4e0",
+   "old": "00000000",
+   "new": "0088c0f3",
+   "note": "hdmi32_pro Thumb-2 cave word +0xd0 @ 0xc2f4e0"
+  },
+  {
+   "ram_address": "0xc2f4e4",
+   "old": "00000000",
+   "new": "0c00b0f5",
+   "note": "hdmi32_pro Thumb-2 cave word +0xd4 @ 0xc2f4e4"
+  },
+  {
+   "ram_address": "0xc2f4e8",
+   "old": "00000000",
+   "new": "0c6f18bf",
+   "note": "hdmi32_pro Thumb-2 cave word +0xd8 @ 0xc2f4e8"
+  },
+  {
+   "ram_address": "0xc2f4ec",
+   "old": "00000000",
+   "new": "b0f5086f",
+   "note": "hdmi32_pro Thumb-2 cave word +0xdc @ 0xc2f4ec"
+  },
+  {
+   "ram_address": "0xc2f4f0",
+   "old": "00000000",
+   "new": "0cbf0120",
+   "note": "hdmi32_pro Thumb-2 cave word +0xe0 @ 0xc2f4f0"
+  },
+  {
+   "ram_address": "0xc2f4f4",
+   "old": "00000000",
+   "new": "00207047",
+   "note": "hdmi32_pro Thumb-2 cave word +0xe4 @ 0xc2f4f4"
+  },
+  {
+   "ram_address": "0x1f9338",
+   "old": "bdf84000",
+   "new": "36f2a298",
+   "note": "VDF HDMI Cinema OSD + Info Display 3:2 rect (bypass 9/16 squeeze) @ 0x1f9338"
+  },
+  {
+   "ram_address": "0x6ce104",
+   "old": "bdf84400",
+   "new": "61f1d6f1",
+   "note": "VDF chunk 0x17 HDMI OSD layout 3:2 pillarbox preservation @ 0x6ce104"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xc2f400",
+   "bytes": "00000000000000000000000000000000",
+   "note": "stock .text tail immediately before cave (0xc2f400)"
+  },
+  {
+   "ram_address": "0xc2f4f8",
+   "bytes": "00000000000000000000000000000000",
+   "note": "stock .text tail immediately after cave"
+  },
+  {
+   "ram_address": "0x1f9328",
+   "bytes": "001546f00201e9f0f7f5b9f1040f5bd1",
+   "note": "VDF Cinema OSD call prelude before 0x1f9338"
+  },
+  {
+   "ram_address": "0x1f933c",
+   "bytes": "002857d10baa5146d4f071f701283ed1",
+   "note": "VDF Cinema OSD branch after 0x1f9338"
+  },
+  {
+   "ram_address": "0x6ce0f4",
+   "bytes": "01dd002202e0bdf834100a1aadf84020",
+   "note": "VDF chunk 0x17 margin math before 0x6ce104"
+  },
+  {
+   "ram_address": "0x6ce108",
+   "bytes": "4ff6fc71013008404ff6fe71adf84400",
+   "note": "VDF chunk 0x17 width/x align after 0x6ce104"
+  }
+ ]
+}
