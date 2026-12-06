@@ -1,0 +1,608 @@
+{
+ "schema_version": 1,
+ "design": "desqueeze_af_c2_v1",
+ "build": "a7c2_201",
+ "kind": "ram_words",
+ "version_txt": "32014_05.2025101101",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "title": "De-Squeeze AF & Tracking Box Fix + HDMI r0==2 Rect Gate (volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+ "generated_by": "contrib/a7cii/desqueeze_osd/gen_c2_desqueeze_osd.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "cave_range": [
+  "0xc2f620",
+  "0xc2f778"
+ ],
+ "cave_allocation": [
+  "0xc2f620",
+  "0xc2f920"
+ ],
+ "compatible_with": [
+  "ogsq_c2_v1",
+  "ogsq880_c2_v1",
+  "og57n_c2_v1",
+  "og57n880_c2_v1",
+  "outsz2560_c2_v1",
+  "og57cp_c2_v3",
+  "lcdfill_c2_v2",
+  "dsqmenu_c2_v1",
+  "ddxbase_cave_c2_v1",
+  "ddxbase_commit_c2_v1",
+  "hdmi32_c2_v1",
+  "hdmi32_pro_c2_v1",
+  "anamorphic_17_18x_c2_v1"
+ ],
+ "summary": {
+  "sites": 88,
+  "bytes": 352,
+  "cave_bytes": 344,
+  "guards": 6,
+  "all_words_4byte_aligned": true,
+  "zero_torn_thumb2_halfwords": true
+ },
+ "sites": [
+  {
+   "ram_address": "0xc2f620",
+   "old": "00000000",
+   "new": "70b50ef1",
+   "note": "desqueeze_af Thumb-2 cave word +0x0 @ 0xc2f620"
+  },
+  {
+   "ram_address": "0xc2f624",
+   "old": "00000000",
+   "new": "d60ecdf8",
+   "note": "desqueeze_af Thumb-2 cave word +0x4 @ 0xc2f624"
+  },
+  {
+   "ram_address": "0xc2f628",
+   "old": "00000000",
+   "new": "0ce00646",
+   "note": "desqueeze_af Thumb-2 cave word +0x8 @ 0xc2f628"
+  },
+  {
+   "ram_address": "0xc2f62c",
+   "old": "00000000",
+   "new": "44f21032",
+   "note": "desqueeze_af Thumb-2 cave word +0xc @ 0xc2f62c"
+  },
+  {
+   "ram_address": "0xc2f630",
+   "old": "00000000",
+   "new": "c0f2ec02",
+   "note": "desqueeze_af Thumb-2 cave word +0x10 @ 0xc2f630"
+  },
+  {
+   "ram_address": "0xc2f634",
+   "old": "00000000",
+   "new": "21ee001b",
+   "note": "desqueeze_af Thumb-2 cave word +0x14 @ 0xc2f634"
+  },
+  {
+   "ram_address": "0xc2f638",
+   "old": "00000000",
+   "new": "b0ee420b",
+   "note": "desqueeze_af Thumb-2 cave word +0x18 @ 0xc2f638"
+  },
+  {
+   "ram_address": "0xc2f63c",
+   "old": "00000000",
+   "new": "b0ee4a2b",
+   "note": "desqueeze_af Thumb-2 cave word +0x1c @ 0xc2f63c"
+  },
+  {
+   "ram_address": "0xc2f640",
+   "old": "00000000",
+   "new": "b0ee493b",
+   "note": "desqueeze_af Thumb-2 cave word +0x20 @ 0xc2f640"
+  },
+  {
+   "ram_address": "0xc2f644",
+   "old": "00000000",
+   "new": "00f019f8",
+   "note": "desqueeze_af Thumb-2 cave word +0x24 @ 0xc2f644"
+  },
+  {
+   "ram_address": "0xc2f648",
+   "old": "00000000",
+   "new": "70bd70b5",
+   "note": "desqueeze_af Thumb-2 cave word +0x28 @ 0xc2f648"
+  },
+  {
+   "ram_address": "0xc2f64c",
+   "old": "00000000",
+   "new": "0ef1d00e",
+   "note": "desqueeze_af Thumb-2 cave word +0x2c @ 0xc2f64c"
+  },
+  {
+   "ram_address": "0xc2f650",
+   "old": "00000000",
+   "new": "cdf80ce0",
+   "note": "desqueeze_af Thumb-2 cave word +0x30 @ 0xc2f650"
+  },
+  {
+   "ram_address": "0xc2f654",
+   "old": "00000000",
+   "new": "2e46411e",
+   "note": "desqueeze_af Thumb-2 cave word +0x34 @ 0xc2f654"
+  },
+  {
+   "ram_address": "0xc2f658",
+   "old": "00000000",
+   "new": "304644f2",
+   "note": "desqueeze_af Thumb-2 cave word +0x38 @ 0xc2f658"
+  },
+  {
+   "ram_address": "0xc2f65c",
+   "old": "00000000",
+   "new": "0042c0f2",
+   "note": "desqueeze_af Thumb-2 cave word +0x3c @ 0xc2f65c"
+  },
+  {
+   "ram_address": "0xc2f660",
+   "old": "00000000",
+   "new": "ec02b0ee",
+   "note": "desqueeze_af Thumb-2 cave word +0x40 @ 0xc2f660"
+  },
+  {
+   "ram_address": "0xc2f664",
+   "old": "00000000",
+   "new": "4b0b2dee",
+   "note": "desqueeze_af Thumb-2 cave word +0x44 @ 0xc2f664"
+  },
+  {
+   "ram_address": "0xc2f668",
+   "old": "00000000",
+   "new": "0e1bb0ee",
+   "note": "desqueeze_af Thumb-2 cave word +0x48 @ 0xc2f668"
+  },
+  {
+   "ram_address": "0xc2f66c",
+   "old": "00000000",
+   "new": "492bb0ee",
+   "note": "desqueeze_af Thumb-2 cave word +0x4c @ 0xc2f66c"
+  },
+  {
+   "ram_address": "0xc2f670",
+   "old": "00000000",
+   "new": "4a3b00f0",
+   "note": "desqueeze_af Thumb-2 cave word +0x50 @ 0xc2f670"
+  },
+  {
+   "ram_address": "0xc2f674",
+   "old": "00000000",
+   "new": "02f80190",
+   "note": "desqueeze_af Thumb-2 cave word +0x54 @ 0xc2f674"
+  },
+  {
+   "ram_address": "0xc2f678",
+   "old": "00000000",
+   "new": "70bd00b5",
+   "note": "desqueeze_af Thumb-2 cave word +0x58 @ 0xc2f678"
+  },
+  {
+   "ram_address": "0xc2f67c",
+   "old": "00000000",
+   "new": "40f2e013",
+   "note": "desqueeze_af Thumb-2 cave word +0x5c @ 0xc2f67c"
+  },
+  {
+   "ram_address": "0xc2f680",
+   "old": "00000000",
+   "new": "07ee103a",
+   "note": "desqueeze_af Thumb-2 cave word +0x60 @ 0xc2f680"
+  },
+  {
+   "ram_address": "0xc2f684",
+   "old": "00000000",
+   "new": "b8eec77b",
+   "note": "desqueeze_af Thumb-2 cave word +0x64 @ 0xc2f684"
+  },
+  {
+   "ram_address": "0xc2f688",
+   "old": "00000000",
+   "new": "87ee087b",
+   "note": "desqueeze_af Thumb-2 cave word +0x68 @ 0xc2f688"
+  },
+  {
+   "ram_address": "0xc2f68c",
+   "old": "00000000",
+   "new": "27ee022b",
+   "note": "desqueeze_af Thumb-2 cave word +0x6c @ 0xc2f68c"
+  },
+  {
+   "ram_address": "0xc2f690",
+   "old": "00000000",
+   "new": "27ee033b",
+   "note": "desqueeze_af Thumb-2 cave word +0x70 @ 0xc2f690"
+  },
+  {
+   "ram_address": "0xc2f694",
+   "old": "00000000",
+   "new": "072906d8",
+   "note": "desqueeze_af Thumb-2 cave word +0x74 @ 0xc2f694"
+  },
+  {
+   "ram_address": "0xc2f698",
+   "old": "00000000",
+   "new": "4bf6a003",
+   "note": "desqueeze_af Thumb-2 cave word +0x78 @ 0xc2f698"
+  },
+  {
+   "ram_address": "0xc2f69c",
+   "old": "00000000",
+   "new": "c0f2cc03",
+   "note": "desqueeze_af Thumb-2 cave word +0x7c @ 0xc2f69c"
+  },
+  {
+   "ram_address": "0xc2f6a0",
+   "old": "00000000",
+   "new": "53f82110",
+   "note": "desqueeze_af Thumb-2 cave word +0x80 @ 0xc2f6a0"
+  },
+  {
+   "ram_address": "0xc2f6a4",
+   "old": "00000000",
+   "new": "00e00021",
+   "note": "desqueeze_af Thumb-2 cave word +0x84 @ 0xc2f6a4"
+  },
+  {
+   "ram_address": "0xc2f6a8",
+   "old": "00000000",
+   "new": "00eb8000",
+   "note": "desqueeze_af Thumb-2 cave word +0x88 @ 0xc2f6a8"
+  },
+  {
+   "ram_address": "0xc2f6ac",
+   "old": "00000000",
+   "new": "02ebc000",
+   "note": "desqueeze_af Thumb-2 cave word +0x8c @ 0xc2f6ac"
+  },
+  {
+   "ram_address": "0xc2f6b0",
+   "old": "00000000",
+   "new": "00ebc100",
+   "note": "desqueeze_af Thumb-2 cave word +0x90 @ 0xc2f6b0"
+  },
+  {
+   "ram_address": "0xc2f6b4",
+   "old": "00000000",
+   "new": "bdee400b",
+   "note": "desqueeze_af Thumb-2 cave word +0x94 @ 0xc2f6b4"
+  },
+  {
+   "ram_address": "0xc2f6b8",
+   "old": "00000000",
+   "new": "bdee421b",
+   "note": "desqueeze_af Thumb-2 cave word +0x98 @ 0xc2f6b8"
+  },
+  {
+   "ram_address": "0xc2f6bc",
+   "old": "00000000",
+   "new": "bdee412b",
+   "note": "desqueeze_af Thumb-2 cave word +0x9c @ 0xc2f6bc"
+  },
+  {
+   "ram_address": "0xc2f6c0",
+   "old": "00000000",
+   "new": "bdee433b",
+   "note": "desqueeze_af Thumb-2 cave word +0xa0 @ 0xc2f6c0"
+  },
+  {
+   "ram_address": "0xc2f6c4",
+   "old": "00000000",
+   "new": "10ee101a",
+   "note": "desqueeze_af Thumb-2 cave word +0xa4 @ 0xc2f6c4"
+  },
+  {
+   "ram_address": "0xc2f6c8",
+   "old": "00000000",
+   "new": "11ee102a",
+   "note": "desqueeze_af Thumb-2 cave word +0xa8 @ 0xc2f6c8"
+  },
+  {
+   "ram_address": "0xc2f6cc",
+   "old": "00000000",
+   "new": "12ee103a",
+   "note": "desqueeze_af Thumb-2 cave word +0xac @ 0xc2f6cc"
+  },
+  {
+   "ram_address": "0xc2f6d0",
+   "old": "00000000",
+   "new": "13ee10ca",
+   "note": "desqueeze_af Thumb-2 cave word +0xb0 @ 0xc2f6d0"
+  },
+  {
+   "ram_address": "0xc2f6d4",
+   "old": "00000000",
+   "new": "022e18d0",
+   "note": "desqueeze_af Thumb-2 cave word +0xb4 @ 0xc2f6d4"
+  },
+  {
+   "ram_address": "0xc2f6d8",
+   "old": "00000000",
+   "new": "b0f90040",
+   "note": "desqueeze_af Thumb-2 cave word +0xb8 @ 0xc2f6d8"
+  },
+  {
+   "ram_address": "0xc2f6dc",
+   "old": "00000000",
+   "new": "0c1b641d",
+   "note": "desqueeze_af Thumb-2 cave word +0xbc @ 0xc2f6dc"
+  },
+  {
+   "ram_address": "0xc2f6e0",
+   "old": "00000000",
+   "new": "0a2c2ad8",
+   "note": "desqueeze_af Thumb-2 cave word +0xc0 @ 0xc2f6e0"
+  },
+  {
+   "ram_address": "0xc2f6e4",
+   "old": "00000000",
+   "new": "b0f90440",
+   "note": "desqueeze_af Thumb-2 cave word +0xc4 @ 0xc2f6e4"
+  },
+  {
+   "ram_address": "0xc2f6e8",
+   "old": "00000000",
+   "new": "1c1b641d",
+   "note": "desqueeze_af Thumb-2 cave word +0xc8 @ 0xc2f6e8"
+  },
+  {
+   "ram_address": "0xc2f6ec",
+   "old": "00000000",
+   "new": "0a2c24d8",
+   "note": "desqueeze_af Thumb-2 cave word +0xcc @ 0xc2f6ec"
+  },
+  {
+   "ram_address": "0xc2f6f0",
+   "old": "00000000",
+   "new": "12f1050f",
+   "note": "desqueeze_af Thumb-2 cave word +0xd0 @ 0xc2f6f0"
+  },
+  {
+   "ram_address": "0xc2f6f4",
+   "old": "00000000",
+   "new": "3ddbbcf1",
+   "note": "desqueeze_af Thumb-2 cave word +0xd4 @ 0xc2f6f4"
+  },
+  {
+   "ram_address": "0xc2f6f8",
+   "old": "00000000",
+   "new": "a00f3adb",
+   "note": "desqueeze_af Thumb-2 cave word +0xd8 @ 0xc2f6f8"
+  },
+  {
+   "ram_address": "0xc2f6fc",
+   "old": "00000000",
+   "new": "02eb0c04",
+   "note": "desqueeze_af Thumb-2 cave word +0xdc @ 0xc2f6fc"
+  },
+  {
+   "ram_address": "0xc2f700",
+   "old": "00000000",
+   "new": "40f2e515",
+   "note": "desqueeze_af Thumb-2 cave word +0xe0 @ 0xc2f700"
+  },
+  {
+   "ram_address": "0xc2f704",
+   "old": "00000000",
+   "new": "ac4232dd",
+   "note": "desqueeze_af Thumb-2 cave word +0xe4 @ 0xc2f704"
+  },
+  {
+   "ram_address": "0xc2f708",
+   "old": "00000000",
+   "new": "33e011f1",
+   "note": "desqueeze_af Thumb-2 cave word +0xe8 @ 0xc2f708"
+  },
+  {
+   "ram_address": "0xc2f70c",
+   "old": "00000000",
+   "new": "050f30db",
+   "note": "desqueeze_af Thumb-2 cave word +0xec @ 0xc2f70c"
+  },
+  {
+   "ram_address": "0xc2f710",
+   "old": "00000000",
+   "new": "12f1050f",
+   "note": "desqueeze_af Thumb-2 cave word +0xf0 @ 0xc2f710"
+  },
+  {
+   "ram_address": "0xc2f714",
+   "old": "00000000",
+   "new": "2ddba02b",
+   "note": "desqueeze_af Thumb-2 cave word +0xf4 @ 0xc2f714"
+  },
+  {
+   "ram_address": "0xc2f718",
+   "old": "00000000",
+   "new": "2bdbbcf1",
+   "note": "desqueeze_af Thumb-2 cave word +0xf8 @ 0xc2f718"
+  },
+  {
+   "ram_address": "0xc2f71c",
+   "old": "00000000",
+   "new": "a00f28db",
+   "note": "desqueeze_af Thumb-2 cave word +0xfc @ 0xc2f71c"
+  },
+  {
+   "ram_address": "0xc2f720",
+   "old": "00000000",
+   "new": "01eb0304",
+   "note": "desqueeze_af Thumb-2 cave word +0x100 @ 0xc2f720"
+  },
+  {
+   "ram_address": "0xc2f724",
+   "old": "00000000",
+   "new": "40f28525",
+   "note": "desqueeze_af Thumb-2 cave word +0x104 @ 0xc2f724"
+  },
+  {
+   "ram_address": "0xc2f728",
+   "old": "00000000",
+   "new": "ac4222dc",
+   "note": "desqueeze_af Thumb-2 cave word +0x108 @ 0xc2f728"
+  },
+  {
+   "ram_address": "0xc2f72c",
+   "old": "00000000",
+   "new": "02eb0c04",
+   "note": "desqueeze_af Thumb-2 cave word +0x10c @ 0xc2f72c"
+  },
+  {
+   "ram_address": "0xc2f730",
+   "old": "00000000",
+   "new": "40f2e515",
+   "note": "desqueeze_af Thumb-2 cave word +0x110 @ 0xc2f730"
+  },
+  {
+   "ram_address": "0xc2f734",
+   "old": "00000000",
+   "new": "ac421add",
+   "note": "desqueeze_af Thumb-2 cave word +0x114 @ 0xc2f734"
+  },
+  {
+   "ram_address": "0xc2f738",
+   "old": "00000000",
+   "new": "1be0b1f1",
+   "note": "desqueeze_af Thumb-2 cave word +0x118 @ 0xc2f738"
+  },
+  {
+   "ram_address": "0xc2f73c",
+   "old": "00000000",
+   "new": "3c043c2c",
+   "note": "desqueeze_af Thumb-2 cave word +0x11c @ 0xc2f73c"
+  },
+  {
+   "ram_address": "0xc2f740",
+   "old": "00000000",
+   "new": "17d840f2",
+   "note": "desqueeze_af Thumb-2 cave word +0x120 @ 0xc2f740"
+  },
+  {
+   "ram_address": "0xc2f744",
+   "old": "00000000",
+   "new": "ae155c1b",
+   "note": "desqueeze_af Thumb-2 cave word +0x124 @ 0xc2f744"
+  },
+  {
+   "ram_address": "0xc2f748",
+   "old": "00000000",
+   "new": "462c12d8",
+   "note": "desqueeze_af Thumb-2 cave word +0x128 @ 0xc2f748"
+  },
+  {
+   "ram_address": "0xc2f74c",
+   "old": "00000000",
+   "new": "03eb4104",
+   "note": "desqueeze_af Thumb-2 cave word +0x12c @ 0xc2f74c"
+  },
+  {
+   "ram_address": "0xc2f750",
+   "old": "00000000",
+   "new": "a4f27824",
+   "note": "desqueeze_af Thumb-2 cave word +0x130 @ 0xc2f750"
+  },
+  {
+   "ram_address": "0xc2f754",
+   "old": "00000000",
+   "new": "102c0cd8",
+   "note": "desqueeze_af Thumb-2 cave word +0x134 @ 0xc2f754"
+  },
+  {
+   "ram_address": "0xc2f758",
+   "old": "00000000",
+   "new": "642a0adb",
+   "note": "desqueeze_af Thumb-2 cave word +0x138 @ 0xc2f758"
+  },
+  {
+   "ram_address": "0xc2f75c",
+   "old": "00000000",
+   "new": "bcf1c80f",
+   "note": "desqueeze_af Thumb-2 cave word +0x13c @ 0xc2f75c"
+  },
+  {
+   "ram_address": "0xc2f760",
+   "old": "00000000",
+   "new": "07db02eb",
+   "note": "desqueeze_af Thumb-2 cave word +0x140 @ 0xc2f760"
+  },
+  {
+   "ram_address": "0xc2f764",
+   "old": "00000000",
+   "new": "0c0440f2",
+   "note": "desqueeze_af Thumb-2 cave word +0x144 @ 0xc2f764"
+  },
+  {
+   "ram_address": "0xc2f768",
+   "old": "00000000",
+   "new": "7c15ac42",
+   "note": "desqueeze_af Thumb-2 cave word +0x148 @ 0xc2f768"
+  },
+  {
+   "ram_address": "0xc2f76c",
+   "old": "00000000",
+   "new": "01dc0120",
+   "note": "desqueeze_af Thumb-2 cave word +0x14c @ 0xc2f76c"
+  },
+  {
+   "ram_address": "0xc2f770",
+   "old": "00000000",
+   "new": "00bd0020",
+   "note": "desqueeze_af Thumb-2 cave word +0x150 @ 0xc2f770"
+  },
+  {
+   "ram_address": "0xc2f774",
+   "old": "00000000",
+   "new": "00bd00bf",
+   "note": "desqueeze_af Thumb-2 cave word +0x154 @ 0xc2f774"
+  },
+  {
+   "ram_address": "0x12853c",
+   "old": "b0ee423b",
+   "new": "07f370d8",
+   "note": "cpActAfWindow de-squeeze Y-rescale + HDMI r0==2 rect gate @ 0x12853c"
+  },
+  {
+   "ram_address": "0x12997c",
+   "old": "01380728",
+   "new": "05f365de",
+   "note": "cpActTrackingFrame de-squeeze Y-rescale + HDMI r0==2 rect gate @ 0x12997c"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xc2f610",
+   "bytes": "00000000000000000000000000000000",
+   "note": "stock .text tail immediately before desqueeze_af cave (0xc2f610)"
+  },
+  {
+   "ram_address": "0xc2f778",
+   "bytes": "00000000000000000000000000000000",
+   "note": "stock .text tail immediately after desqueeze_af cave"
+  },
+  {
+   "ram_address": "0x12852c",
+   "bytes": "8cee0b1b615880ee0b2b22ee0d2b0139",
+   "note": "cpActAfWindow VFP setup before 0x12853c"
+  },
+  {
+   "ram_address": "0x128540",
+   "bytes": "072901ee053b06d84bf6a002c0f2cc02",
+   "note": "cpActAfWindow aspect lookup after 0x128540"
+  },
+  {
+   "ram_address": "0x12996c",
+   "bytes": "20ee0ccbb0ee4cbb0dee0fbb24f142f3",
+   "note": "cpActTrackingFrame VFP setup before 0x12997c"
+  },
+  {
+   "ram_address": "0x129980",
+   "bytes": "06d84bf6a001c0f2cc0151f8200000e0",
+   "note": "cpActTrackingFrame aspect lookup after 0x129980"
+  }
+ ]
+}

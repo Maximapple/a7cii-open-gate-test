@@ -25,7 +25,7 @@ for L in 13 14; do
   "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb4688_c2_v1.h"' -DDMM_GLOBALS=0x01a8c000UL -DG_WORKSPACE=0x558U -DG_UNITS=0x0acU \
     readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_dmmwb4688_c2_v1.so"; OUT+=("level${L}_dmmwb4688_c2_v1")
 done
-for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
+for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1 desqueeze_af_c2_v1 anamorphic_17_18x_c2_v1; do
   for L in 16 17; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
