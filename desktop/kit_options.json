@@ -111,6 +111,38 @@
    "text": "Put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1): restores the single commit word at 0x8dfc24 first, then zeroes the cave at 0xc2ff40. A cold boot does the same."
   },
   {
+   "name": "Noise reduction off only (temporal + spatial)",
+   "args": [
+    "--nr-off-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL A7C II HARDWARE): standalone RAM-only switch turning off temporal 3DNR (nrvoff_c2_v1) and spatial CamNrs (nrsoff_c2_v1). Works standalone or on top of an already-applied open-gate state."
+  },
+  {
+   "name": "Put back noise reduction (temporal + spatial)",
+   "args": [
+    "--nr-putback"
+   ],
+   "text": "Put back temporal 3DNR (nrvoff_c2_v1) and spatial CamNrs (nrsoff_c2_v1) to stock 0x00 bytes via level-17 helpers."
+  },
+  {
+   "name": "Noise reduction off + high-ISO limiter (LIM28) only",
+   "args": [
+    "--nr-off-only",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "OFFLINE-EMULATED ONLY (NOT YET RUN ON PHYSICAL A7C II HARDWARE): turns off temporal 3DNR (nrvoff_c2_v1), spatial CamNrs, AND high-ISO post-spatial limiter LIM28 (nrslim28off_c2_v1, 0x2041da3)."
+  },
+  {
+   "name": "Put back noise reduction + high-ISO limiter (LIM28)",
+   "args": [
+    "--nr-putback",
+    "--nr-off",
+    "--lim28-off"
+   ],
+   "text": "Put back spatial CamNrs + high-ISO limiter LIM28 (nrslim28off_c2_v1) and temporal 3DNR (nrvoff_c2_v1) to stock 0x00 bytes via level-17 helpers."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -206,6 +238,47 @@
      ]
     }
    ]
+  },
+  {
+   "name": "Noise reduction (movie)",
+   "default": 0,
+   "options": [
+    {
+     "name": "Keep stock (default)",
+     "args": []
+    },
+    {
+     "name": "Off: temporal + spatial (two steps; offline-emulated)",
+     "args": [
+      "--nr-off"
+     ]
+    },
+    {
+     "name": "Off: temporal + spatial + high-ISO limiter LIM28 (two steps; offline-emulated)",
+     "args": [
+      "--nr-off",
+      "--lim28-off"
+     ]
+    },
+    {
+     "name": "Off: temporal only (3DNR; one step; offline-emulated)",
+     "args": [
+      "--nrv-off"
+     ]
+    },
+    {
+     "name": "Off: spatial only (CamNrs; one step; offline-emulated)",
+     "args": [
+      "--nrs-off"
+     ]
+    },
+    {
+     "name": "Off: high-ISO limiter only (LIM28; one step; offline-emulated)",
+     "args": [
+      "--lim28-off"
+     ]
+    }
+   ]
   }
  ],
  "boxes": [
@@ -252,6 +325,11 @@
  ],
  "extra": [
   "--big6",
+  "--nr-off",
+  "--nr-on",
+  "--nrv-off",
+  "--nrs-off",
+  "--lim28-off",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
