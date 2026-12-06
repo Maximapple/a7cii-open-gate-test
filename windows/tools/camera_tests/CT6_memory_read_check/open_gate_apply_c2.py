@@ -55,6 +55,11 @@ done. --replug gives the earlier way (one USB session per step, with an unplug a
 NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of image records serves both 24p (mode 0x8c0) and 25p
 (mode 0x880); only step 2 differs.
 
+    --nr-off / --nr-on   temporal + spatial noise reduction off, or kept (OFFLINE-EMULATED ONLY)
+    --nrv-off / --nrs-off   temporal 3DNR off alone / spatial CamNrs off alone
+    --lim28-off      high-ISO post-spatial limiter LIM28 off (combines with --nr-off or --nrs-off via nrslim28off_c2_v1)
+    --nr-off-only    apply only the noise reduction switch(es) (standalone; defaults to temporal + spatial)
+    --nr-putback     put back the noise reduction switch(es) (level 17; defaults to temporal + spatial)
     --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
     --big6 / --big6-only / --big6-putback   the Big 6 Home Screen on a movie custom key (see above)
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
@@ -222,6 +227,15 @@ DDX_NOTES = [
     "defect-pixel lookups (rect_h > 3958) to Sony's full-sensor 0x8000 BASE defect list; stock 16:9, S35, and still modes pass through untouched.",
     "OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).",
 ]
+# Video noise-reduction levers (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE):
+NRV_OFF = step(16, "nrvoff_c2_v1", "temporal 3DNR off: CamNrv mode 1 (byte 0x1a53451), 0 to 1 (offline-emulated)")
+NRV_OFF_PB = step(17, "nrvoff_c2_v1", "put back temporal 3DNR override (byte 0x1a53451, 1 to 0)")
+NRS_OFF = step(16, "nrsoff_c2_v1", "spatial NR off: CamNrOnOff (byte 0x2041da1), 0 to 1 (offline-emulated)")
+NRS_OFF_PB = step(17, "nrsoff_c2_v1", "put back spatial NR switch CamNrOnOff (byte 0x2041da1, 1 to 0)")
+LIM28_OFF = step(16, "lim28off_c2_v1", "high-ISO noise/edge limiter off: S_LIM28_ONOFF (byte 0x2041da3), 0 to 1 (offline-emulated)")
+LIM28_OFF_PB = step(17, "lim28off_c2_v1", "put back high-ISO limiter switch S_LIM28_ONOFF (byte 0x2041da3, 1 to 0)")
+NRSLIM28_OFF = step(16, "nrslim28off_c2_v1", "spatial NR + high-ISO limiter off: CamNrOnOff (0x2041da1) + S_LIM28_ONOFF (0x2041da3) -> 1 (offline-emulated)")
+NRSLIM28_OFF_PB = step(17, "nrslim28off_c2_v1", "put back spatial NR + high-ISO limiter (0x2041da1 and 0x2041da3, 1 to 0)")
 STATES["size-6912x2880"] = {
     "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
     "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
@@ -236,6 +250,40 @@ COLD_BOOT = "Cold boot the camera (power off, battery out for 10 seconds). That 
 
 def say(text=""):
     print(text, flush=True)
+
+
+def nr_steps(nrv, nrs, lim, putback=False):
+    """Build ordered NR steps. CamNrOnOff (0x2041da1) and S_LIM28_ONOFF (0x2041da3) share 32-bit word 0x2041da0,
+    so enabling both uses the combined nrslim28off_c2_v1 library instead of stacking nrsoff_c2_v1 + lim28off_c2_v1."""
+    steps = []
+    if nrv:
+        steps.append(NRV_OFF_PB if putback else NRV_OFF)
+    if nrs and lim:
+        steps.append(NRSLIM28_OFF_PB if putback else NRSLIM28_OFF)
+    elif nrs:
+        steps.append(NRS_OFF_PB if putback else NRS_OFF)
+    elif lim:
+        steps.append(LIM28_OFF_PB if putback else LIM28_OFF)
+    return list(reversed(steps)) if putback else steps
+
+
+def nr_notes(nrv, nrs, lim):
+    """Human-readable summary lines describing the chosen NR switch combination."""
+    parts = []
+    if nrv:
+        parts.append("temporal 3DNR (nrvoff_c2_v1)")
+    if nrs:
+        parts.append("spatial CamNrs (nrsoff_c2_v1)")
+    if lim:
+        parts.append("high-ISO limiter LIM28 (S_LIM28_ONOFF)")
+    if not parts:
+        return []
+    lines = ["Noise reduction OFF: " + ", ".join(parts) + " (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE)."]
+    if nrv or nrs:
+        lines.append("Expect more and finer grain and no smoothing of fine detail; reaches stills too. A cold boot restores stock.")
+    if lim:
+        lines.append("High-ISO limiter LIM28 off (0x2041da3): disables post-spatial high-gain noise/edge limiting.")
+    return lines
 
 
 def credit():
@@ -680,6 +728,78 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def nr_standalone(putback, argv):
+    """Standalone NR apply (--nr-off-only) or level-17 putback (--nr-putback).
+    Respects --nr-off, --nrv-off, --nrs-off, --lim28-off (default: temporal + spatial when none passed).
+    Ignores unrelated open-gate choices from the desktop window; respects --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = "--replug" in argv
+    nrv = ("--nr-off" in argv) or ("--nrv-off" in argv)
+    nrs = ("--nr-off" in argv) or ("--nrs-off" in argv)
+    lim = "--lim28-off" in argv
+    if not (nrv or nrs or lim):
+        nrv, nrs, lim = True, True, False
+    steps = nr_steps(nrv, nrs, lim, putback=putback)
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back movie noise reduction switches on the Sony A7C II" if putback
+             else "Switch off movie noise reduction on the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM, in %d step(s) (%s)." % (
+        len(steps), "one USB session per step, with a replug in between" if replug else "all in ONE USB session"))
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) restores stock.")
+    say()
+    for line in nr_notes(nrv, nrs, lim):
+        say("  - " + line)
+    if putback:
+        say("  - Putback uses level-17 helpers to restore stock 0x00 bytes on the selected switches.")
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: noise reduction switches PUT BACK." if putback else "DONE: noise reduction switches APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
@@ -693,6 +813,10 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    if "--nr-off-only" in sys.argv[1:] or "--nr-putback" in sys.argv[1:]:
+        if "--nr-off-only" in sys.argv[1:] and "--nr-putback" in sys.argv[1:]:
+            raise SystemExit("--nr-off-only and --nr-putback do not go together. Nothing was sent.")
+        return nr_standalone("--nr-putback" in sys.argv[1:], sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +853,13 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--nr-off", action="store_true", help="switch movie noise reduction off (temporal 3DNR and spatial CamNrs); combine with --lim28-off for all three (OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--nr-on", action="store_true", help="keep the camera's noise reduction (stock)")
+    ap.add_argument("--nrv-off", action="store_true", help="switch temporal 3DNR off alone (nrvoff_c2_v1)")
+    ap.add_argument("--nrs-off", action="store_true", help="switch spatial NR off alone (nrsoff_c2_v1: CamNrOnOff 0x2041da1)")
+    ap.add_argument("--lim28-off", action="store_true", help="switch high-ISO limiter LIM28 off (S_LIM28_ONOFF 0x2041da3; combines with --nr-off or --nrs-off via nrslim28off_c2_v1)")
+    ap.add_argument("--nr-off-only", action="store_true", help="apply only the noise reduction switch(es) (standalone; defaults to temporal + spatial)")
+    ap.add_argument("--nr-putback", action="store_true", help="put back the noise reduction switch(es) (level 17; defaults to temporal + spatial)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -801,6 +932,13 @@ def main():
                 if args.si_hevc else
                 ["XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit) is set up as well as XAVC HS 4K and XAVC S 4K. Set File Format XAVC S-I 4K (24p 240M / 25p 250M). A V90 card.",
                  "The A7 IV's 5.7K step ran (F1014); NOT YET RUN ON AN A7C II."]))
+    any_nr_off = any((args.nr_off, args.nrv_off, args.nrs_off, args.lim28_off))
+    if any_nr_off and args.nr_on:
+        raise SystemExit("--nr-on does not go with --nr-off / --nrv-off / --nrs-off / --lim28-off. Nothing was sent.")
+    nr_sel = (bool(args.nr_off or args.nrv_off), bool(args.nr_off or args.nrs_off), bool(args.lim28_off))
+    if any(nr_sel):
+        steps = steps + nr_steps(*nr_sel)
+        st = dict(st, notes=st["notes"] + nr_notes(*nr_sel))
     if args.ddx_fix:
         steps = steps + [DDX_CAVE, DDX_COMMIT]
         st = dict(st, notes=st["notes"] + DDX_NOTES)

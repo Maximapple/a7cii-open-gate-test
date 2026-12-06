@@ -9,12 +9,25 @@
 #   levels 13/14  the DMM server's page of pointers 0x1a8c000: workspace +0x558, unit objects +0x0ac (0xc1c220 = A7 IV 0xafdac6)
 #   levels 19/20  av-cam.bin at physical 0x401000000 (kemco.txt: memrsv=0x01000000@0x401000000:ex, as the A7 IV)
 set -e
+MODE="${1:-}"
 H="$(cd "$(dirname "$0")" && pwd)"
-SEN="$H/../../../work/extracted/a7c2_201/0700_part_image/dev/nflasha15/lib/libsencore.so"
+if [ -n "${C2_LIBSENCORE:-}" ]; then
+  SEN="$C2_LIBSENCORE"
+else
+  SEN="$H/../../../work/extracted/a7c2_201/0700_part_image/dev/nflasha15/lib/libsencore.so"
+fi
+if [ -n "${ZIG_PYTHON:-}" ]; then
+  PY="$ZIG_PYTHON"
+elif [ -x "$H/../../../work/venv_zig/Scripts/python.exe" ]; then
+  PY="$H/../../../work/venv_zig/Scripts/python.exe"
+else
+  PY="python3"
+fi
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 OUT=()
+if [ "$MODE" != "--only-nroff" ]; then
 for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1; do
   for L in 5 6; do
     "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
@@ -55,5 +68,15 @@ for D in ogfile69r300m1_c2_v4 ogfile69_c2_v1; do
     "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
 done
+fi
+# Video noise-reduction control levers (nrvoff=CamNrv, nrsoff=CamNrOnOff, lim28off=S_LIM28_ONOFF, nrslim28off=spatial+LIM28).
+for D in nrvoff_c2_v1 nrsoff_c2_v1 lim28off_c2_v1 nrslim28off_c2_v1; do
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
 cd "$H"
-for N in "${OUT[@]}"; do echo "$(sha256sum libJit_c2_$N.so | cut -d' ' -f1) $(stat -c %s libJit_c2_$N.so) $N"; done
+hash_file() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+for N in "${OUT[@]}"; do echo "$(hash_file libJit_c2_$N.so) $(wc -c < libJit_c2_$N.so | tr -d ' ') $N"; done
