@@ -1,0 +1,10 @@
+=== Emulation of shutterangle3_c2_v1 (libJit_c2_level36/37/38_shutterangle3_c2_v1.so, OFFLINE-EMULATED ONLY) ===
+PASS A1 hook entry + 3 internal bypasses + lock-free sysmode/flex-tv gate across 9 modes
+PASS A2 real A7C II ADDR_BUILD_VALID_LIST (34 speeds): 1/24 excluded (w3=w4=0), 1/50 present
+PASS A3 FPS/format sync (9 scenarios + A7C II MovieFPS INVALID=8 fallback)
+PASS A4 C1 key toggle (ON->OFF->ON), C1_OFF consume, stills passthrough
+PASS A5 dual-plane OSD: lock-free osd_format ('180°', 0 locks), view_mp/LV1-3, FooterTouch, child hide at +0x5a8
+PASS B1 levels 36/37/38 lifecycle: check 0 writes, apply 174 sites (cave first, 14 hooks last), re-apply no-op, putback reverse bit-exact
+PASS B2 refusals: 4 corrupted guard/cave/hook cases refused with 0 writes
+PASS B3 rollback: pwrite failures across cave & hooks roll back bit-exact (apply & putback)
+ALL PASS

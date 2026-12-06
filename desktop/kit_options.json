@@ -126,6 +126,21 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "Shutter Angle 3 (shutterangle3_c2_v1, RAM-only)",
+   "args": [
+    "--shutterangle3-only"
+   ],
+   "text": "RAM-only Shutter Angle (180 deg default; 360..5.6 deg) in Movie S/M, S&Q S/M, and Flexible Exposure Manual Tv; C1 toggles back to Shutter Speed. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Put back Shutter Angle 3",
+   "args": [
+    "--shutterangle3-only",
+    "--putback"
+   ],
+   "text": "Put back Shutter Angle 3 (shutterangle3_c2_v1): restores 14 hook words first, then zeroes the RX cave at 0x01648000. A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
