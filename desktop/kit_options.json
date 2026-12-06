@@ -126,6 +126,36 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "De-Squeeze AF & Tracking Fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (desqueeze_af_c2_v1): rescales cpActAfWindow (0x12853c) & cpActTrackingFrame (0x12997c) Y-coords and adds HDMI r0==2 rect gate (cave 0xc2f620..0xc2f778)."
+  },
+  {
+   "name": "Put back De-Squeeze AF & Tracking Fix",
+   "args": [
+    "--desqueeze-af-only",
+    "--putback"
+   ],
+   "text": "Put back De-Squeeze AF & Tracking Fix (desqueeze_af_c2_v1 level 17, unhooks before zeroing cave). A cold boot does the same."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x Ratios (offline-emulated)",
+   "args": [
+    "--anamorphic-17-18x-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (anamorphic_17_18x_c2_v1): adds codes 3 (1.7x) & 4 (1.8x) alongside stock 1.3x/2.0x in SetDeSqueeze (0x6c9bf4), desqueeze_ratio (0x6ce358), & hdmi_desqueeze_ratio (0x1f951c) (cave 0xc2f940..0xc2fa70)."
+  },
+  {
+   "name": "Put back Anamorphic 1.7x & 1.8x Ratios",
+   "args": [
+    "--anamorphic-17-18x-only",
+    "--putback"
+   ],
+   "text": "Put back Anamorphic 1.7x & 1.8x Ratios (anamorphic_17_18x_c2_v1 level 17, restores hooks before zeroing cave). A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -265,6 +295,22 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "De-Squeeze AF & Tracking Fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (desqueeze_af_c2_v1): with open-gate apply or putback, rescales cpActAfWindow & cpActTrackingFrame Y-coords and adds HDMI r0==2 rect gate."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x Ratios (offline-emulated)",
+   "args": [
+    "--anamorphic-17-18x"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (anamorphic_17_18x_c2_v1): with open-gate apply or putback, adds codes 3 (1.7x) & 4 (1.8x) alongside stock 1.3x/2.0x on LCD & HDMI."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +322,8 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--anamorphic-17-18x",
+  "--desqueeze-af",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

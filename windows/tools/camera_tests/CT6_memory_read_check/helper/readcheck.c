@@ -1730,7 +1730,12 @@ static void level16(void)
 
     puts_("pass 2: write, and read each site back\n");
     int failed = 0;
-    for (u64 i = 0; i < N_WORDS && !failed; i++) {
+    for (u64 k = 0; k < N_WORDS && !failed; k++) {
+#ifdef WORDS_ORDERED
+        u64 i = (LEVEL == 17) ? (N_WORDS - 1 - k) : k;
+#else
+        u64 i = k;
+#endif
         const struct ram_word *s = &words[i];
         int st = word_state(s);
         if (st == 3) { say_word("site", s); puts_("!! read failed\n"); failed = 1; break; }
@@ -1753,7 +1758,12 @@ static void level16(void)
 
     puts_("undo: every site this run touched gets its earlier bytes back\n");
     int left = 0;
-    for (u64 i = 0; i < N_WORDS; i++) {
+    for (u64 k = 0; k < N_WORDS; k++) {
+#ifdef WORDS_ORDERED
+        u64 i = (LEVEL == 17) ? k : (N_WORDS - 1 - k);
+#else
+        u64 i = k;
+#endif
         const struct ram_word *s = &words[i];
         if (!done[i]) continue;
         say_word("undo", s);
