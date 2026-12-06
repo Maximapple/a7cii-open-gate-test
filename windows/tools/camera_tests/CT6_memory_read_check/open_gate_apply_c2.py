@@ -87,8 +87,8 @@ KEY = "C2"
 
 
 def step(level, design, what):
-    facts = {5: "level56", 6: "level56", 13: "level1314", 14: "level1314", 16: "level1617", 17: "level1617", 19: "level1920", 20: "level1920",
-             36: "level3638", 37: "level3638", 38: "level3638"}[level]
+    facts = {5: "level56", 6: "level56", 13: "level1314", 14: "level1314", 16: "level1617", 17: "level1617",
+             18: "level18", 19: "level1920", 20: "level1920", 36: "level3638", 37: "level3638", 38: "level3638"}[level]
     return (level, design, P.PINS[(level, design)], facts, what)
 
 
@@ -222,6 +222,21 @@ DDX_NOTES = [
     "defect-pixel lookups (rect_h > 3958) to Sony's full-sensor 0x8000 BASE defect list; stock 16:9, S35, and still modes pass through untouched.",
     "OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).",
 ]
+# Cam ID / Reel Number / Camera Position / Cam ID + Reel# v2 (contrib/a7cii/camid):
+# camid_bkclamp_c2_v1 (Backup_write PLT clamp 0x0165eb40 -> cave 0x0164e000, .bss slots 0x09882400/0x09882408)
+# + camid_c2_v1 (38 sites: 2 0x3400 UNSETTLED skip branches + support byte + 4 items + 30 records + 1 .bss byte).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE.
+CAMID_BKCLAMP_CHECK = step(36, "camid_bkclamp_c2_v1", "check camid_bkclamp Backup_write clamp sites (cave 0x0164e000, hook 0x0165eb40, read-only)")
+CAMID_CHECK = step(18, "camid_c2_v1", "check Camera ID / Reel# / Camera Position / Cam ID + Reel# sites (38 sites in appFw.so, read-only)")
+CAMID_BKCLAMP = step(37, "camid_bkclamp_c2_v1", "apply camid_bkclamp (Backup_write PLT clamp 0x0165eb40 -> cave 0x0164e000, slots 0x09882400/0x09882408)")
+CAMID = step(19, "camid_c2_v1", "apply camid_c2_v1 (Camera ID, Reel#, Camera Position, Cam ID + Reel# + 0x3400 UNSETTLED skip branches)")
+CAMID_NOTES = [
+    "Shows MENU > Shooting > File > Cam ID + Reel# Settings, Camera ID (A..Z), Reel Number, Camera Position (L/C/R), and File Name Format 'Cam ID + Reel#'.",
+    "Includes both guarded 0x3400 UNSETTLED skip branches (0x33761e8, 0x337bea4) and Backup_write flash-safety clamp (camid_bkclamp_c2_v1) so Movie REC stays unlocked and Backup.bin stays stock-safe.",
+    "Mutually excluded with bkclamp3_c2_v1 (--cineei-only): both hook Backup_write@PLT (0x0165eb40) and refuse cleanly when the other is active.",
+    "Set File Name Format back to Standard before putting back (--putback / --camid-only --putback). A cold boot (battery out 10s) restores stock.",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE.",
+]
 STATES["size-6912x2880"] = {
     "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
     "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
@@ -339,6 +354,8 @@ def outcome(folder, facts_key):
         return True, "done", sha
     if f.get("nothing_to_do"):
         return True, "already in place, nothing to do", sha
+    if facts_key in ("level18", "level3638") and f.get("verdict") in ("READY", "APPLIED"):
+        return True, "verdict: " + f["verdict"], sha
     why = "; ".join((f.get("refused") or []) + (f.get("problems") or [])) or "see the lines above"
     return False, ("a step failed and was put back: " if f.get("undone") else "not done: ") + why, sha
 
@@ -680,6 +697,97 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def camid_standalone(argv):
+    """Standalone check/apply (--camid-only) or putback (--camid-only --putback) of camid_bkclamp_c2_v1 + camid_c2_v1."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    check_only = "--check" in argv
+    if putback and check_only:
+        raise SystemExit("--putback and --check do not go together. Nothing was sent.")
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    apply_steps = [CAMID_BKCLAMP, CAMID]
+    steps = (
+        putback_steps(apply_steps)
+        if putback
+        else [CAMID_BKCLAMP_CHECK, CAMID_CHECK]
+        if check_only
+        else apply_steps
+    )
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = (
+        "Put back Camera ID / Reel Number / Camera Position on the Sony A7C II"
+        if putback
+        else "Check Camera ID / Reel Number / Camera Position sites on the Sony A7C II"
+        if check_only
+        else "Camera ID / Reel Number / Camera Position / Cam ID + Reel# for the Sony A7C II"
+    )
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's RAM (%d steps, %s)." % (
+        len(steps), "one USB session per step, with a replug in between" if replug else "both in ONE USB session"))
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in CAMID_NOTES:
+        say("  - " + line)
+    if putback:
+        say("  - Putback order: camid_c2_v1 (level 20) FIRST, then camid_bkclamp_c2_v1 (level 38).")
+    elif check_only:
+        say("  - Read-only check (level 36 + level 18): verifies both steps without writing.")
+    else:
+        say("  - Apply order: camid_bkclamp_c2_v1 (level 37, Backup clamp) FIRST, then camid_c2_v1 (level 19).")
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say(
+        "DONE: Camera ID / Reel# / Camera Position PUT BACK."
+        if putback
+        else "DONE: Camera ID / Reel# / Camera Position CHECKED (read-only)."
+        if check_only
+        else "DONE: Camera ID / Reel# / Camera Position APPLIED (RAM only)."
+    )
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
@@ -693,6 +801,8 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    if "--camid-only" in sys.argv[1:]:
+        return camid_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +839,8 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--camid", action="store_true", help="Camera ID / Reel Number / Camera Position / Cam ID + Reel# v2 (camid_bkclamp_c2_v1 + camid_c2_v1, 2 RAM-only steps; mutually excluded with bkclamp3). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
+    ap.add_argument("--camid-only", action="store_true", help="apply (or with --putback/--check, put back or check) only Camera ID / Reel# / Camera Position (2 steps)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -818,6 +930,9 @@ def main():
             raise SystemExit("This kit has no Big 6 step. Nothing was sent.")
         steps = steps + [BIG6]
         st = dict(st, notes=st["notes"] + BIG6_NOTES[:3] + BIG6_NOTES[4:])
+    if args.camid:
+        steps = steps + [CAMID_BKCLAMP, CAMID]
+        st = dict(st, notes=st["notes"] + CAMID_NOTES)
     if args.ntsc and args.pal:
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
