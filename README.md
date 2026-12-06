@@ -94,6 +94,10 @@ frame-rate tile may show no guide text (two guide texts are missing in this firm
 A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again. The
 Custom Key menu may then show that key as blank. To stop it, set the key to another function.
 
+### Camera ID, Reel Number, Camera Position, and Cam ID + Reel# (`--camid` / `--camid-only`, offline-emulated only)
+
+Port of ZV-E1 `camid` v2 (`camid_bkclamp_c2_v1` + `camid_c2_v1`). Adds the hidden **Camera ID** (`A..Z`), **Reel Number**, **Camera Position** (`L/C/R`), **Cam ID + Reel# Settings** rows under **MENU > Shooting > File**, and the **Cam ID + Reel#** choice under **File Name Format**. Includes both guarded `0x3400` (`UNSETTLED`) skip branches (`0x33761e8`, `0x337bea4`) to prevent Movie REC lockout and the `Backup_write` flash-safety clamp (`camid_bkclamp_c2_v1`, mutually excluded with `bkclamp3_c2_v1` / Cine EI). **OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE.** Set File Name Format back to **Standard** before putting back (`--camid-only --putback` or `camid_putback`).
+
 ### One USB connection for the whole apply (since 2026-11-29)
 
 An apply now sends every step in **one USB connection**: no unplugging and replugging between steps. The steps are the same pinned

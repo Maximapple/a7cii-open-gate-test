@@ -126,6 +126,21 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "Camera ID / Reel# / Camera Position (untested on A7C II)",
+   "args": [
+    "--camid-only"
+   ],
+   "text": "Standalone 2-step RAM-only Cam ID v2 bundle (camid_bkclamp_c2_v1 + camid_c2_v1): unlocks Camera ID, Reel Number, Camera Position, and 'Cam ID + Reel#' File Name Format, with both 0x3400 UNSETTLED skip branches and Backup_write flash-safety clamp (mutually excluded with Cine EI bkclamp3). OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back Camera ID / Reel#",
+   "args": [
+    "--camid-only",
+    "--putback"
+   ],
+   "text": "Put back Cam ID v2 step by step (set File Name Format back to Standard first; puts back camid_c2_v1 level 20, then camid_bkclamp_c2_v1 level 38). A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -265,6 +280,14 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Camera ID / Reel# / Camera Position (untested on A7C II)",
+   "args": [
+    "--camid"
+   ],
+   "default": false,
+   "text": "Two RAM-only steps at the end (camid_bkclamp_c2_v1 + camid_c2_v1): unlocks Camera ID, Reel Number, Camera Position, and 'Cam ID + Reel#' File Name Format, with both 0x3400 UNSETTLED skip branches and Backup_write flash-safety clamp (mutually excluded with Cine EI bkclamp3). Set File Name Format back to Standard before putting back. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +299,7 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--camid",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

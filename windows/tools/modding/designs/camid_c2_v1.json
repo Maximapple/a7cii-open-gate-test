@@ -1,0 +1,518 @@
+{
+ "design": "camid_c2_v1",
+ "title": "A7C II 2.01: show Camera ID, Reel Number, Camera Position, Cam ID + Reel# Settings and the Cam ID + Reel# file name format + skip 0x3400 UNSETTLED reel-scan lockout (v2, OFFLINE-EMULATED ONLY)",
+ "generated_by": "contrib/a7cii/camid/gen_camid_c2.py",
+ "library": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+ },
+ "build": "a7c2_201",
+ "mechanism": "c2_camid.c levels 18/19/20: 3 sites in first PT_LOAD (2 reel-scan skip branches + 1 support byte), 34 u16 in .data.rel.ro (4 items + 30 choice records), 1 .bss inhibit byte, all or none; paired with camid_bkclamp_c2_v1 (levels 36/37/38); 100% volatile RAM-only",
+ "class_column": {
+  "column": 9,
+  "copied_from_column": 0,
+  "leaf_descriptor": "0x5a8f9e8"
+ },
+ "support": {
+  "property": "0x5ae",
+  "table_entry": "0x56cc968",
+  "function": "0x28bbad4",
+  "array": "0x4b2df20",
+  "site": "0x4b2df21"
+ },
+ "inhibit_state": {
+  "va": "0x7e6ea06",
+  "getter": "0x28678d8",
+  "vfn": "0x1bd6dd8"
+ },
+ "code_guards": [
+  {
+   "va": "0x0",
+   "len": 16,
+   "stock": "7f454c46020101030000000000000000",
+   "what": "code guard"
+  },
+  {
+   "va": "0x1bd6dd8",
+   "len": 16,
+   "stock": "fd7bbda9fd030091f35301a9b3a30091",
+   "what": "code guard"
+  },
+  {
+   "va": "0x1bf20e0",
+   "len": 16,
+   "stock": "20008052c0035fd60150403921020034",
+   "what": "code guard"
+  },
+  {
+   "va": "0x28678d8",
+   "len": 16,
+   "stock": "40af02b0006013910078409100601491",
+   "what": "code guard"
+  },
+  {
+   "va": "0x28bbad4",
+   "len": 16,
+   "stock": "1f00026be303202ae2a79f1a437c436a",
+   "what": "support lookup function"
+  },
+  {
+   "va": "0x28bbae4",
+   "len": 16,
+   "stock": "4000005423c86038e003032ac0035fd6",
+   "what": "support lookup function"
+  },
+  {
+   "va": "0x33761d4",
+   "len": 16,
+   "stock": "603e40b97f1703715a139f1abf7b00b9",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x33761e4",
+   "len": 4,
+   "stock": "1f040071",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x33761ec",
+   "len": 16,
+   "stock": "604240b91f04007101010054601240b9",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x3376868",
+   "len": 4,
+   "stock": "00808652",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x3376880",
+   "len": 4,
+   "stock": "bfd300b9",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x337be94",
+   "len": 16,
+   "stock": "e0031baacfeeff9780f755b91f040071",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x337bea8",
+   "len": 16,
+   "stock": "80fb55b91f0400716101005480db55b9",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x337c67c",
+   "len": 4,
+   "stock": "00808652",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x337c6ac",
+   "len": 4,
+   "stock": "bf4b12b9",
+   "what": "skip guard"
+  },
+  {
+   "va": "0x4b2df20",
+   "len": 1,
+   "stock": "01",
+   "what": "support array, choice 0"
+  },
+  {
+   "va": "0x4b2df22",
+   "len": 3,
+   "stock": "010101",
+   "what": "support array, choices 2..4"
+  }
+ ],
+ "not_checked": [
+  "on a physical A7C II camera (OFFLINE-EMULATED ONLY)",
+  "live initial .bss value of 0x7e6ea06 on hardware (verified via level 18 read-only check)",
+  "clip naming output and Backup behavior across power cycles"
+ ],
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "code",
+   "file_off": "0x33761e8",
+   "va": "0x33761e8",
+   "old": "61010054",
+   "new": "0b000014",
+   "code": true,
+   "note": "skip 0x3400=0 UNSETTLED setter 1 (b.ne -> b #0x3376214)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "code",
+   "file_off": "0x337bea4",
+   "va": "0x337bea4",
+   "old": "c1010054",
+   "new": "0e000014",
+   "code": true,
+   "note": "skip 0x3400=0 UNSETTLED setter 2 (b.ne -> b #0x337bedc)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "rodata",
+   "file_off": "0x4b2df21",
+   "va": "0x4b2df21",
+   "old": "00",
+   "new": "01",
+   "code": false,
+   "note": "support array of property 0x5ae, choice 1 (Cam ID + Reel#)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5ac0b2e",
+   "va": "0x5ad0b2e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xda Cam ID + Reel# Settings"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a5ac66",
+   "va": "0x5a6ac66",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdb Camera ID"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a55426",
+   "va": "0x5a65426",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdc Reel Number"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5aa8e8e",
+   "va": "0x5ab8e8e",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "item 0xdd Camera Position"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a3718a",
+   "va": "0x5a4718a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "File Name Format 0x5a9e448 record 1 (opt 709)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f7f12",
+   "va": "0x5a07f12",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 0 (opt 713)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f7fca",
+   "va": "0x5a07fca",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 1 (opt 714)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8082",
+   "va": "0x5a08082",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 2 (opt 715)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f813a",
+   "va": "0x5a0813a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 3 (opt 716)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f81f2",
+   "va": "0x5a081f2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 4 (opt 717)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f82aa",
+   "va": "0x5a082aa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 5 (opt 718)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8362",
+   "va": "0x5a08362",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 6 (opt 719)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f841a",
+   "va": "0x5a0841a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 7 (opt 720)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f84d2",
+   "va": "0x5a084d2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 8 (opt 721)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f858a",
+   "va": "0x5a0858a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 9 (opt 722)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8642",
+   "va": "0x5a08642",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 10 (opt 723)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f86fa",
+   "va": "0x5a086fa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 11 (opt 724)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f87b2",
+   "va": "0x5a087b2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 12 (opt 725)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f886a",
+   "va": "0x5a0886a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 13 (opt 726)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8922",
+   "va": "0x5a08922",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 14 (opt 727)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f89da",
+   "va": "0x5a089da",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 15 (opt 728)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8a92",
+   "va": "0x5a08a92",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 16 (opt 729)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8b4a",
+   "va": "0x5a08b4a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 17 (opt 730)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8c02",
+   "va": "0x5a08c02",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 18 (opt 731)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8cba",
+   "va": "0x5a08cba",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 19 (opt 732)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8d72",
+   "va": "0x5a08d72",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 20 (opt 733)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8e2a",
+   "va": "0x5a08e2a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 21 (opt 734)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8ee2",
+   "va": "0x5a08ee2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 22 (opt 735)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f8f9a",
+   "va": "0x5a08f9a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 23 (opt 736)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f9052",
+   "va": "0x5a09052",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 24 (opt 737)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x59f910a",
+   "va": "0x5a0910a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera ID 0x5a6ac28 record 25 (opt 738)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a2e15a",
+   "va": "0x5a3e15a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x5ab8e50 record 0 (opt 739)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a2e212",
+   "va": "0x5a3e212",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x5ab8e50 record 1 (opt 740)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5a2e2ca",
+   "va": "0x5a3e2ca",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Camera Position 0x5ab8e50 record 2 (opt 741)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x7e6ea06",
+   "old": "01",
+   "new": "00",
+   "code": false,
+   "note": "state byte read by choice 1 inhibit fn 0x1bd6dd8 (non-zero = greyed)"
+  }
+ ]
+}

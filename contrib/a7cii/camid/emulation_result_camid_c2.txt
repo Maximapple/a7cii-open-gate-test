@@ -1,0 +1,54 @@
+=== camid_bkclamp_c2_v1 Unicorn emulation ===
+camid_bkclamp_c2_v1: levels 36/37/38 (12 writes + 36 rollbacks + exclusion guards) + live Backup_write clamp emulation ALL PASSED
+
+=== camid_c2_v1 Unicorn emulation ===
+PASS  level 18 check at stock: VERDICT READY, O_RDONLY /dev/mem only, zero writes
+PASS  level 18 output matches ct6_level1_run.py format
+PASS  model: all 114 ld, 20 lm, 2 av entries match firmware file + relocations
+PASS  design: 38 total sites (2 code skips + 1 support in mp_lm, 4 items + 30 records + 1 .bss state in mp_ld)
+PASS  level 19 apply: DONE, zero forbidden syscalls/faults
+PASS  level 19 apply: watched memory bit-exact to expected applied state
+PASS  level 19 apply: exactly 38 pwrite64 writes to /proc/self/mem at sites only
+PASS  level 19 apply: mp_lm (3 sites incl. 2 code skips + support byte) written before mp_ld (35 sites)
+PASS  level 19 apply: support array became { 1, 1, 1, 1, 1 }
+PASS  level 18 check after apply: VERDICT APPLIED, zero writes
+PASS  level 19 re-apply: NOTHING TO DO, 0 writes
+PASS  level 20 put back: DONE, memory restored bit-exact to stock
+PASS  level 20 put back: 38 pwrite64 writes restoring stock bytes
+PASS  level 20 put back at stock: NOTHING TO DO, 0 writes
+PASS  result file already exists: nothing happens, 0 writes
+PASS  partial state (support byte applied): remaining 37 sites applied, DONE
+PASS  partial state (all ld sites applied): remaining 3 lm sites applied, DONE
+PASS  partial put back (support byte alone): 1 write restores stock
+PASS  refusal ('ld', 0): all 650 1-bit perturbations refused with 0 writes (650 passed)
+PASS  refusal ('ld', 1): all 68 1-bit perturbations refused with 0 writes (68 passed)
+PASS  refusal ('ld', 2): all 24 1-bit perturbations refused with 0 writes (24 passed)
+PASS  refusal ('ld', 4): all 1 1-bit perturbations refused with 0 writes (1 passed)
+PASS  refusal ('lm', 0): all 184 1-bit perturbations refused with 0 writes (184 passed)
+PASS  refusal ('lm', 1): all 9 1-bit perturbations refused with 0 writes (9 passed)
+PASS  refusal av: all 32 av-cam.bin guard byte flips refused with 0 writes
+PASS  support table entry pointers guarded as kind 2
+PASS  refusal reloc 0x56cc968 (zero)
+PASS  refusal reloc 0x56cc968 (other in-image)
+PASS  refusal reloc 0x56cc968 (out-of-image)
+PASS  refusal reloc 0x56cc968 (unrelocated addend)
+PASS  mapping refusal (wrong r--p offset): refused, 0 writes
+PASS  mapping refusal (missing rw-p mapping): refused, 0 writes
+PASS  mapping refusal (missing anonymous .bss): refused, 0 writes
+PASS  mapping refusal (non-contiguous .bss): refused, 0 writes
+PASS  mapping refusal (read-only .bss): refused, 0 writes
+PASS  mapping refusal (file-backed .bss line): refused, 0 writes
+PASS  mapping refusal (missing appFw.so entirely): refused, 0 writes
+PASS  rollback apply_fail: all 38/38 write indices rolled back bit-exact
+PASS  rollback apply_unseen: all 38/38 write indices rolled back bit-exact
+PASS  rollback put_fail: all 38/38 write indices rolled back bit-exact
+PASS  functional: PRED_FN(1, ARRAY, 5) == 0 at stock
+PASS  functional: PRED_FN(1, ARRAY, 5) == 1 after apply
+PASS  functional: REC1_INH_FN() == 1 (greyed) at stock STATE=1
+PASS  functional: REC1_INH_FN() == 0 (selectable) after apply STATE=0
+PASS  functional: setter 1 at stock falls through on w0==1
+PASS  functional: setter 1 applied unconditionally skips to 0x3376214
+PASS  functional: setter 2 at stock falls through on w0==1
+PASS  functional: setter 2 applied unconditionally skips to 0x337bedc
+
+48 checks passed, 0 failed

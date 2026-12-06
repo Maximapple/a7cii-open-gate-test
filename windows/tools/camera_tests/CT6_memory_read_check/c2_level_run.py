@@ -164,6 +164,18 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# camid v2 (contrib/a7cii/camid): Camera ID, Reel Number, Camera Position, Cam ID + Reel# file naming,
+# both 0x3400 UNSETTLED skip branches (0x33761e8, 0x337bea4), plus camid_bkclamp_c2_v1 (Backup_write PLT clamp
+# 0x0165eb40 -> RX cave 0x0164e000..0x0164e0c0, .bss slots 0x09882400/0x09882408; mutually excluded with bkclamp3_c2_v1).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
+PINS.update({
+    (18, "camid_c2_v1"): "65f313e7e5285d2b69d90895028693556656778f363222969c8eb6a00078ee61",
+    (19, "camid_c2_v1"): "1b317ef359bd957f38a255827484842cc76fccf9bdf5b3e7b28561d3a1143ecc",
+    (20, "camid_c2_v1"): "f945341655f2f2630a423a07223b9ab3c1a252944fc7c81643c49e1d046f1471",
+    (36, "camid_bkclamp_c2_v1"): "b62bdb829d50a2bf147f802d2ab99eed304b345c3cbef2e414e52b0014302048",
+    (37, "camid_bkclamp_c2_v1"): "a39d13389f8bb23aaa594dff3dc358c81d8be9ac432296d9424b89e188ca9705",
+    (38, "camid_bkclamp_c2_v1"): "3cc642373dc85bfc6fc304edb2bb9f31cb987d1165251a618e9f7f7f5bf275a9",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
