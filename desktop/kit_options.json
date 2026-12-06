@@ -126,6 +126,21 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "Cine EI / Base ISO (800/3200) / Exposure Index (untested on A7C II)",
+   "args": [
+    "--cineei-only"
+   ],
+   "text": "Standalone 3-step RAM-only Cine EI bundle (cineei2_c2_v1 + ceiiso_c2_v1 + bkclamp3_c2_v1): enables Cine EI, Cine EI Quick, Base ISO (800/3200), and Exposure Index in Log Shooting, forces base ISO via Sony's DOC class-map entry, and clamps Backup writes 2/3 -> 1. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
+  },
+  {
+   "name": "Put back Cine EI bundle",
+   "args": [
+    "--cineei-only",
+    "--putback"
+   ],
+   "text": "Put back the Cine EI bundle step by step (bkclamp3 -> ceiiso -> cineei2; clamps Log Shooting <= 1). A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"

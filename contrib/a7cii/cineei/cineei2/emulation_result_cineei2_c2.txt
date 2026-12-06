@@ -1,0 +1,53 @@
+PASS  level 36 read-only at stock: READY, zero writes
+PASS  level 37 apply: DONE
+PASS  level 37 apply: 4 hook words written LAST (['0x1c202d4', '0x26a5d74', '0x310b7dc', '0x310bf9c'])
+PASS  level 37 apply: 73 active counters lowered by 1, 2 zero counters left untouched
+PASS  level 37 apply: 0x585 cells all 0
+PASS  level 36 after apply: APPLIED
+PASS  level 37 re-apply: NOTHING TO DO
+PASS  level 38 put back: DONE
+PASS  level 38 put back: clamped RAM_LOG_VA and PU_PTR target from 3 -> 1
+PASS  level 38 put back: clamped live Log Shooting first, then restored 4 hook words BEFORE cells/counters
+PASS  level 38 put back: every patched site, counter, cell flag, and undo area matches stock bit-for-bit
+PASS  level 38 at stock: NOTHING TO DO
+PASS  apply refuses corrupted ELF header guard: nothing written
+PASS  apply refuses counter > CTR_MAX_OLD (4): nothing written
+PASS  apply refuses cell byte > 1 (2): nothing written
+PASS  apply refuses non-empty invalid undo area: nothing written
+PASS  apply fault on write 120 rolls back all 119 prior writes bit-for-bit
+PASS  apply fail + failed undo reports UNDO INCOMPLETE
+PASS  is_param_supported(0x585, PP=9) == 1
+PASS  is_param_supported(0x63f, PP=9) == 1
+PASS  is_param_supported(0x640, PP=9) == 1
+PASS  is_param_supported(0x641, PP=9) == 1
+PASS  is_param_supported(0x642, PP=9) == 1
+PASS  is_param_supported(0x643, PP=9) == 1
+PASS  is_choice_supported(0x585, 0, PP=9) == 1
+PASS  is_choice_supported(0x585, 1, PP=9) == 1
+PASS  is_choice_supported(0x585, 2, PP=9) == 1
+PASS  is_choice_supported(0x585, 3, PP=9) == 1
+PASS  step8_seq_1 log=2 base_iso=0 in=15 -> 7 (want 7)
+PASS  step8_seq_1 log=3 base_iso=0 in=0 -> 7 (want 7)
+PASS  step8_seq_1 log=2 base_iso=1 in=5 -> 13 (want 13)
+PASS  step8_seq_1 log=3 base_iso=1 in=19 -> 13 (want 13)
+PASS  step8_seq_1 log=0 base_iso=1 in=14 -> 14 (want 14)
+PASS  step8_seq_1 log=1 base_iso=0 in=9 -> 9 (want 9)
+PASS  step8_seq_2 log=2 base_iso=0 in=15 -> 7 (want 7)
+PASS  step8_seq_2 log=3 base_iso=0 in=0 -> 7 (want 7)
+PASS  step8_seq_2 log=2 base_iso=1 in=5 -> 13 (want 13)
+PASS  step8_seq_2 log=3 base_iso=1 in=19 -> 13 (want 13)
+PASS  step8_seq_2 log=0 base_iso=1 in=14 -> 14 (want 14)
+PASS  step8_seq_2 log=1 base_iso=0 in=9 -> 9 (want 9)
+PASS  bk4_clamp_1 pid=0x585 in=0 -> stack=0 (want 0)
+PASS  bk4_clamp_2 pid=0x585 in=0 -> stack=0 (want 0), w20=0 intact
+PASS  bk4_clamp_1 pid=0x585 in=1 -> stack=1 (want 1)
+PASS  bk4_clamp_2 pid=0x585 in=1 -> stack=1 (want 1), w20=1 intact
+PASS  bk4_clamp_1 pid=0x585 in=2 -> stack=1 (want 1)
+PASS  bk4_clamp_2 pid=0x585 in=2 -> stack=1 (want 1), w20=2 intact
+PASS  bk4_clamp_1 pid=0x585 in=3 -> stack=1 (want 1)
+PASS  bk4_clamp_2 pid=0x585 in=3 -> stack=1 (want 1), w20=3 intact
+PASS  bk4_clamp_1 pid=0x588 in=3 -> stack=3 (want 3)
+PASS  bk4_clamp_2 pid=0x588 in=3 -> stack=3 (want 3), w20=3 intact
+
+SUMMARY: 50 passed, 0 failed
+ALL PASS
