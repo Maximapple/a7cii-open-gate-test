@@ -126,6 +126,36 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "Clean 3:2 HDMI (1620x1080 / 3240x2160, offline-emulated)",
+   "args": [
+    "--hdmi32-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (hdmi32_c2_v1): 3:2 pillarboxed HDMI output & uncropped 3:2 anamorphic HDMI de-squeeze (1.3x -> 20/39, 2.0x -> 1/3, 4:3 centre crop disabled); rear LCD untouched."
+  },
+  {
+   "name": "Put back Clean 3:2 HDMI",
+   "args": [
+    "--hdmi32-only",
+    "--putback"
+   ],
+   "text": "Put back Clean 3:2 HDMI (hdmi32_c2_v1 level 17). A cold boot does the same."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 (offline-emulated)",
+   "args": [
+    "--hdmi32-pro-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (hdmi32_pro_c2_v1): preserves 3:2 HDMI pillarbox inside HDMI Info. Display = On / Cinema OSD rects (cave 0xc2f410..0xc2f4f8); requires hdmi32_c2_v1."
+  },
+  {
+   "name": "Put back HDMI Cinema OSD 3:2",
+   "args": [
+    "--hdmi32-pro-only",
+    "--putback"
+   ],
+   "text": "Put back HDMI Cinema OSD 3:2 (hdmi32_pro_c2_v1 level 17, unhooks before zeroing cave). A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -265,6 +295,22 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Clean 3:2 HDMI (offline-emulated)",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (hdmi32_c2_v1): with open-gate apply or putback, enables 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze; rear LCD untouched."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 (offline-emulated)",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (hdmi32_pro_c2_v1): with open-gate apply or putback (+ Clean 3:2 HDMI), preserves 3:2 HDMI pillarbox inside HDMI Info. Display = On / Cinema OSD rects."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +322,8 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--hdmi32",
+  "--hdmi32-pro",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
