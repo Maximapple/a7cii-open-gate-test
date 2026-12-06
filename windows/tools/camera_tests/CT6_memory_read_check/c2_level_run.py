@@ -156,6 +156,14 @@ PINS.update({
     (16, "ddxbase_commit_c2_v1"): "b6d5f1da925fb617f0c3c513a9c4208cbad42fc7a26d97045bbd5241a165016d",
     (17, "ddxbase_commit_c2_v1"): "508b7e444339a14a85dd2ba486ed38c2de2dcccb5d4a48d4bbaa678041504202",
 })
+# De-Squeeze AF/Tracking Fix & 1.7x/1.8x Ratios (contrib/a7cii/desqueeze_osd): 100% volatile cpapp-b.bin RAM (WORDS_ORDERED=1).
+# OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE (mechanism hardware-proven on ZV-E1 / FX3).
+PINS.update({
+    (16, "desqueeze_af_c2_v1"): "1dab6445d487b054cba54eb7dd8d7f4af4ba3f63fc280877838146c543356180",
+    (17, "desqueeze_af_c2_v1"): "341589acfc5f5e220ca7122088eb5c9874cb3d8953d4385919050aac8e03c0a8",
+    (16, "anamorphic_17_18x_c2_v1"): "9a4fc7e175cff4b203cbde0d17615cb42b8843e8baf05e1bb037b524ddab160b",
+    (17, "anamorphic_17_18x_c2_v1"): "05598f0ce260d3ae2578cf8f428ded18d1f40c7dbbb4860a95f9547cd0406835",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

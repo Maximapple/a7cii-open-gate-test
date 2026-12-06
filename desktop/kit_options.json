@@ -111,6 +111,36 @@
    "text": "Put back the open-gate dead/hot-pixel fix (ddxbase_a7cii_v1): restores the single commit word at 0x8dfc24 first, then zeroes the cave at 0xc2ff40. A cold boot does the same."
   },
   {
+   "name": "De-Squeeze AF & Tracking Fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (desqueeze_af_c2_v1): rescales cpActAfWindow (0x12853c) & cpActTrackingFrame (0x12997c) Y-coords and adds HDMI r0==2 rect gate (cave 0xc2f620..0xc2f778)."
+  },
+  {
+   "name": "Put back De-Squeeze AF & Tracking Fix",
+   "args": [
+    "--desqueeze-af-only",
+    "--putback"
+   ],
+   "text": "Put back De-Squeeze AF & Tracking Fix (desqueeze_af_c2_v1 level 17, unhooks before zeroing cave). A cold boot does the same."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x Ratios (offline-emulated)",
+   "args": [
+    "--anamorphic-17-18x-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (anamorphic_17_18x_c2_v1): adds codes 3 (1.7x) & 4 (1.8x) alongside stock 1.3x/2.0x in SetDeSqueeze (0x6c9bf4), desqueeze_ratio (0x6ce358), & hdmi_desqueeze_ratio (0x1f951c) (cave 0xc2f940..0xc2fa70)."
+  },
+  {
+   "name": "Put back Anamorphic 1.7x & 1.8x Ratios",
+   "args": [
+    "--anamorphic-17-18x-only",
+    "--putback"
+   ],
+   "text": "Put back Anamorphic 1.7x & 1.8x Ratios (anamorphic_17_18x_c2_v1 level 17, restores hooks before zeroing cave). A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -242,6 +272,22 @@
    "text": "Two atomic RAM-only steps (ddxbase_a7cii_v1, Issue #12): redirects open-gate defect-pixel lookup (NTSC 24p and PAL 25p) to Sony's full-sensor 0x8000 BASE list; stock 16:9, S35, and still modes pass through untouched. With a put back: restores the commit word first, then zeroes the cave. OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON AN A7C II (same mechanism hardware-proven on ZV-E1 2.02)."
   },
   {
+   "name": "De-Squeeze AF & Tracking Fix (offline-emulated)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (desqueeze_af_c2_v1): with open-gate apply or putback, rescales cpActAfWindow & cpActTrackingFrame Y-coords and adds HDMI r0==2 rect gate."
+  },
+  {
+   "name": "Anamorphic 1.7x & 1.8x Ratios (offline-emulated)",
+   "args": [
+    "--anamorphic-17-18x"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. 100% volatile RAM-only (anamorphic_17_18x_c2_v1): with open-gate apply or putback, adds codes 3 (1.7x) & 4 (1.8x) alongside stock 1.3x/2.0x on LCD & HDMI."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -252,6 +298,8 @@
  ],
  "extra": [
   "--big6",
+  "--anamorphic-17-18x",
+  "--desqueeze-af",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
