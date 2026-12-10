@@ -1683,10 +1683,20 @@ static int word_state(const struct ram_word *s)
     return to ? 1 : from ? 0 : 2;
 }
 static void say_word(const char *what, const struct ram_word *s) { put32(what, s->address); puts_(": "); }
+#ifdef WORDS_ORDERED
+static int word_eq4(const u8 *a, const u8 *b)
+{
+    for (u32 i = 0; i < 4; i++) if (a[i] != b[i]) return 0;
+    return 1;
+}
+#endif
 
 static void level16(void)
 {
     static u8 done[N_WORDS];                                        /* 1: this run wrote the site */
+#ifdef WORDS_ORDERED
+    static u8 want[N_WORDS];                                        /* 1: pass 1 marked this ordered step to run */
+#endif
     /* the tables are read through volatile pointers, so that they stay tables in the built file, where check_built.py compares them */
     const struct ram_word *volatile words = ram_words;
     const struct ram_guard *volatile guards = ram_guards;
@@ -1717,6 +1727,35 @@ static void level16(void)
     puts_("checks passed: the bytes beside the sites are as expected\n");
     puts_("pass 1: read every site; nothing is written unless all are as expected\n");
     u32 todo = 0;
+#ifdef WORDS_ORDERED
+    u32 already = 0;
+    for (u64 i = 0; i < N_WORDS; i++) {
+        const struct ram_word *s = &words[i];
+        say_word("site", s);
+        const u8 *p = cp_read(s->address, 4);
+        if (!p) { puts_("!! read failed; nothing is written\n"); goto out; }
+        int occ = 0, r = -1, pos = -1;
+        u64 prev_j = 0;
+        for (u64 j = 0; j < N_WORDS; j++) {
+            if (words[j].address != s->address) continue;
+            if (occ == 0) {
+                if (word_eq4(p, words[j].stock)) pos = 0;
+            } else if (!word_eq4(words[prev_j].changed, words[j].stock)) {
+                puts_("!! invalid site chain; nothing is written\n"); goto out;
+            }
+            if (j == i) r = occ;
+            occ++;
+            prev_j = j;
+            if (pos < 0 && word_eq4(p, words[j].changed)) pos = occ;
+        }
+        if (pos < 0) { puts_("!! holds neither the earlier nor the new bytes; nothing is written\n"); goto out; }
+        int is_done = (LEVEL == 16) ? (pos > r) : (pos <= r);
+        if (is_done) { want[i] = 0; already++; puts_("already holds the target bytes\n"); }
+        else { want[i] = 1; todo++; puts_("as expected\n"); }
+    }
+    if (!todo) { puts_("NOTHING TO DO: every site already holds the target bytes\n"); goto out; }
+    if (already) puts_("== level " RC_STR(LEVEL) " verdict: PARTLY: some sites already hold the target bytes; resuming " VERB "\n");
+#else
     for (u64 i = 0; i < N_WORDS; i++) {
         const struct ram_word *s = &words[i];
         say_word("site", s);
@@ -1727,12 +1766,14 @@ static void level16(void)
         else { puts_("!! holds neither the earlier nor the new bytes; nothing is written\n"); goto out; }
     }
     if (!todo) { puts_("NOTHING TO DO: every site already holds the target bytes\n"); goto out; }
+#endif
 
     puts_("pass 2: write, and read each site back\n");
     int failed = 0;
     for (u64 k = 0; k < N_WORDS && !failed; k++) {
 #ifdef WORDS_ORDERED
         u64 i = (LEVEL == 17) ? (N_WORDS - 1 - k) : k;
+        if (!want[i]) continue;
 #else
         u64 i = k;
 #endif
@@ -1751,6 +1792,12 @@ static void level16(void)
         puts_("pass 3: read every site once more\n");
         for (u64 i = 0; i < N_WORDS; i++) {
             const struct ram_word *s = &words[i];
+#ifdef WORDS_ORDERED
+            int skip = 0;
+            for (u64 j = (LEVEL == 16) ? i + 1 : 0; j < ((LEVEL == 16) ? N_WORDS : i); j++)
+                if (words[j].address == s->address) { skip = 1; break; }
+            if (skip) continue;
+#endif
             if (word_state(s) != 1) { say_word("site", s); puts_("!! does not hold the target bytes\n"); failed = 1; }
         }
     }

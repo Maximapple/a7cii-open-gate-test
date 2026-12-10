@@ -224,7 +224,7 @@ DDX_NOTES = [
 ]
 # HDMI 3:2 monitoring & Cinema OSD (contrib/a7cii/hdmi32): 100% volatile RAM-only (zero flash/NVRAM/Backup writes).
 # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
-HDMI32 = step(16, "hdmi32_c2_v1", "Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (16 aligned words)")
+HDMI32 = step(16, "hdmi32_c2_v1", "Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) & uncropped 3:2 anamorphic HDMI de-squeeze (16 aligned words, 18 ordered two-phase writes)")
 HDMI32_PRO = step(16, "hdmi32_pro_c2_v1", "HDMI Cinema OSD 3:2 rect preservation (232B Thumb-2 cave at 0xc2f410..0xc2f4f8 + 2 hooks at 0x1f9338, 0x6ce104)")
 HDMI32_NOTES = [
     "Clean 3:2 HDMI (hdmi32_c2_v1): 3:2 pillarboxed HDMI output & uncropped 3:2 anamorphic HDMI de-squeeze (1.3x -> 20/39, 2.0x -> 1/3, 4:3 centre crop disabled); rear LCD untouched.",

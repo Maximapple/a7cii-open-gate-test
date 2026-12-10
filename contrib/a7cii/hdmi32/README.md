@@ -9,8 +9,8 @@
 
 Ports `hdmi32` and `hdmi32_pro` (from ZV-E1 PR #53 / FX3 PR #32) to Sony **ILCE-7CM2 (A7C II) firmware 2.01**:
 
-1. **`hdmi32_c2_v1`** (`level 16` apply / `level 17` putback, `WORDS_ORDERED=1`, 16 aligned 32-bit words, 12 guards):
-   - **`picture_ratio` (`0x1f9194..0x1f91ac`, 6 words, `0x1f919c` written last)**: Pillarboxes 16:9 live view on HDMI (`panel_code == 2` or `> 5`) to clean 3:2 (`1620x1080` on 1080p HDMI / `3240x2160` on 4K HDMI). Leaves the rear 3:2 LCD (`panel_code == 1`) untouched.
+1. **`hdmi32_c2_v1`** (`level 16` apply / `level 17` putback, `WORDS_ORDERED=1`, 18 ordered writes across 16 aligned 32-bit words, 12 guards):
+   - **`picture_ratio` (`0x1f9194..0x1f91ac`, 6 distinct words / 8 ordered two-phase writes)**: Phase-1 trampolines at `0x1f91a0` (`acf80000 -> 080c1ce0`, `lsrs r0, r1, #16; b #0x1f91de`) and `0x1f9198` (`acf80410 -> 080c20e0`, `lsrs r0, r1, #16; b #0x1f91de`), followed by `0x1f9194`, `0x1f9198` final, `0x1f91a4..0x1f91a8`, `0x1f919c`, and `0x1f91a0` final (`f9d1002b`). Pillarboxes 16:9 live view on HDMI (`panel_code == 2` or `> 5`) to clean 3:2 (`1620x1080` on 1080p HDMI / `3240x2160` on 4K HDMI). Leaves the rear 3:2 LCD (`panel_code == 1`) untouched.
    - **`hdmi_desqueeze_ratio` (`0x1f9534..0x1f953c`, `0x1f95dc..0x1f95e4`, 4 words)**: Uncropped 3:2 anamorphic HDMI de-squeeze (`2.0x`: `3/8 -> 1/3`; `1.3x`: `45/104 -> 20/39`).
    - **`desqueeze_ratio` (`0x6ce38c..0x6ce39c`, 4 words)**: Matching uncropped 3:2 anamorphic ratio (`2.0x`: `1/3`; `1.3x`: `20/39`).
    - **2.0x 4:3 centre crop (`0x6d018c`, `0x6d01c0`, 2 words)**: Disables the 4:3 centre crop (`cmp r0, #2` -> `cmp r0, #3`).
