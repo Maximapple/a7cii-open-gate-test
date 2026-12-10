@@ -25,6 +25,8 @@ import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
 
 FIRMWARE, MODEL = "2.01", "ILCE-7CM2"
+VERSION_PATH = b"../../version.txt"
+EXPECTED_BUILDS = ("32014_05.2025101101", "32014_05.2025092301")
 KIT_VERSION = "1.1"                                     # shown by every launcher, the desktop window and the app (versionName)
 KIT_BUILD = "bd37771995275bc46bb0bc73f8932905"          # this kit's build id: printed in the banner and written into every session's manifest.json
 CREDIT = ["A7C II open gate test kit %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_VERSION, KIT_BUILD),
@@ -220,7 +222,7 @@ def known_libs():
 
 def install():
     """Point the A7 IV runner at the A7C II: its designs and pins, its firmware version, a canned helper on the simulated camera."""
-    global _selftest
+    global _selftest, _known_answer, _make_sim
     R.DESIGN_LIBS = {}                               # only the A7C II's: an A7 IV design name is refused by --design
     for (level, design), sha in PINS.items():
         R.DESIGN_LIBS.setdefault(design, {})[level] = ("../helper_c2/" + library_file(level, design).name, sha)
@@ -230,11 +232,59 @@ def install():
     R.run_helper = lambda data: (R.canned_result(), "canned")
     R.KNOWN_LIBS = known_libs()
     R.REMOVE_HINT = REMOVE_HINT
+    if VERSION_PATH not in R.PATHS:
+        R.PATHS = R.PATHS + (VERSION_PATH,)
+    if R.known_answer is not known_answer:
+        _known_answer, R.known_answer = R.known_answer, known_answer
+    if R.make_sim is not make_sim:
+        _make_sim, R.make_sim = R.make_sim, make_sim
     if R.selftest is not selftest:
         _selftest, R.selftest = R.selftest, selftest
 
 
 _selftest = None
+_known_answer = None
+_make_sim = None
+
+
+def known_answer(session, camera):
+    """Verify DeviceInfo.xml first, then require ../../version.txt to match an ILCE-7CM2 2.01 build before any write or deletion."""
+    _known_answer(session, camera)
+    there, data = R.read(camera, VERSION_PATH)
+    if not there:
+        raise c.StopTest(
+            "version.txt could not be read (the camera returned no file); "
+            "cannot verify %s %s build (%s). Nothing else is sent"
+            % (MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
+        )
+    build = data.decode("ascii", "replace").strip()
+    if build not in EXPECTED_BUILDS:
+        raise c.StopTest(
+            "version.txt is %r, expected %s %s (%s); "
+            "wrong camera model or unsupported firmware build. Nothing else is sent"
+            % (build, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
+        )
+    session.say("Known-answer read: version.txt equals %s (%s %s)" % (build, MODEL, FIRMWARE))
+
+
+def make_sim(lib, files=None, fault=None):
+    """Populate ../../version.txt (normalized to /version.txt in Sim.fs) by default unless overridden or set to None."""
+    import posixpath
+    base_dir = posixpath.dirname(R.LIB_PATH.decode())
+    norm_files = {}
+    removed = set()
+    for k, v in (files or {}).items():
+        nk = k if k.startswith("/") else posixpath.normpath(posixpath.join(base_dir, k))
+        if v is None:
+            removed.add(nk)
+        else:
+            norm_files[nk] = v
+    sim = _make_sim(lib, norm_files, fault)
+    for k in removed:
+        sim.fs.pop(k, None)
+    if "/version.txt" not in norm_files and "/version.txt" not in removed:
+        sim.fs["/version.txt"] = b"32014_05.2025101101\n"
+    return sim
 
 
 def selftest(lib):
@@ -277,6 +327,18 @@ def selftest(lib):
         R.KNOWN_LIBS.update(saved)
     s, sim, stopped = R.simulate(lib, R.body_remove_only, files={lp: other})
     check(not stopped and R.sent(s).count(D) == 1 and W not in R.sent(s) and lp not in sim.fs, "--remove-only: deletes another step's library of this kit too, writes nothing")
+    for vt in (b"32014_05.2025101101\n", b"32014_05.2025092301\n"):
+        s, sim, stopped = R.simulate(lib, R.body_run, files={"/version.txt": vt})
+        check(not stopped and R.sent(s).count(W) == 1, "version.txt %s passes preflight" % vt.decode().strip())
+    for label, files in (
+        ("wrong camera model (A7 IV 30181)", {"/version.txt": b"30181_18.2026041801\n", lp: other}),
+        ("unknown A7C II build", {"/version.txt": b"32014_05.2026010101\n", lp: other}),
+        ("missing version.txt", {"/version.txt": None, lp: other}),
+    ):
+        for body_fn, bname in ((R.body_run, "body_run"), (R.body_remove_only, "body_remove_only")):
+            s, sim, stopped = R.simulate(lib, body_fn, files=files)
+            check(stopped and W not in R.sent(s) and D not in R.sent(s) and sim.fs.get(lp) == other,
+                  "%s in %s: stops before leftover delete or write (0 writes, 0 deletes)" % (label, bname))
     check(all(sha in R.KNOWN_LIBS for sha in PINS.values()), "every library of this kit (%d) is one a run may delete" % len(PINS))
     return done
 

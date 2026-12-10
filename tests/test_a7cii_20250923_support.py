@@ -434,6 +434,122 @@ class A7CII20250923SupportTests(unittest.TestCase):
             self.assertEqual(vt_row["saved_as"], "file_version.txt")
             self.assertEqual((session.dir / "file_version.txt").read_bytes(), vt_bytes)
 
+    def test_fail_closed_version_txt_preflight_gate(self):
+        import ct6_level1_run as R
+        import one_session as osn
+
+        P.install()
+        ct1.use_pmca()
+        design = "ogfile57_c2_v1"
+        R.LEVEL = 19
+        R.DESIGN = design
+        R.LIB = P.library_file(19, design)
+        R.LIB_SHA256 = P.PINS[(19, design)]
+        lib = R.LIB.read_bytes()
+        leftover_lib = P.library_file(13, "dmmwb4688_c2_v1").read_bytes()
+        lp = R.LIB_PATH.decode()
+
+        ad = osn.DesignAdapter(R, ct1, name="preflight_test")
+        plan = [
+            (13, "dmmwb4688_c2_v1", P.PINS[(13, "dmmwb4688_c2_v1")], "level1314", "dmm"),
+            (19, design, P.PINS[(19, design)], "level1920", "enc"),
+        ]
+        libs = osn.libraries(plan, ad)
+        flow_judge = lambda _step, facts: (bool(facts.get("header_ok") and facts.get("complete")), "flow ok", False)
+
+        # 1. Both supported ILCE-7CM2 2.01 builds pass preflight in body_run, body_remove_only, and one_session
+        for vt in (b"32014_05.2025101101\n", b"32014_05.2025092301"):
+            s, sim, stopped = R.simulate(lib, R.body_run, files={"../../version.txt": vt})
+            self.assertIsNone(stopped, f"{vt!r}: {stopped}")
+            self.assertEqual(R.sent(s).count("SET_FILE2"), 1)
+            self.assertFalse(sim.unexpected)
+
+            s_ro, _, stopped_ro = R.simulate(lib, R.body_remove_only, files={"../../version.txt": vt})
+            self.assertIsNone(stopped_ro, f"{vt!r}: {stopped_ro}")
+            self.assertEqual(R.sent(s_ro).count("SET_FILE2"), 0)
+            self.assertEqual(R.sent(s_ro).count("FILE_DELETE2"), 0)
+
+            s_os, sim_os, stopped_os = osn.simulate(plan, libs, ad, files={"../../version.txt": vt}, judge=flow_judge)
+            self.assertIsNone(stopped_os, f"{vt!r}: {stopped_os}")
+            self.assertEqual(R.sent(s_os).count("SET_FILE2"), 2)
+            self.assertFalse(sim_os.unexpected)
+
+        # 2. Wrong model (A7 IV 30181 with identical DeviceInfo.xml), unknown build, and missing version.txt
+        # must stop BEFORE leftover deletion or any write (0 SET_FILE2, 0 FILE_DELETE2) in all 3 paths
+        for label, vt_val in (
+            ("wrong_model_a7iv", b"30181_18.2026041801\n"),
+            ("unknown_build", b"32014_05.2026010101\n"),
+            ("missing_version_txt", None),
+        ):
+            files = {"../../version.txt": vt_val, lp: leftover_lib}
+
+            s, sim, stopped = R.simulate(lib, R.body_run, files=files)
+            self.assertIsNotNone(stopped, label)
+            self.assertEqual(R.sent(s).count("SET_FILE2"), 0, label)
+            self.assertEqual(R.sent(s).count("FILE_DELETE2"), 0, label)
+            self.assertEqual(sim.fs.get(lp), leftover_lib, label)
+
+            s_ro, sim_ro, stopped_ro = R.simulate(lib, R.body_remove_only, files=files)
+            self.assertIsNotNone(stopped_ro, label)
+            self.assertEqual(R.sent(s_ro).count("SET_FILE2"), 0, label)
+            self.assertEqual(R.sent(s_ro).count("FILE_DELETE2"), 0, label)
+            self.assertEqual(sim_ro.fs.get(lp), leftover_lib, label)
+
+            s_os, sim_os, stopped_os = osn.simulate(plan, libs, ad, files=files, judge=flow_judge)
+            self.assertIsNotNone(stopped_os, label)
+            self.assertEqual(R.sent(s_os).count("SET_FILE2"), 0, label)
+            self.assertEqual(R.sent(s_os).count("FILE_DELETE2"), 0, label)
+            self.assertEqual(sim_os.fs.get(lp), leftover_lib, label)
+
+        # 3. Unreadable version.txt (camera returns error status 0x10000008 on GET_FILE2) must also fail closed
+        orig_make_sim = R.make_sim
+        try:
+            def unreadable_sim(l_bytes, files=None, fault=None):
+                sim = orig_make_sim(l_bytes, files={lp: leftover_lib}, fault=fault)
+                orig_handle = sim._handle
+
+                def bad_handle(pfunc, body):
+                    if pfunc == ct1.PFUNC_ADJUST and len(body) >= 4:
+                        _, code = struct.unpack_from("<HH", body, 0)
+                        if code == R.GET_FILE2 and sim._path == "/version.txt":
+                            sim._path = None
+                            return 0, struct.pack("<I", 0x10000008)
+                    return orig_handle(pfunc, body)
+
+                sim._handle = bad_handle
+                return sim
+
+            R.make_sim = unreadable_sim
+            for body_fn in (R.body_run, R.body_remove_only):
+                s, sim, stopped = R.simulate(lib, body_fn)
+                self.assertIsNotNone(stopped)
+                self.assertEqual(R.sent(s).count("SET_FILE2"), 0)
+                self.assertEqual(R.sent(s).count("FILE_DELETE2"), 0)
+                self.assertEqual(sim.fs.get(lp), leftover_lib)
+
+            s_os, sim_os, stopped_os = osn.simulate(plan, libs, ad, judge=flow_judge)
+            self.assertIsNotNone(stopped_os)
+            self.assertEqual(R.sent(s_os).count("SET_FILE2"), 0)
+            self.assertEqual(R.sent(s_os).count("FILE_DELETE2"), 0)
+            self.assertEqual(sim_os.fs.get(lp), leftover_lib)
+        finally:
+            R.make_sim = orig_make_sim
+
+        # 4. Guard enforces read-only on ../../version.txt (never SET_FILE2 or FILE_DELETE2)
+        R.LEVEL = 19
+        R.DESIGN = design
+        R.LIB = P.library_file(19, design)
+        R.LIB_SHA256 = P.PINS[(19, design)]
+        for cmd_code, payload in ((R.SET_FILE2, b"\x00\xff\x00" + lib), (R.FILE_DELETE2, b"\x00\xff")):
+            s_g, _, stopped_g = R.simulate(
+                lib,
+                lambda _s, cam, _l: (R.select(cam, P.VERSION_PATH), R.command(cam, cmd_code, payload)),
+            )
+            self.assertIsNotNone(stopped_g)
+            self.assertIn("path selected", stopped_g)
+            self.assertEqual(R.sent(s_g).count("SET_FILE2"), 0)
+            self.assertEqual(R.sent(s_g).count("FILE_DELETE2"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
