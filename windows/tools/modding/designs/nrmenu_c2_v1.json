@@ -1,0 +1,352 @@
+{
+  "schema_version": 2,
+  "design": "nrmenu_c2_v1",
+  "build": "a7c2201nrmenuc2v1async00000000001",
+  "camera": "A7C II (ILCE-7CM2) 2.01",
+  "title": "Video NR Mode native menu (leaf 1059 / group 1046) + Custom Key Shooting slot 5 + 2560p playback classifier (v2 async)",
+  "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+  "target_library": "appFw.so",
+  "persistent_writes": false,
+  "rw_delta": "0x10000",
+  "artifact_sha256": {
+    "appFw.so": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b"
+  },
+  "block": {
+    "source": "windows/tools/modding/c2/nr_menu_c2.c",
+    "bytes": 2964,
+    "sha256": "742b47def6dc0545994375c8fe7013ee661263b61e7b64830a25048cf0f98c56",
+    "symbols": {
+      "nr_avail": "0x40",
+      "nr_commit": "0x17c",
+      "nr_cond": "0xac",
+      "nr_get": "0xb4",
+      "nr_set": "0x118"
+    }
+  },
+  "s0_guards": [
+    {
+      "va": "0x2472370",
+      "bytes": "1fdc1f71e0879f1ac0035fd6",
+      "note": "2560p fn1 guard before 0x247237c"
+    },
+    {
+      "va": "0x247238c",
+      "bytes": "e10982521f00016be0879f1a",
+      "note": "2560p fn1 guard after 0x2472388"
+    },
+    {
+      "va": "0x2d4746c",
+      "bytes": "2000805209010054",
+      "note": "2560p fn2 guard before 0x2d47474"
+    },
+    {
+      "va": "0x2d47478",
+      "bytes": "00e08152",
+      "note": "2560p fn2 guard at 0x2d47478"
+    },
+    {
+      "va": "0x2d47480",
+      "bytes": "e0079f1a00080011c0035fd6",
+      "note": "2560p fn2 guard after 0x2d4747c"
+    },
+    {
+      "va": "0x3e3fa2c",
+      "bytes": "0300000074600002",
+      "note": "Shooting tab 0 grp 3 gid=3 guard"
+    }
+  ],
+  "s0_patches": [
+    {
+      "va": "0x247237c",
+      "old": "1fc02171",
+      "new": "00c02151",
+      "note": "2560p fn1: cmp w0,#0x870 -> sub w0,w0,#0x870"
+    },
+    {
+      "va": "0x2472380",
+      "old": "e0179f1a",
+      "new": "1f400671",
+      "note": "2560p fn1: cset -> cmp w0,#0x190 (<=2560)"
+    },
+    {
+      "va": "0x2472384",
+      "old": "c0035fd6",
+      "new": "fcffff17",
+      "note": "2560p fn1: ret -> b 0x2472374"
+    },
+    {
+      "va": "0x2472388",
+      "old": "00c42151",
+      "new": "00042851",
+      "note": "2560p fn1: sub w0,w0,#0x871 -> sub w0,w0,#0xa01"
+    },
+    {
+      "va": "0x2d47474",
+      "old": "5fc02171",
+      "new": "5f002871",
+      "note": "2560p fn2: cmp w2,#0x870 -> cmp w2,#0xa00"
+    },
+    {
+      "va": "0x2d4747c",
+      "old": "2000407a",
+      "new": "2090407a",
+      "note": "2560p fn2: ccmp eq -> ccmp ls"
+    },
+    {
+      "va": "0x3e3ff88",
+      "old": "00000000",
+      "new": "23040000",
+      "note": "Custom Key Shooting grp 3 slot 5 = leaf 0x423 (1059)"
+    },
+    {
+      "va": "0x3e4000a",
+      "old": "0000000000000000000000000000",
+      "new": "0101000000010101000000010000",
+      "note": "Custom Key slot 5 col-9 key types"
+    },
+    {
+      "va": "0x3e3fa34",
+      "old": "05000000",
+      "new": "06000000",
+      "note": "Custom Key Shooting grp 3 count 5 -> 6 (last)"
+    }
+  ],
+  "ds_guards": [
+    {
+      "va": "0x5a3c578",
+      "file_off": "0x5a2c578",
+      "bytes": "db631c02",
+      "note": "leaf 1059 +0x00 title id guard"
+    },
+    {
+      "va": "0x5a3c5dc",
+      "file_off": "0x5a2c5dc",
+      "bytes": "ea070000",
+      "note": "leaf 1059 +0x64 setting 0x7ea guard"
+    },
+    {
+      "va": "0x59f1b20",
+      "file_off": "0x59e1b20",
+      "bytes": "00000000ea070000",
+      "note": "row 3168 +0x60 val=0, setting=0x7ea"
+    },
+    {
+      "va": "0x59f1bd8",
+      "file_off": "0x59e1bd8",
+      "bytes": "01000000ea070000",
+      "note": "row 3169 +0x60 val=1, setting=0x7ea"
+    },
+    {
+      "va": "0x59f1c90",
+      "file_off": "0x59e1c90",
+      "bytes": "02000000ea070000",
+      "note": "row 3170 +0x60 val=2, setting=0x7ea"
+    },
+    {
+      "va": "0x59f1d48",
+      "file_off": "0x59e1d48",
+      "bytes": "03000000ea070000",
+      "note": "row 3171 +0x60 val=3, setting=0x7ea"
+    },
+    {
+      "va": "0x59f1e00",
+      "file_off": "0x59e1e00",
+      "bytes": "04000000ea070000",
+      "note": "row 3172 +0x60 val=4, setting=0x7ea"
+    }
+  ],
+  "ds_patches": [
+    {
+      "va": "0x59f1af2",
+      "file_off": "0x59e1af2",
+      "old": "0000",
+      "new": "0100",
+      "note": "row 3168 +0x32 col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x59f1baa",
+      "file_off": "0x59e1baa",
+      "old": "0000",
+      "new": "0100",
+      "note": "row 3169 +0x32 col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x59f1c62",
+      "file_off": "0x59e1c62",
+      "old": "0000",
+      "new": "0100",
+      "note": "row 3170 +0x32 col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x59f1d1a",
+      "file_off": "0x59e1d1a",
+      "old": "0000",
+      "new": "0100",
+      "note": "row 3171 +0x32 col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x59f1dd2",
+      "file_off": "0x59e1dd2",
+      "old": "0000",
+      "new": "0100",
+      "note": "row 3172 +0x32 col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x5a3c590",
+      "file_off": "0x5a2c590",
+      "old": "0100002001000020",
+      "new": "7a0016027b001602",
+      "note": "leaf 1059 press/release events -> 0x216007a/0x216007b"
+    },
+    {
+      "va": "0x5a3c59c",
+      "file_off": "0x5a2c59c",
+      "old": "b7040000",
+      "new": "d4000000",
+      "note": "leaf 1059 key selector screen 0x4b7 -> 0xd4"
+    },
+    {
+      "va": "0x5a3c5b6",
+      "file_off": "0x5a2c5b6",
+      "old": "0000",
+      "new": "0100",
+      "note": "leaf 1059 +0x3e col-9 flag 0 -> 1"
+    },
+    {
+      "va": "0x5a3c5cc",
+      "file_off": "0x5a2c5cc",
+      "old": "07000000",
+      "new": "05000000",
+      "note": "leaf 1059 row count 7 -> 5 (last)"
+    }
+  ],
+  "label_slots": [
+    {
+      "va": "0x59f1ac8",
+      "file_off": "0x59e1ac8",
+      "old": "d0631c02",
+      "note": "row 3168 +0x8 (text) -> Stock NR"
+    },
+    {
+      "va": "0x59f1b80",
+      "file_off": "0x59e1b80",
+      "old": "d2631c02",
+      "note": "row 3169 +0x8 (text) -> NR Off"
+    },
+    {
+      "va": "0x59f1c38",
+      "file_off": "0x59e1c38",
+      "old": "d4631c02",
+      "note": "row 3170 +0x8 (text) -> NR+LIM Off"
+    },
+    {
+      "va": "0x59f1cf0",
+      "file_off": "0x59e1cf0",
+      "old": "d6631c02",
+      "note": "row 3171 +0x8 (text) -> 3DNR Off"
+    },
+    {
+      "va": "0x59f1da8",
+      "file_off": "0x59e1da8",
+      "old": "d8631c02",
+      "note": "row 3172 +0x8 (text) -> Spatial Off"
+    }
+  ],
+  "pointers": [
+    {
+      "va": "0x5a3c5f0",
+      "file_off": "0x5a2c5f0",
+      "old_target": "0x1ba4478",
+      "sym": "nr_get",
+      "new_off": "0xb4",
+      "note": "leaf 1059 +0x78 getter"
+    },
+    {
+      "va": "0x5a3c5f8",
+      "file_off": "0x5a2c5f8",
+      "old_target": "0x1c133f8",
+      "sym": "nr_set",
+      "new_off": "0x118",
+      "note": "leaf 1059 +0x80 setter"
+    },
+    {
+      "va": "0x5a3c600",
+      "file_off": "0x5a2c600",
+      "old_target": "0x1c273ac",
+      "sym": "nr_commit",
+      "new_off": "0x17c",
+      "note": "leaf 1059 +0x88 commit"
+    },
+    {
+      "va": "0x5a3c620",
+      "file_off": "0x5a2c620",
+      "old_target": "0x1ba42b8",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "leaf 1059 +0xa8 availability"
+    },
+    {
+      "va": "0x59f1b58",
+      "file_off": "0x59e1b58",
+      "old_target": "0x1ba4440",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "row 3168 +0x98 inhibit"
+    },
+    {
+      "va": "0x59f1c10",
+      "file_off": "0x59e1c10",
+      "old_target": "0x1ba4408",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "row 3169 +0x98 inhibit"
+    },
+    {
+      "va": "0x59f1cc8",
+      "file_off": "0x59e1cc8",
+      "old_target": "0x1ba43d0",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "row 3170 +0x98 inhibit"
+    },
+    {
+      "va": "0x59f1d80",
+      "file_off": "0x59e1d80",
+      "old_target": "0x1ba4398",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "row 3171 +0x98 inhibit"
+    },
+    {
+      "va": "0x59f1e38",
+      "file_off": "0x59e1e38",
+      "old_target": "0x1ba4360",
+      "sym": "nr_avail",
+      "new_off": "0x40",
+      "note": "row 3172 +0x98 inhibit"
+    }
+  ],
+  "trees": [
+    {
+      "container": "0x7603030",
+      "key": 34996346,
+      "old": 1070,
+      "new": 1046,
+      "note": "event->group: press 0x216007a -> Video NR group 1046"
+    },
+    {
+      "container": "0x7603030",
+      "key": 34996347,
+      "old": 1070,
+      "new": 1046,
+      "note": "event->group: release 0x216007b -> Video NR group 1046"
+    },
+    {
+      "container": "0x7602f40",
+      "key": 1059,
+      "old": 56,
+      "new": 3,
+      "note": "ckey_grp: leaf 0x423 (1059) -> Shooting grp 0x3"
+    }
+  ]
+}

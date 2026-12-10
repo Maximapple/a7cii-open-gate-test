@@ -126,6 +126,42 @@
    "text": "Put back the 4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1 level 17): restores the 5 coprocessor Roll IBIS words. A cold boot does the same."
   },
   {
+   "name": "FX2 AWB Priority tuning only (untested on A7C II)",
+   "args": [
+    "--awb-only"
+   ],
+   "text": "RAM-only coprocessor step (awb_fx2_c2_v1, 3 Thumb-2 words in cpapp-b.bin): FX2-style AWB Priority tuning (White +97, Ambience -1). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back FX2 AWB Priority tuning",
+   "args": [
+    "--awb-only",
+    "--putback"
+   ],
+   "text": "Put back FX2-style AWB Priority tuning (awb_fx2_c2_v1 level 17): restores the 3 coprocessor AWB words. A cold boot does the same."
+  },
+  {
+   "name": "Video NR Mode menu check (read-only)",
+   "args": [
+    "--nrmenu-check"
+   ],
+   "text": "READ-ONLY check (nrmenu_c2_v1 level 36): verifies appFw.so sites, guards, pointers, and trees for the Video NR Mode native menu + Custom Key + 2560p classifier without writing."
+  },
+  {
+   "name": "Video NR Mode menu only (untested on A7C II)",
+   "args": [
+    "--nrmenu-only"
+   ],
+   "text": "Standalone volatile RAM step (nrmenu_c2_v1, v2 async): enables the Video NR Mode native menu, Shooting Custom Key slot 5, and 2560p playback classifier. Zero Backup.bin writes. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Video NR Mode menu",
+   "args": [
+    "--nrmenu-putback"
+   ],
+   "text": "Put back the Video NR Mode menu (nrmenu_c2_v1 level 38): restores appFw.so sites, pointers, and tree nodes. A cold boot does the same."
+  },
+  {
    "name": "Read camera info (read-only)",
    "args": [
     "--collect"
@@ -265,6 +301,22 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "FX2 AWB Priority tuning (untested on A7C II)",
+   "args": [
+    "--awb-fx2"
+   ],
+   "default": false,
+   "text": "One RAM-only coprocessor step (awb_fx2_c2_v1, 3 words in cpapp-b.bin): FX2-style AWB Priority tuning (White +97, Ambience -1). Independent of open-gate states. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR Mode menu (untested on A7C II)",
+   "args": [
+    "--nrmenu"
+   ],
+   "default": false,
+   "text": "One volatile RAM step at the end (nrmenu_c2_v1, v2 async): enables the Video NR Mode native menu, Shooting Custom Key slot 5, and 2560p playback classifier. Zero Backup.bin writes. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -274,8 +326,10 @@
   }
  ],
  "extra": [
+  "--awb-fx2",
   "--big6",
   "--ibis-roll-lock",
+  "--nrmenu",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

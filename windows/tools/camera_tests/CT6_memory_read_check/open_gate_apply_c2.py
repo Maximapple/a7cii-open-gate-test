@@ -608,6 +608,124 @@ def big6_standalone(putback, argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+AWB_FX2 = step(16, "awb_fx2_c2_v1", "FX2-style AWB Priority tuning (White +97, Ambience -1) in cpapp-b.bin RAM")
+AWB_NOTES = [
+    "FX2-style AWB Priority tuning (awb_fx2_c2_v1, 3 Thumb-2 words in cpapp-b.bin RAM): White priority boost +97, Ambience -1.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
+
+
+def awb_standalone(argv):
+    """Standalone apply (--awb-only) or putback (--awb-only --putback) of awb_fx2_c2_v1.
+    Ignores unrelated open-gate choices; respects --putback, --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([AWB_FX2]) if putback else [AWB_FX2]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back FX2-style AWB Priority tuning (awb_fx2_c2_v1) on the Sony A7C II" if putback
+             else "FX2-style AWB Priority tuning (awb_fx2_c2_v1) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM (1 atomic step: 3 Thumb-2 words in cpapp-b.bin).")
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in AWB_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: FX2 AWB Priority tuning PUT BACK." if putback else "DONE: FX2 AWB Priority tuning APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
+NRMENU_CHECK = step(36, "nrmenu_c2_v1", "check (read-only) Video NR Mode native menu + Custom Key + 2560p playback classifier (nrmenu_c2_v1)")
+NRMENU = step(37, "nrmenu_c2_v1", "Video NR Mode native menu + Custom Key Shooting slot 5 + 2560p playback classifier (nrmenu_c2_v1, v2 async)")
+NRMENU_PB = step(38, "nrmenu_c2_v1", "put back Video NR Mode menu + Custom Key + 2560p playback classifier (nrmenu_c2_v1)")
+NRMENU_NOTES = [
+    "Video NR Mode native menu (nrmenu_c2_v1, v2 async): enables leaf 1059 (rows 3168..3172), Shooting Custom Key slot 5 (0x3e3ff8c),",
+    "and 2560p playback classifier patches in appFw.so RAM. Zero DMA in UI getters; zero Backup.bin / BKID writes.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
+
+
+def nrmenu_standalone(mode, argv):
+    """Standalone check (--nrmenu-check), apply (--nrmenu-only) or putback (--nrmenu-putback) of nrmenu_c2_v1."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    steps = [NRMENU_CHECK] if mode == "check" else [NRMENU_PB] if mode == "putback" else [NRMENU]
+    if "--dry-run" in argv or "--selftest" in argv:
+        return offline("--dry-run" if "--dry-run" in argv else "--selftest", steps, one=True)
+    title = ("Read-only check: Video NR native menu (nrmenu_c2_v1) on the Sony A7C II" if mode == "check"
+             else "Put back Video NR native menu (nrmenu_c2_v1) on the Sony A7C II" if mode == "putback"
+             else "Video NR native menu + Custom Key + 2560p classifier (nrmenu_c2_v1) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    for line in NRMENU_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    one_session_apply(steps, shown, "ALL", last_result_sha())
+    say()
+    say("=" * 78)
+    say("DONE: Video NR check finished." if mode == "check"
+        else "DONE: Video NR menu PUT BACK." if mode == "putback"
+        else "DONE: Video NR menu APPLIED (RAM only).")
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 IBISROLL = step(16, "ibisroll_c2_v1", "disable Roll IBIS compensation and zero Roll XY/angle getters while keeping Pitch, Yaw, X, and Y active")
 IBISROLL_NOTES = [
     "4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1, 5 words in cpapp-b.bin RAM): disables Roll IBIS compensation",
@@ -693,6 +811,14 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    if "--awb-only" in sys.argv[1:]:
+        return awb_standalone(sys.argv[1:])
+    if "--nrmenu-check" in sys.argv[1:]:
+        return nrmenu_standalone("check", sys.argv[1:])
+    if "--nrmenu-only" in sys.argv[1:] or "--nrmenu-putback" in sys.argv[1:]:
+        if "--nrmenu-only" in sys.argv[1:] and "--nrmenu-putback" in sys.argv[1:]:
+            raise SystemExit("--nrmenu-only and --nrmenu-putback do not go together. Nothing was sent.")
+        return nrmenu_standalone("putback" if "--nrmenu-putback" in sys.argv[1:] else "apply", sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -729,6 +855,14 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--awb-fx2", action="store_true", help="FX2-style AWB Priority tuning (awb_fx2_c2_v1): 3 Thumb-2 words in cpapp-b.bin RAM "
+                                                           "(White +97, Ambience -1). OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
+    ap.add_argument("--awb-only", action="store_true", help="apply (or with --putback, put back) only the FX2-style AWB Priority tuning (1 step)")
+    ap.add_argument("--nrmenu", action="store_true", help="one more step at the end: Video NR Mode native menu + Shooting Custom Key slot 5 + "
+                                                         "2560p playback classifier (nrmenu_c2_v1, v2 async). OFFLINE-EMULATED ONLY — not yet tested on physical hardware")
+    ap.add_argument("--nrmenu-check", action="store_true", help="read-only check (level 36) for nrmenu_c2_v1")
+    ap.add_argument("--nrmenu-only", action="store_true", help="apply only the Video NR Mode native menu (nrmenu_c2_v1)")
+    ap.add_argument("--nrmenu-putback", action="store_true", help="put back only the Video NR Mode native menu (nrmenu_c2_v1)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -807,6 +941,12 @@ def main():
     if args.ibis_roll_lock:
         steps = steps + [IBISROLL]
         st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
+    if args.awb_fx2:
+        steps = steps + [AWB_FX2]
+        st = dict(st, notes=st["notes"] + AWB_NOTES)
+    if args.nrmenu:
+        steps = steps + [NRMENU]
+        st = dict(st, notes=st["notes"] + NRMENU_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")
@@ -902,7 +1042,7 @@ def main():
         if not ok:
             say()
             say("STOPPED at step %d: %s." % (n, text))
-            if design in ("dsqmenu_c2_v1", "big6_c2_v1") and level == 37:   # the menu / Big 6 step, last: the open gate before it stays and works
+            if design in ("dsqmenu_c2_v1", "big6_c2_v1", "nrmenu_c2_v1") and level == 37:   # the menu / Big 6 step, last: the open gate before it stays and works
                 menu_hint((level, design), n, text)
                 raise SystemExit(1)
             say("The settings are NOT complete. Do not record like this.")

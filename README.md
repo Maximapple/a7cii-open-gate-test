@@ -222,3 +222,24 @@ Contributors keep the copyright in their own contributions (see NOTICE). Not aff
 The Linux port is **gsaintmartin**'s; the dead/hot-pixel fix and other fixes are **Maximapple**'s; the macOS launchers and
 USB takeover come from **leogenot**'s work on the A7 IV kit. Sony-PMCA-RE (MIT, ma1co) is vendored in `windows/tools/third_party`.
 See NOTICE for every contribution and third-party licence.
+
+## Wave 5 ports and firmware audits
+
+### FX2-style AWB Priority tuning (`awb_fx2_c2_v1`)
+- **Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware** (writes 3 Thumb-2 words in `cpapp-b.bin` RAM via levels 16/17; cold boot restores stock).
+- Sites in A7C II `2.01` `cpapp-b.bin` (`LOAD_BASE = 0x108000`, SHA-256 `f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428`):
+  - `0x257750`, `0x25774c` (`ldrb.w r1, [r6, #0x930]` -> `mov.w r1, #0x61`, White priority `+97`)
+  - `0x257758` (`ldrb.w r1, [r6, #0x931]` -> `mov.w r1, #0xff`, Ambience `-1` via `sxtb`)
+
+### Video NR Mode native menu + Custom Key + 2560p playback classifier (`nrmenu_c2_v1`)
+- **Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware** (volatile RAM only via levels 36/37/38, zero `Backup.bin` / `BKID` writes).
+- Async **v2** design (`nr_menu_c2.c`): UI getters (`nr_avail`, `nr_get`) return cached state in `0` syscalls/DMA; only `nr_commit` allocates DMM + reads/writes `cpapp-b.bin` `CAMNRV` (`0x1a53440`, word 4 `+1`) and `CAMNRS`/`LIM28` (`0x2041d80`, word 8 `+1`/`+3`) and invalidates `d->active`.
+- Enables Sony's stock `NR Setting` leaf `1059` (`0x423`) with 5 choices (`Off`, `CAMNRV Off`, `CAMNRS Off`, `Both Off`, `NR+Lim28 Off`), Shooting Custom Key slot (`0x3e3ff88`, disjoint from `dsqmenu_c2_v1` and `big6_c2_v1`), and 2560p playback classifier patches (`0x247237c`, `0x2d47474`).
+
+### Third-party / Legacy Lens AF & IBIS filter (`lens_af_bypass_c2_v1`) — N/A (not stock-filtered)
+- Audited A7C II `2.01` `cpapp-b.bin` (`f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428`) `Erlla` Method 05 handlers:
+  - `info7` (`0x40ba0e..0x40ba46`): unconditionally copies lens packet bytes via `memcpy` (`0x61e60c`) at `0x40ba2a` (`-> [0x1a03cdc] + 0x21`) and `0x40ba42` (`-> +0x116`).
+  - `info8` (`0x40ad3c..0x40ad5c`): unconditionally copies via `memcpy` at `0x40ad58` (`-> +0x44`).
+  - `info3D` (`0x40afc8..0x40afe8`): unconditionally copies via `memcpy` at `0x40afe4` (`-> +0x139`; `0x40b10a` only zeroes on packet absence).
+- There is **no** `((lens_id >> 14) > 2)` stock filter on A7C II `2.01`, so no bypass patch is built or needed.
+

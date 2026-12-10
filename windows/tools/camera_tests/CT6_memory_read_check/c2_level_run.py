@@ -164,8 +164,19 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# awb_fx2_c2_v1: FX2-style AWB Priority tuning (White +97, Ambience -1) in cpapp-b.bin RAM (3 Thumb-2 words, 3 guards).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware (same mechanism on FX3 / FX2).
+PINS.update({
+    (16, "awb_fx2_c2_v1"): "2dd930bc4fda5ed97d1ffcfaa7580e799148820b8f0a31cbaefd63ec6f62d5d4",
+    (17, "awb_fx2_c2_v1"): "1b6b2d444fe957f12f7c66b8a130b2104626d9d170496ccdb5efb1a034f03875",
+    # nrmenu_c2_v1: Video NR Mode native menu + Custom Key + 2560p playback classifier (v2 async, volatile RAM).
+    # OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+    (36, "nrmenu_c2_v1"): "cea6acffab0d3bcfbfb029bac0bd2d187dac8677b288d158d4b92f4b334151a2",
+    (37, "nrmenu_c2_v1"): "fd87a7c9994ef96d5ff01bf3c989a4035383c9b1d0f68d8fa2a337610492eace",
+    (38, "nrmenu_c2_v1"): "a860197a7418f3eba016b93a200db266b4ad6c469152374f063dfb027b05b727",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
-DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
+DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911", "nrmenu_c2_v1": "a7c2201nrmenuc2v1async00000000001"}
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run
