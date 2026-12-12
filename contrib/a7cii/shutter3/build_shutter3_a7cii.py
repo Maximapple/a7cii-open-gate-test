@@ -838,7 +838,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.b(ADDR_SET_SHUT_SEQ + 4)
 
     a.label("hook_set_shut_seq")
-    a.cbnz("w2", "tramp_set_shut_seq")
+    # Note: do NOT bypass on w2 != 0; A7C II dial callers (0x01b0eb34, 0x022e72e4, 0x022e840c) pass w2=1 wrap flag.
     a.adrp_add("x9", RET_BYPASS_MODE_SYNC)
     a.cmp_reg("x30", "x9")
     a.b_cond("eq", "tramp_set_shut_seq")
@@ -1018,6 +1018,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.label("key_consumed")
     a.mov_imm("w1", KEY_NONE)
     a.str_uoff("w1", "x20", 0)
+    a.str_uoff("w1", "x21", 0)
     a.ldp_uoff("x21", "x22", "sp", 0x20)
     a.ldp_uoff("x19", "x20", "sp", 0x10)
     a.ldp_post("x29", "x30", "sp", 0x40)
@@ -1307,7 +1308,7 @@ def build_artifacts(z: bytes):
         "pb_entries": len(sites),
         "labels": {k: hex(v) for k, v in labels.items()},
         "patches": patches,
-        "status": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE (built from A7C II 2.01 appFw.so and emulated in Unicorn ARM64)",
+        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (built from A7C II 2.01 appFw.so and emulated in Unicorn ARM64)",
     }
     return cave_new, labels, hook_specs, sites, design, hdr_text
 
@@ -1341,7 +1342,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     code_regions = [
         (0x01647000, 0x00004000),  # .rela.dyn RX cave (0x01648000)
         (0x0165D000, 0x00004000),  # ADDR_WIDGET_GET_MODE (0x165d800), ADDR_WIDGET_SET_MODE (0x1660490)
-        (0x01793000, 0x0001D000),  # ADDR_KEY_REMAP_FN (0x17935f4), ADDR_OSD_TOKEN_SET_STR, ADDR_TOKEN_LIST_CLEAR
+        (0x01790000, 0x00020000),  # ADDR_KEY_REMAP_FN (0x17935f4), 0x17913ac, 0x1792118, 0x179a518, ADDR_OSD_TOKEN_SET_STR, ADDR_TOKEN_LIST_CLEAR
         (0x0181C000, 0x00003000),  # view_mp_shutter_speed, update, fill_mp_descriptor
         (0x0183B000, 0x00002000),  # ADDR_OSD_TOKEN_SLOT (0x183bc74)
         (0x01AFE000, 0x00002000),  # bypass ABS A/B
@@ -1412,12 +1413,14 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
 
     events = {
         "locks": 0, "ctrl_locks": 0, "shut_seq_calls": [], "key_remap_calls": 0,
+        "key_post_remap": 0, "key_exit": 0,
         "token_str": None, "token_clears": 0, "set_mode": [], "get_mode_calls": 0,
         "fps_sync": 0, "ff_sync": 0, "sq_sync": 0, "notifies": [],
     }
     stubs = {
         ADDR_LOCK_ACQUIRE, ADDR_LOCK_RELEASE, ADDR_CTRL_LOCK, ADDR_CTRL_UNLOCK,
-        ADDR_MODEL_NOTIFY, ADDR_MEMSET_PLT, ADDR_SET_SHUT_SEQ + 4, ADDR_KEY_REMAP_FN,
+        ADDR_MODEL_NOTIFY, ADDR_MEMSET_PLT, ADDR_SET_SHUT_SEQ + 4,
+        0x01792118, 0x017913AC, 0x0179A518, 0x01E79F78, 0x01E79E7C,
         ADDR_OSD_TOKEN_SLOT, ADDR_OSD_TOKEN_SET_STR, ADDR_TOKEN_LIST_CLEAR,
         ADDR_WIDGET_SET_MODE, ADDR_WIDGET_GET_MODE,
         ADDR_MOVIE_FPS_SYNC + 4, ADDR_FILE_FORMAT_SYNC + 4, ADDR_SQ_FPS_SYNC + 4,
@@ -1446,8 +1449,21 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             dst, val, n = uc.reg_read(X(0)), uc.reg_read(W(1)) & 0xFF, uc.reg_read(X(2))
             uc.mem_write(dst, bytes([val]) * n)
             uc.reg_write(X(0), dst)
-        elif addr == ADDR_KEY_REMAP_FN:
+        elif addr == 0x01792118:
+            uc.reg_write(X(0), 0)
+        elif addr == 0x017913AC:
             events["key_remap_calls"] += 1
+            out_ptr = uc.reg_read(X(1))
+            in_ptr = uc.reg_read(X(2))
+            kc = struct.unpack("<I", uc.mem_read(in_ptr, 4))[0]
+            uc.mem_write(out_ptr, struct.pack("<I", 0x02070001 if kc == TOGGLE_KEY_C1 else KEY_NONE))
+        elif addr == 0x0179A518:
+            events["key_post_remap"] += 1
+            uc.reg_write(X(0), 0)
+        elif addr in (0x01E79F78, 0x01E79E7C):
+            events["key_exit"] += 1
+            uc.reg_write(A.UC_ARM64_REG_PC, STOP)
+            return
         elif addr == ADDR_OSD_TOKEN_SLOT:
             uc.reg_write(X(0), token_buf)
             uc.reg_write(A.UC_ARM64_REG_PC, uc.reg_read(A.UC_ARM64_REG_LR))
@@ -1505,14 +1521,14 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         mu.mem_write(G_EXP_MODE, struct.pack("<I", exp_mode))
         mu.mem_write(G_LIMIT_MODE, struct.pack("<I", limit))
 
-    # A1: Hook entry + lazy init + mode gate + 3 bypasses
+    # A1: Hook entry (both w2=0 and w2=1 dial/button callers) + lazy init + mode gate + 3 bypasses
     set_cam(sysmode=16, flex_tv=0, ff=7, movie_fps_idx=4, shut=(1, 100))
     reset_events()
     mu.reg_write(A.UC_ARM64_REG_SP, STACK)
     mu.reg_write(A.UC_ARM64_REG_LR, STOP)
     mu.reg_write(X(0), 0x1001B000)
     mu.reg_write(W(1), 1)
-    mu.reg_write(W(2), 0)
+    mu.reg_write(W(2), 1)  # w2=1 wrap flag must step angle too!
     mu.emu_start(ADDR_SET_SHUT_SEQ, STOP, count=200000)
     assert mu.reg_read(A.UC_ARM64_REG_PC) == STOP
     st_magic, st_en, st_idx = struct.unpack("<III", mu.mem_read(RW_STATE_BASE, 12))
@@ -1521,6 +1537,14 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     assert (st_magic, st_en, st_idx) == (STATE_MAGIC, 1, 7)
     assert (act_n, act_d) == (1, 50) and (cur_n, cur_d) == (1, 50)
     assert KEY_CUR_SHUTTER in events["notifies"]
+    # Step back with w2=0 to restore idx=6 (180 deg)
+    mu.reg_write(A.UC_ARM64_REG_SP, STACK)
+    mu.reg_write(A.UC_ARM64_REG_LR, STOP)
+    mu.reg_write(X(0), 0x1001B000)
+    mu.reg_write(W(1), 0xFFFFFFFF)
+    mu.reg_write(W(2), 0)
+    mu.emu_start(ADDR_SET_SHUT_SEQ, STOP, count=200000)
+    assert struct.unpack("<I", mu.mem_read(RW_STATE_BASE + OFF_ANGLE_IDX, 4))[0] == 6
 
     for bypass_lr in (RET_BYPASS_MODE_SYNC, RET_BYPASS_ABS_A, RET_BYPASS_ABS_B):
         reset_events()
@@ -1600,45 +1624,78 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     assert mu.reg_read(W(0)) == 5000
     log.append(f"PASS A3 FPS/format sync ({len(cases)} scenarios + A7C II MovieFPS INVALID=8 fallback)")
 
-    # A4: Key remap C1 toggle ON -> OFF -> ON + stills pass-through
+    # A4: Real key dispatch (0x01E79E18..0x01E79F78 + 0x017935F4) C1 toggle ON -> OFF -> ON + stills pass-through
     key_buf = 0x1001D000
+    key_out = 0x1001D200
+    key_raw = 0x1001D400
     set_cam(sysmode=16, flex_tv=0, ff=7, movie_fps_idx=4, shut=(1, 1000))
     mu.mem_write(RW_STATE_BASE + OFF_ENABLED, struct.pack("<I", 1))
     mu.mem_write(RW_STATE_BASE + OFF_ANGLE_IDX, struct.pack("<I", DEFAULT_ANGLE_IDX))
-    mu.mem_write(key_buf, struct.pack("<I", 0x01010001))  # other key passes
-    reset_events()
+
+    def run_key_dispatch(kc: int):
+        mu.mem_write(key_raw, struct.pack("<IIII", 1, 0, kc, 0))
+        x29_base = STACK - 0x2E0
+        mu.mem_write(x29_base + 0x1F0, struct.pack("<I", 0))
+        mu.mem_write(x29_base + 0x1F8, struct.pack("<I", kc))
+        mu.mem_write(x29_base + 0x80, struct.pack("<I", KEY_NONE))
+        mu.reg_write(A.UC_ARM64_REG_SP, x29_base)
+        mu.reg_write(X(29), x29_base)
+        mu.reg_write(X(19), KEY_NONE)
+        mu.reg_write(X(20), x29_base + 0x1F0)
+        mu.reg_write(X(21), 0)
+        mu.reg_write(X(24), key_raw - 8)
+        mu.reg_write(X(25), 0)
+        mu.reg_write(X(27), 0x1001E000)
+        mu.reg_write(A.UC_ARM64_REG_LR, STOP)
+        mu.emu_start(0x01E79E18, STOP, count=200000)
+        assert mu.reg_read(A.UC_ARM64_REG_PC) == STOP
+        buf_k = struct.unpack("<I", mu.mem_read(x29_base + 0x1F8, 4))[0]
+        out_k = struct.unpack("<I", mu.mem_read(x29_base + 0x80, 4))[0]
+        return buf_k, out_k
+
+    # Regression check: stock 0x017935F4 would remap C1 -> 0x02070001 if not intercepted before 0x01E79E60
+    mu.mem_write(key_buf, struct.pack("<I", TOGGLE_KEY_C1))
+    mu.mem_write(key_out, struct.pack("<I", KEY_NONE))
+    mu.mem_write(key_raw, struct.pack("<I", TOGGLE_KEY_C1))
     mu.reg_write(A.UC_ARM64_REG_SP, STACK)
     mu.reg_write(A.UC_ARM64_REG_LR, STOP)
-    mu.reg_write(X(0), 0x1001E000)
+    mu.reg_write(X(0), 0x1001E058)
     mu.reg_write(X(1), key_buf)
-    mu.emu_start(ADDR_KEY_REMAP_BL, ADDR_KEY_REMAP_BL + 4, count=2000)
+    mu.reg_write(X(2), key_out)
+    mu.reg_write(X(3), key_raw)
+    mu.emu_start(ADDR_KEY_REMAP_FN, STOP, count=20000)
+    assert struct.unpack("<I", mu.mem_read(key_buf, 4))[0] == 0x02070001
+
+    # Other key passes through to 0x017935F4
+    reset_events()
+    run_key_dispatch(0x01010001)
     assert events["key_remap_calls"] == 1
 
-    mu.mem_write(key_buf, struct.pack("<I", TOGGLE_KEY_C1))
+    # Movie manual: C1 press toggles OFF and suppresses both buf_key & out_key to KEY_NONE
     reset_events()
-    mu.reg_write(A.UC_ARM64_REG_SP, STACK)
-    mu.reg_write(X(1), key_buf)
-    mu.emu_start(ADDR_KEY_REMAP_BL, ADDR_KEY_REMAP_BL + 4, count=5000)
-    assert struct.unpack("<I", mu.mem_read(key_buf, 4))[0] == KEY_NONE
+    buf_k, out_k = run_key_dispatch(TOGGLE_KEY_C1)
+    assert buf_k == KEY_NONE and out_k == KEY_NONE
     assert struct.unpack("<I", mu.mem_read(RW_STATE_BASE + OFF_ENABLED, 4))[0] == 0
     assert KEY_CUR_SHUTTER in events["notifies"]
+    assert events["key_remap_calls"] == 0 and events["key_post_remap"] == 0
 
-    mu.mem_write(key_buf, struct.pack("<I", TOGGLE_KEY_C1))
+    for k_extra in (TOGGLE_KEY_C1_OFF, TOGGLE_KEY_C1_REPEAT):
+        buf_k, out_k = run_key_dispatch(k_extra)
+        assert buf_k == KEY_NONE and out_k == KEY_NONE
+
+    # Movie manual: C1 toggles back ON -> 180 deg @ 23.98p -> 1/50
     reset_events()
-    mu.reg_write(A.UC_ARM64_REG_SP, STACK)
-    mu.reg_write(X(1), key_buf)
-    mu.emu_start(ADDR_KEY_REMAP_BL, ADDR_KEY_REMAP_BL + 4, count=50000)
+    buf_k, out_k = run_key_dispatch(TOGGLE_KEY_C1)
+    assert buf_k == KEY_NONE and out_k == KEY_NONE
     assert struct.unpack("<I", mu.mem_read(RW_STATE_BASE + OFF_ENABLED, 4))[0] == 1
     assert struct.unpack("<II", mu.mem_read(RW_STATE_BASE + OFF_ACT_NUMER, 8)) == (1, 50)
 
+    # Stills mode: C1 passes straight through to 0x017935F4 custom remapper (0x02070001)
     set_cam(sysmode=0, flex_tv=0)
-    mu.mem_write(key_buf, struct.pack("<I", TOGGLE_KEY_C1))
     reset_events()
-    mu.reg_write(A.UC_ARM64_REG_SP, STACK)
-    mu.reg_write(X(1), key_buf)
-    mu.emu_start(ADDR_KEY_REMAP_BL, ADDR_KEY_REMAP_BL + 4, count=2000)
-    assert events["key_remap_calls"] == 1 and struct.unpack("<I", mu.mem_read(key_buf, 4))[0] == TOGGLE_KEY_C1
-    log.append("PASS A4 C1 key toggle (ON->OFF->ON), C1_OFF consume, stills passthrough")
+    buf_k, _ = run_key_dispatch(TOGGLE_KEY_C1)
+    assert events["key_remap_calls"] == 1 and buf_k == 0x02070001
+    log.append("PASS A4 real-dispatch C1 key toggle (ON->OFF->ON), C1_OFF/REPEAT consume, stills remapper passthrough")
 
     # A5: Dual-plane OSD (osd_format + view_mp + LV1..3 + view_mp_update + mp_desc/sync + FooterTouch)
     fmt_obj = 0x10020000
@@ -1719,7 +1776,8 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
         mu.emu_start(bl_va, bl_va + 4, count=100)
         assert mu.reg_read(W(0)) == 0 and events["get_mode_calls"] == 1
 
-    log.append("PASS A5 dual-plane OSD: lock-free osd_format ('180\u00b0', 0 locks), view_mp/LV1-3, FooterTouch, child hide at +0x5a8")
+    assert OSD_RAW_STR_PAT == 0x0200A0C2 and OSD_FOOTER_PAT == 0x0200A0B3
+    log.append("PASS A5 dual-plane OSD: lock-free osd_format ('180\u00b0', 0 locks), view_mp/LV1-3, FooterTouch, child hide at +0x5a8, pure ${v1} IDs")
 
 
 def run_pb_so(so_path: Path, app_mem: bytearray, fail_write=None):
