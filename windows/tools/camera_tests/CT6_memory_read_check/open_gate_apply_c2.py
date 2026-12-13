@@ -222,6 +222,13 @@ DDX_NOTES = [
     "defect-pixel lookups (rect_h > 3958) to Sony's full-sensor 0x8000 BASE defect list; stock 16:9, S35, and still modes pass through untouched.",
     "OFFLINE-EMULATED ONLY (21/21 Unicorn checks pass) — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 2.02).",
 ]
+VOL_HSTYPE = step(16, "volatile_hstype_c2_201", "apply volatile Movie-only HsTypeToIndex volatile_hstype_c2_201 (zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY)")
+OUT_57_VOL = step(16, "og57cp_volatile_c2_v1", "apply drop-in volatile 5.7K og57cp_volatile_c2_v1 (4 .text + 4 RAM words; zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY)")
+VOL_HSTYPE_NOTES = [
+    "Volatile Movie-only HsTypeToIndex (0x004c0e14..0x004c0e24): enables 4 scaler units in Movie 4K while Still & S&Q remain 100% stock.",
+    "Zero writes to 0x01a533b4 (BKID 0x00030072 CamShadow); guarded on 0x01a533b4 == 0x00000000.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 STATES["size-6912x2880"] = {
     "steps": [DMM, PIC_69, OUT_69, ENC_69_V4] + SCREEN, "formats": BOTH, "size": "6912x2880",
     "title": "Open gate for the Sony A7C II: a 6912x2880 (2.4:1) recording of the whole 3:2 sensor area, squeezed vertically (6.9K; field test kit)",
@@ -680,11 +687,82 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def vol_hstype_standalone(argv, combined=False):
+    """Standalone apply/putback for volatile_hstype_c2_201 or og57cp_volatile_c2_v1."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv or "--vol-hstype-putback" in argv or "--real57-vol-putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    base_step = OUT_57_VOL if combined else VOL_HSTYPE
+    label = base_step[1]
+    steps = putback_steps([base_step]) if putback else [base_step]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back %s on the Sony A7C II" % label if putback
+             else "%s for the Sony A7C II (OFFLINE-EMULATED ONLY)" % label)
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM (zero 0x01a533b4 / BKID 0x00030072 NVRAM writes).")
+    say("Nothing is written to flash. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in VOL_HSTYPE_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: %s PUT BACK." % label if putback else "DONE: %s APPLIED (RAM only)." % label)
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    if "--vol-hstype" in sys.argv[1:] or "--vol-hstype-putback" in sys.argv[1:]:
+        if "--vol-hstype" in sys.argv[1:] and "--vol-hstype-putback" in sys.argv[1:]:
+            raise SystemExit("--vol-hstype and --vol-hstype-putback do not go together. Nothing was sent.")
+        return vol_hstype_standalone(sys.argv[1:], combined=False)
+    if "--real57-vol-putback" in sys.argv[1:]:
+        return vol_hstype_standalone(sys.argv[1:], combined=True)
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
         if "--big6-only" in sys.argv[1:] and "--big6-putback" in sys.argv[1:]:
             raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
@@ -695,6 +773,10 @@ def main():
         return ibisroll_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
+    ap.add_argument("--real57-vol", action="store_true", help="5.7K (5760x3840) using drop-in volatile og57cp_volatile_c2_v1 (zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)")
+    ap.add_argument("--vol-hstype", action="store_true", help="apply standalone volatile Movie-only HsTypeToIndex (volatile_hstype_c2_201, zero BKID 0x00030072 NVRAM writes; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--vol-hstype-putback", action="store_true", help="put back standalone volatile Movie-only HsTypeToIndex (level 17)")
+    ap.add_argument("--real57-vol-putback", action="store_true", help="put back og57cp_volatile_c2_v1 (level 17)")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
                     "3840x2560 or 5760x3840. NOT YET RUN ON AN A7C II (the A7 IV's 5.7K one ran at 24p, F1014). Set File Format XAVC S-I 4K. A V90 card")
     ap.add_argument("--si-hevc", dest="si_hevc", action="store_true", help="XAVC S-I 4K recorded as HEVC (H.265), I pictures only: one more encoder step after the state's, at "
@@ -745,8 +827,10 @@ def main():
         if not re.fullmatch(r"[0-9a-fA-F]{64}", args.remove_library):
             raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
         REMOVE_LIBRARY = args.remove_library.lower()
-    if args.size and args.real57:
-        raise SystemExit("--size and --real57 do not go together. Nothing was sent.")
+    if args.size and (args.real57 or args.real57_vol):
+        raise SystemExit("--size and --real57 / --real57-vol do not go together. Nothing was sent.")
+    if args.real57 and args.real57_vol:
+        raise SystemExit("--real57 and --real57-vol do not go together. Nothing was sent.")
     beyond = args.size in BEYOND_SIZES
     if beyond and (args.rate100 or args.no_meta):
         raise SystemExit("--rate100 and --no-meta do not go with these sizes: they have one encoder step (300 Mbps, headers at the real size). Nothing was sent.")
@@ -754,7 +838,12 @@ def main():
         raise SystemExit("--rate100 does not go with 6912x2880 (--no-meta gives the classic step with the menu's bit rate). Nothing was sent.")
     if beyond and args.ntsc:
         raise SystemExit("--size %s is for a camera set to PAL (XAVC S 4K 25p, drive mode 0x880): the sensor steps of these sizes exist for PAL only. Nothing was sent." % args.size)
-    st = STATES[("beyond-" if beyond else "size-") + args.size if args.size else "real57" if args.real57 else "default"]
+    st = STATES[("beyond-" if beyond else "size-") + args.size if args.size else "real57" if (args.real57 or args.real57_vol) else "default"]
+    if args.real57_vol:
+        st = dict(st,
+                  steps=[OUT_57_VOL if x == OUT_57 else x for x in st["steps"]],
+                  title="Open gate for the Sony A7C II: a real 5760x3840 recording (volatile HsTypeToIndex; OFFLINE-EMULATED ONLY)",
+                  notes=list(st["notes"]) + ["OFFLINE-EMULATED ONLY — not yet tested on physical hardware (og57cp_volatile_c2_v1; zero 0x01a533b4 / BKID 0x00030072 writes)."])
     steps, formats, size = st["steps"], st["formats"], st["size"]
     if args.cycle and (args.no_cycle or args.no_lcd32):
         raise SystemExit("--cycle needs the rear screen at 3:2 and does not go with --no-cycle or --no-lcd32. Nothing was sent.")

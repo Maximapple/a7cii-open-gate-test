@@ -164,6 +164,15 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# volatile_hstype_c2_201 & og57cp_volatile_c2_v1 (contrib/a7cii/volatile_hstype):
+# Movie-only HsTypeToIndex (0x004c0e14..0x004c0e24) with ZERO writes to 0x01a533b4 (BKID 0x00030072).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+PINS.update({
+    (16, "volatile_hstype_c2_201"): "a9f87b7ef16378cd1e5be750f749622056880b06f485ef5245f5efdf69df8e6d",
+    (17, "volatile_hstype_c2_201"): "f12ca40c2cf3bdd85f85fd2dfe9cff85c9261a4f9b980aa29820f2cdcb39cb74",
+    (16, "og57cp_volatile_c2_v1"): "d4f607f0c0b55fe15abaf50bbb786901bcd0b2ea9b14f7cbf8a1579d44a174cf",
+    (17, "og57cp_volatile_c2_v1"): "7f304a67b218d3f65bb037ac3007024dd64da5f52c3f8788d369f843d08ef1db",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
