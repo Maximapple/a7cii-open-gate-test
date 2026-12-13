@@ -164,8 +164,23 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# suppress_popups (contrib/a7cii/suppress_popups, Erlla Method 13): volatile RAM-only appFw.so popup suppression.
+# hs10bit_a7cii_v1 takes effect immediately in RAM; ntscpal_a7cii_v1 applies to warm standby/resume cycles only (not cold boot).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+PINS.update({
+    (36, "hs10bit_a7cii_v1"): "21a622aa970e42b553fc27d5aa9ef674e2a9447db830022c1c7582b52f73ccf2",
+    (37, "hs10bit_a7cii_v1"): "0c4f530c99fd12df851148f6d81a420d1314decf7c75fcf8686bbdd690a81bb2",
+    (38, "hs10bit_a7cii_v1"): "9ddf7341905b4c4e49a7a81fcc04e2f0911715aa609a49f714dc416240d700b0",
+    (36, "ntscpal_a7cii_v1"): "3bafeea64918e8ef8adc2a1f2a1632cdb21e1fc91967ffc715e4008cd6fb4ca4",
+    (37, "ntscpal_a7cii_v1"): "07ee2ba2e10d1fa28e15f86e5a5b1668d9891330ddd8fc87d0f9710ba502c010",
+    (38, "ntscpal_a7cii_v1"): "3dfb91dcd5c7451645df5043d254bfda0c1f723d5b1a96efd59502fa29f0ebd5",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
-DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
+DESIGN_BUILD = {
+    "big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911",
+    "hs10bit_a7cii_v1": "49bfe24f1b04b28e525bf6e11b13b3f8",
+    "ntscpal_a7cii_v1": "497eb0212700f2328e194d04eeb08307",
+}
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run

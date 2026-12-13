@@ -203,6 +203,15 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
 
+### Suppress Common Modal Popups (`--suppress-popups`, `--suppress-hs10bit`, `--suppress-ntsc-pal`)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+100% volatile RAM-only `appFw.so` patches implementing Erlla Method 13 (`contrib/a7cii/suppress_popups`, zero flash/NAND/`Backup.bin`/`sdboot-loader` writes):
+
+- `hs10bit_a7cii_v1` (31 sites, `0x44a` → `0x4b7`): suppresses the XAVC HS 4:2:2 10bit playback environment popup across File Format, Rec Setting option rows, Fn, S&Q, and Timelapse. **`hs10bit` takes effect immediately in RAM.**
+- `ntscpal_a7cii_v1` (2 sites, `0x36b` / `0x373`): skips `"Running on NTSC."` / `"Running on PAL."` checks in `rep_boot_controller::init`. **`ntsc-pal` applies to warm standby/resume cycles only** (not cold boot, because a cold boot reloads `appFw.so` from flash).
+
 ## Licence and credit
 
 Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
