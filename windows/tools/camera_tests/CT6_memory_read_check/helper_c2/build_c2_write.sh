@@ -15,7 +15,7 @@ cd "$H/../helper"
 CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 OUT=()
-for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1; do
+for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1 og4992n880_c2_v1 og5248n880_c2_v1 og5376x3520n880_c2_v1 ae0c8pal_c2_v1; do
   for L in 5 6; do
     "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
       readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
@@ -25,12 +25,12 @@ for L in 13 14; do
   "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb4688_c2_v1.h"' -DDMM_GLOBALS=0x01a8c000UL -DG_WORKSPACE=0x558U -DG_UNITS=0x0acU \
     readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_dmmwb4688_c2_v1.so"; OUT+=("level${L}_dmmwb4688_c2_v1")
 done
-for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
+for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1 og4992cp_c2_v1 og5248cp_c2_v1 og5376x3520cp_c2_v1; do
   for L in 16 17; do
     "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
 done
-MPS=(ogfile2560_hs_s_c2_v1 ogfile57r300_c2_v1 ogfile57_c2_v1 ogfile2560_hs_s_c2_v2 ogfile57r300m1_c2_v4)
+MPS=(ogfile2560_hs_s_c2_v1 ogfile57r300_c2_v1 ogfile57_c2_v1 ogfile2560_hs_s_c2_v2 ogfile57r300m1_c2_v4 ogfile2560_hs_s_30_c2_v1 ogfile4992_30_c2_v1 ogfile5248_30_c2_v1 ogfile5376x3520_30_c2_v1 hd100pal422_c2_v2)
 # 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K (AVC) and its HEVC variant, one more level 19 / 20 step after the state's encoder step
 MPS+=(ogfilesi2560_c2_v1 ogfilesi57_c2_v1 ogfilesih57p1_c2_v1 ogfilesih2560p1_c2_v1)
 if [ -f expected_mp_lcdcycle_c2_v1.h ]; then MPS+=(lcdcycle_c2_v1); fi

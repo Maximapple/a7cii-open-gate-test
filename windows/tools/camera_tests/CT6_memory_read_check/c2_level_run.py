@@ -164,6 +164,35 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+#   - og30p: NTSC 29.97p 7K-readout open-gate presets (3840x2560, 4992x3328, 5248x3456, 5376x3520) via drive mode 0x880 + 29.97p encoder descriptors (dual-build libmpr.so 2025101101/2025092301)
+#   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_c2_v1) + AVC High 4:2:2 10-bit 100M (hd100pal422_c2_v2)
+PINS.update({
+    (5, "og4992n880_c2_v1"): "60e4719b56448de5631da11672087e8942e0df00f8e43eee5faf1359e5928bde",
+    (6, "og4992n880_c2_v1"): "a7dc39525e01289283ba821b4b7eed15d2c8e46cb38df27c1f6237dc84e0684c",
+    (5, "og5248n880_c2_v1"): "8871856bf4127b39fe764a156f573be415401a109dfce883e86d253a9300e5d0",
+    (6, "og5248n880_c2_v1"): "c3341e03a57e9985e65295893a95b435052b19c8cb99a0739016bf95fdd1952f",
+    (5, "og5376x3520n880_c2_v1"): "d3fcb5d1baaaa6e17c836be990a11b2788c0d911f2f8c42b3b54c313fdd1c552",
+    (6, "og5376x3520n880_c2_v1"): "7b8c7e0088b2f719ee4961a50ee9bbe52b52c3fde09160a8cd9b75b0a2c14f17",
+    (16, "og4992cp_c2_v1"): "38558e2f1ff99fddb59dd8c1c0363220c8925bdaf658e0055e544923db34c77f",
+    (17, "og4992cp_c2_v1"): "6b77cf92e1cf98ba4320d0371fedb7a1bba72a58920c933117d30fc6a52f9bfa",
+    (16, "og5248cp_c2_v1"): "8e340edbde5a17c8626004118f7e92e40af41ee19000681ac0657b42ab669a13",
+    (17, "og5248cp_c2_v1"): "cc19c57ff956defefefbc4cbf71f6efebaae6341b5e000c91598af254b8e0223",
+    (16, "og5376x3520cp_c2_v1"): "3fdaaea0543bf6ce5df11475dc9ff4ae1e5f5354e5e6503edb2c77e54d8a3644",
+    (17, "og5376x3520cp_c2_v1"): "2e324634393b052f7695fc4400500d30015630636c693839047d52e29825f54f",
+    (19, "ogfile2560_hs_s_30_c2_v1"): "7a33b7fed373d39c92cd3a554d3a0ee80086bee9049324c8516e1496b430cca7",
+    (20, "ogfile2560_hs_s_30_c2_v1"): "e6cba10bd849d8786a8475797674e0e82889bf1e167fa2c320ec7295a825b3b5",
+    (19, "ogfile4992_30_c2_v1"): "37f5050d38b3f4a2f74e5b044dcb478f5980e76d0e2b318c5fb368789bcb1a82",
+    (20, "ogfile4992_30_c2_v1"): "3744733d8ba457e71caa2947a1d6a8d21bacfc1cfdc7e07cfe37139378252407",
+    (19, "ogfile5248_30_c2_v1"): "fb9e7bc8a4376f01e63dfc25511312714b8ad89db4459a9b7b210c7bc9b9876c",
+    (20, "ogfile5248_30_c2_v1"): "37a17302bb6c0d8f65e643a27c5621216d4ba02c161d2c7b94f5858d16bc86dc",
+    (19, "ogfile5376x3520_30_c2_v1"): "a5f35e6ca856aa7769386bc5393bdeb950bc707995ee22c33539e994a36a7c2c",
+    (20, "ogfile5376x3520_30_c2_v1"): "e5f01d276756dad05bd444b957ad882724b21ce26820eb04ffcaf948910e6e14",
+    (5, "ae0c8pal_c2_v1"): "45636902f0f557a8467558ff2b2bea72e56a0df38e64b0457be18c78c5b9eb32",
+    (6, "ae0c8pal_c2_v1"): "6384a8270b27e449640bfb1c413ce634576dc14f4e79c2ff45a41adb0abf749e",
+    (19, "hd100pal422_c2_v2"): "9c822e9441e9accc45f6103f8ba488f339d098b4c438d8f2ff948f27332b42bb",
+    (20, "hd100pal422_c2_v2"): "df4705097d79ff5a30e6ddb04c0bc5856a68db56cc879ad0a3ff74d70cd9e03c",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

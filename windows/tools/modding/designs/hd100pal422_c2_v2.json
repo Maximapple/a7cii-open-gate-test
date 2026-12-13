@@ -1,0 +1,139 @@
+{
+ "design": "hd100pal422_c2_v2",
+ "ported_from": "hd100pal422_v2",
+ "build": "a7c2_201",
+ "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+ "note": "PAL XAVC S HD 100p 100M (AVC descriptor #11) upgraded to High 4:2:2 10-bit (14 guards across av-cam.bin + dual-build libmpr.so).",
+ "artifact_sha256": {
+  "av-cam.bin": "90343f5f2edc0393ad8809d907cfe648dfd3a82ce0ef39cf06167929d8955096",
+  "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9"
+ },
+ "patches": [
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391f3e",
+   "va": "0xffffffc001391f3e",
+   "old": "0001",
+   "new": "0102",
+   "note": "descriptor #11 chroma 4:2:0 -> 4:2:2",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391f42",
+   "va": "0xffffffc001391f42",
+   "old": "0105",
+   "new": "0004",
+   "note": "descriptor #11 bit depth 8-bit -> 10-bit",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa6ae",
+   "va": "0xffffffc0013aa6ae",
+   "old": "0001",
+   "new": "0102",
+   "note": "profile key 26 chroma 4:2:0 -> 4:2:2",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa6b2",
+   "va": "0xffffffc0013aa6b2",
+   "old": "0105",
+   "new": "0004",
+   "note": "profile key 26 bit depth 8-bit -> 10-bit",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa6c2",
+   "va": "0xffffffc0013aa6c2",
+   "old": "64",
+   "new": "7a",
+   "note": "profile key 26 profile_idc 100 (High) -> 122 (High 4:2:2)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa6c4",
+   "va": "0xffffffc0013aa6c4",
+   "old": "0100",
+   "new": "0201",
+   "note": "profile key 26 chroma_format/bit_depth_minus8",
+   "code": false
+  }
+ ],
+ "guards_av_cam": [
+  {
+   "off": "0x391ebc",
+   "old": "040000000000000008000000"
+  },
+  {
+   "off": "0x391ecc",
+   "old": "1a0000000000000000000000"
+  },
+  {
+   "off": "0x391ee4",
+   "old": "33000000"
+  },
+  {
+   "off": "0x391f34",
+   "old": "00000100000080073804"
+  },
+  {
+   "off": "0x393e2e",
+   "old": "00010102010500010000000000000400"
+  },
+  {
+   "off": "0x3aa61c",
+   "old": "04000000800738040000000008000000"
+  },
+  {
+   "off": "0x3aa630",
+   "old": "1a000000000000000000000033000000"
+  },
+  {
+   "off": "0x3aa6aa",
+   "old": "80073804"
+  },
+  {
+   "off": "0x3aa6b8",
+   "old": "30006000"
+  },
+  {
+   "off": "0x3aa6c3",
+   "old": "33"
+  },
+  {
+   "off": "0x3aa6d4",
+   "old": "07000000ae2f00000500000074190300"
+  },
+  {
+   "off": "0x3aa6ee",
+   "old": "b00480a90300"
+  },
+  {
+   "off": "0x3addc2",
+   "old": "643401000001905f010002000000a634"
+  }
+ ],
+ "guards_libmpr": [
+  {
+   "off": "0x21f2d4",
+   "old": "07e08152"
+  }
+ ],
+ "guards_libmpr_alt": [
+  {
+   "off": "0x21ef64",
+   "old": "07e08152"
+  }
+ ]
+}

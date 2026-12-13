@@ -200,8 +200,10 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 | **XAVC S-I 4K recorded as HEVC, I pictures only** | `--si-hevc` | 5.7K ran on an A7 IV (24p) |
 | **HEVC at 25p, PAL**: XAVC S 4K 25p 4:2:2 10-bit records HEVC (two instructions of the camera application's code; the A7C II's appFw code writes have no camera result yet) | `--hevc25` | ran on a PAL FX2 (2026-11-28) |
 | **4-Axis Anamorphic IBIS Roll Lock**: disables Roll axis IBIS compensation while keeping Pitch, Yaw, X, and Y active (`ibisroll_c2_v1`, 5 words in `cpapp-b.bin` RAM; offline-emulated only) | `ibisroll_apply.cmd` / `.command` / `.sh`, or `--ibisroll-only` / `--ibis-roll-lock` | same mechanism ran on ZV-E1 / FX3 |
+| **NTSC 29.97p 7K-readout open gate** (`3840x2560`, `4992x3328`, `5248x3456`, `5376x3520` in mode `0x880`, dual-build `libmpr.so` `2025101101`/`2025092301`, **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**) | `open_gate_ntsc30p_4k.cmd` / `open_gate_ntsc30p_4992.cmd` (or `--ntsc30p [--size ...]`) | `a7iv#36` ran on A7 IV 6.02 |
+| **PAL 1080p 100p HQ** (12-bit HQ readout `ae0c8pal_c2_v1` + AVC High 4:2:2 10-bit 100M `hd100pal422_c2_v2`, zero NVRAM/BKID writes, **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**) | `hq100p_apply.cmd` / `.command` / `.sh`, or `--hq100p-only [--hq100p-preset hq10\|10bit\|hq8\|stock]` | `a7iv#37` ran on A7 IV 6.02 |
 
-`--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
+`--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. Please report what ran, with the camera_private folders.
 
 ## Licence and credit
 

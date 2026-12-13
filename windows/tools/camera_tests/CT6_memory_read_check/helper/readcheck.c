@@ -1799,6 +1799,32 @@ static int mp_eq(const u8 *a, const u8 *b, u32 n)
     return 1;
 }
 
+#ifdef MP_LM_ALT
+static int mp_guards_match(const struct mp_site *t, u64 n, const volatile u8 *mem, u64 span)
+{
+    for (u64 i = 0; i < n; i++) {
+        if (t[i].kind) continue;
+        if (t[i].len > 16 || t[i].off + t[i].len > span) return 0;
+        for (u32 k = 0; k < t[i].len; k++) if (mem[t[i].off + k] != t[i].stock[k]) return 0;
+    }
+    return 1;
+}
+
+static const struct mp_site *mp_pick_lm(u64 lo, u64 span, u64 *n_out)
+{
+    u64 n0 = sizeof mp_lm / sizeof mp_lm[0], n1 = sizeof mp_lm_alt / sizeof mp_lm_alt[0];
+    const volatile u8 *mem = (const volatile u8 *)lo;
+    if (mp_guards_match(mp_lm, n0, mem, span)) { *n_out = n0; return mp_lm; }
+    if (mp_guards_match(mp_lm_alt, n1, mem, span)) {
+        puts_("lm variant: alt (2025092301)\n");
+        *n_out = n1;
+        return mp_lm_alt;
+    }
+    *n_out = n0;
+    return mp_lm;
+}
+#endif
+
 #if LEVEL == 18
 /* One table against memory. `mem` is where the byte at file offset `first` lies; only [first, first + span) may be read. */
 static void mp_check(const char *tag, const struct mp_site *t, u64 n, const u8 *mem, u64 first, u64 span, struct mp_tally *y)
@@ -1978,11 +2004,17 @@ static void level18(void)
     mp_sum("av-cam.bin", &av);
 
     u64 lo = 0, hi = 0; char perms[8];
+    const struct mp_site *lm_tab = mp_lm;
     if (!mp_find_lib(&lo, &hi, perms)) puts_("!! " MP_LIB " is not in this process's list of mappings\n");
-    else {
+    else if (perms[0] != 'r') {
         puts_(MP_LIB " mapped at "); mp_putx(lo); puts_("-"); mp_putx(hi); puts_(" "); puts_(perms); puts_(", "); putnum((i64)n_lm); puts_(" entries\n");
-        if (perms[0] != 'r') puts_("!! that mapping is not readable\n");
-        else { mp_check("lm", mp_lm, n_lm, (const u8 *)lo, 0, hi - lo, &lm); lm_read = 1; }     /* this process's own memory, inside that mapping only */
+        puts_("!! that mapping is not readable\n");
+    } else {
+#ifdef MP_LM_ALT
+        lm_tab = mp_pick_lm(lo, hi - lo, &n_lm);
+#endif
+        puts_(MP_LIB " mapped at "); mp_putx(lo); puts_("-"); mp_putx(hi); puts_(" "); puts_(perms); puts_(", "); putnum((i64)n_lm); puts_(" entries\n");
+        mp_check("lm", lm_tab, n_lm, (const u8 *)lo, 0, hi - lo, &lm); lm_read = 1;     /* this process's own memory, inside that mapping only */
     }
     mp_sum(MP_LIB, &lm);
 
@@ -2501,6 +2533,9 @@ close:
 #endif
 typedef char mp_av_fits[(sizeof mp_av / sizeof mp_av[0]) <= MP_MAX ? 1 : -1];
 typedef char mp_lm_fits[(sizeof mp_lm / sizeof mp_lm[0]) <= MP_MAX ? 1 : -1];
+#ifdef MP_LM_ALT
+typedef char mp_lm_alt_fits[(sizeof mp_lm_alt / sizeof mp_lm_alt[0]) <= MP_MAX ? 1 : -1];
+#endif
 #ifdef MP_LD
 typedef char mp_ld_fits[(sizeof mp_ld / sizeof mp_ld[0]) <= MP_MAX ? 1 : -1];
 typedef char mp_ld_foff_fits[(sizeof mp_ld_foff / sizeof mp_ld_foff[0]) == (sizeof mp_ld / sizeof mp_ld[0]) ? 1 : -1];
@@ -2598,13 +2633,20 @@ __attribute__((noinline)) static int mp_ld_pass1(u64 base, u32 *n_todo)
 }
 #endif
 
+#ifdef MP_LM_ALT
+static void mp_run(volatile u8 *av, int fd, int pm, u64 lo, u64 hi, const struct mp_site *lm, u64 n_lm)
+{
+    u64 n_av = sizeof mp_av / sizeof mp_av[0];
+#else
 static void mp_run(volatile u8 *av, int fd, int pm, u64 lo, u64 hi)
 {
     u64 n_av = sizeof mp_av / sizeof mp_av[0], n_lm = sizeof mp_lm / sizeof mp_lm[0];
+    const struct mp_site *lm = mp_lm;
+#endif
     u32 n_todo = 0;
     int failed = 0, undo_bad = 0;
     if (!mp_pass1("av", mp_av, n_av, mp_do_av, av, MP_AV_FIRST, MP_AV_BYTES, fd, &n_todo)) return;
-    if (!mp_pass1("lm", mp_lm, n_lm, mp_do_lm, (const volatile u8 *)lo, 0, hi - lo, -1, &n_todo)) return;
+    if (!mp_pass1("lm", lm, n_lm, mp_do_lm, (const volatile u8 *)lo, 0, hi - lo, -1, &n_todo)) return;
 #ifdef MP_LD
     u64 n_ld = sizeof mp_ld / sizeof mp_ld[0];
     if (!mp_ld_pass1(lo, &n_todo)) return;
@@ -2626,7 +2668,7 @@ static void mp_run(volatile u8 *av, int fd, int pm, u64 lo, u64 hi)
 #else
     for (u64 i = 0; i < n_lm && !failed; i++) {
 #endif
-        const struct mp_site *e = &mp_lm[i];
+        const struct mp_site *e = &lm[i];
         if (mp_do_lm[i] != 1) continue;
         mp_do_lm[i] = 2;
         if (!mp_lm_put(pm, lo, e, MP_TO(e))) { puts_("!! "); mp_where("lm", e); puts_(": the write through /proc/self/mem failed\n"); failed = 1; }
@@ -2661,7 +2703,7 @@ static void mp_run(volatile u8 *av, int fd, int pm, u64 lo, u64 hi)
 #else
     for (u64 i = 0; i < n_lm; i++) {
 #endif
-        const struct mp_site *e = &mp_lm[i];
+        const struct mp_site *e = &lm[i];
         if (mp_do_lm[i] != 2) continue;
         mp_lm_put(pm, lo, e, MP_FROM(e));
         if (mp_lm_is(lo, e, MP_FROM(e))) { puts_("undo "); mp_where("lm", e); puts_(": put back\n"); }
@@ -2694,10 +2736,19 @@ static void level19(void)
         i64 pm = sys_open(TEST_ROOT "/proc/self/mem", F_RDWR, 0);
         if (pm < 0) { puts_("!! /proc/self/mem open failed "); putnum(pm); puts_("; nothing is written\n"); }
         else {
+#ifdef MP_LM_ALT
+            u64 n_lm = sizeof mp_lm / sizeof mp_lm[0];
+            const struct mp_site *lm = mp_pick_lm(lo, hi - lo, &n_lm);
+            puts_("av-cam.bin at physical "); mp_putx((u64)AVCAM_PHYS); puts_(", "); putnum((i64)(sizeof mp_av / sizeof mp_av[0]));
+            puts_(" entries; " MP_LIB " mapped at "); mp_putx(lo); puts_("-"); mp_putx(hi); puts_(" "); puts_(perms); puts_(", ");
+            putnum((i64)n_lm); puts_(" entries\n");
+            mp_run((volatile u8 *)m, (int)fd, (int)pm, lo, hi, lm, n_lm);
+#else
             puts_("av-cam.bin at physical "); mp_putx((u64)AVCAM_PHYS); puts_(", "); putnum((i64)(sizeof mp_av / sizeof mp_av[0]));
             puts_(" entries; " MP_LIB " mapped at "); mp_putx(lo); puts_("-"); mp_putx(hi); puts_(" "); puts_(perms); puts_(", ");
             putnum((i64)(sizeof mp_lm / sizeof mp_lm[0])); puts_(" entries\n");
             mp_run((volatile u8 *)m, (int)fd, (int)pm, lo, hi);
+#endif
             sys_close((int)pm);
         }
     }

@@ -1,0 +1,5316 @@
+{
+ "design": "ogfile5248_30_c2_v1",
+ "based_on": "ogfile57r300m1_c2_v4",
+ "build": "a7c2_201",
+ "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+ "note": "5248x3456 open gate (300 Mbps, M=1, edit list 0, MP4 headers 5248x3456, including NTSC 29.97p)",
+ "artifact_sha256": {
+  "libmpr.so": "4fb6d886c1ac620399d09c9c2ffc074315968cf0ada764062913c4e0783fc7f9",
+  "av-cam.bin": "90343f5f2edc0393ad8809d907cfe648dfd3a82ce0ef39cf06167929d8955096"
+ },
+ "descriptors": [
+  {
+   "descriptor": 406,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 101702,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 407,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 101901,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 408,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 102000,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 428,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 24,
+   "f0c": 0,
+   "profile_key": 101609,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 480,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 36,
+   "f0c": 0,
+   "profile_key": 101607,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 481,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 36,
+   "f0c": 0,
+   "profile_key": 101703,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 511,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 41,
+   "f0c": 0,
+   "profile_key": 101907,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 512,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 41,
+   "f0c": 0,
+   "profile_key": 102003,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 520,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 101905,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 521,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102002,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 537,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 101705,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 563,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 32,
+   "f0c": 0,
+   "profile_key": 101611,
+   "pred_mode": 3,
+   "level_byte": 150,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 5,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 3,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 6,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 4,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 8,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 33,
+   "f0c": 0,
+   "profile_key": 6,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 9,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 33,
+   "f0c": 0,
+   "profile_key": 7,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 40,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 24,
+   "f0c": 0,
+   "profile_key": 102501,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 41,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 24,
+   "f0c": 0,
+   "profile_key": 102600,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 43,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102503,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 44,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102601,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 58,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102909,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 59,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 103004,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 61,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 4,
+   "f0c": 0,
+   "profile_key": 102911,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 62,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 4,
+   "f0c": 0,
+   "profile_key": 103005,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 75,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 21,
+   "f0c": 0,
+   "profile_key": 102409,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 76,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 21,
+   "f0c": 0,
+   "profile_key": 102410,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 78,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "25p",
+   "coding_rate_code": 3,
+   "input_rate": 0,
+   "quality_class": 39,
+   "f0c": 0,
+   "profile_key": 102603,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 79,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 39,
+   "f0c": 0,
+   "profile_key": 102604,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 141,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "23.98p",
+   "coding_rate_code": 5,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 102607,
+   "pred_mode": 3,
+   "level_byte": 51,
+   "pred_mode_design": 1,
+   "m_param_design": 1
+  },
+  {
+   "descriptor": 4,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 2,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 7,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 33,
+   "f0c": 0,
+   "profile_key": 5,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 26,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 24,
+   "f0c": 0,
+   "profile_key": 102500,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 42,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102502,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 57,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 102908,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 60,
+   "family": "s",
+   "format": "4:2:0 8-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 4,
+   "f0c": 0,
+   "profile_key": 102910,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 74,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 21,
+   "f0c": 0,
+   "profile_key": 102408,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 77,
+   "family": "s",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 39,
+   "f0c": 0,
+   "profile_key": 102602,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 401,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 26,
+   "f0c": 0,
+   "profile_key": 101900,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 427,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 24,
+   "f0c": 0,
+   "profile_key": 101608,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 479,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 36,
+   "f0c": 0,
+   "profile_key": 101606,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 510,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 41,
+   "f0c": 0,
+   "profile_key": 101906,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 519,
+   "family": "hs",
+   "format": "4:2:0 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 34,
+   "f0c": 0,
+   "profile_key": 101904,
+   "pred_mode": 3
+  },
+  {
+   "descriptor": 562,
+   "family": "hs",
+   "format": "4:2:2 10-bit",
+   "rate": "29.97p",
+   "coding_rate_code": 2,
+   "input_rate": 0,
+   "quality_class": 32,
+   "f0c": 0,
+   "profile_key": 101610,
+   "pred_mode": 3
+  }
+ ],
+ "libmpr_code_guards": [
+  {
+   "site": "0x11e420",
+   "guards": [
+    {
+     "file_off": "0x11e40c",
+     "bytes": "1f040071e14b0054211000513f1c0071"
+    },
+    {
+     "file_off": "0x11e41c",
+     "bytes": "41008052"
+    },
+    {
+     "file_off": "0x11e424",
+     "bytes": "a0ab0bb9"
+    },
+    {
+     "file_off": "0x11ed88",
+     "bytes": "00b5ff3520008052a5fdff17"
+    },
+    {
+     "file_off": "0x2e37c4",
+     "bytes": "01000000000f7008"
+    },
+    {
+     "file_off": "0x2e37d8",
+     "bytes": "0100000000000000"
+    },
+    {
+     "file_off": "0x2e37fc",
+     "bytes": "01000000000f7008"
+    },
+    {
+     "file_off": "0x2e3810",
+     "bytes": "0100000000000000"
+    }
+   ]
+  },
+  {
+   "site": "0x21f284",
+   "guards": [
+    {
+     "file_off": "0x21f27c",
+     "bytes": "44018052"
+    },
+    {
+     "file_off": "0x21f280",
+     "bytes": "45008052"
+    },
+    {
+     "file_off": "0x21f28c",
+     "bytes": "f7ffff17"
+    },
+    {
+     "file_off": "0x21f290",
+     "bytes": "22008052"
+    },
+    {
+     "file_off": "0x21f2c8",
+     "bytes": "e503022a"
+    },
+    {
+     "file_off": "0x21f2cc",
+     "bytes": "44018052"
+    },
+    {
+     "file_off": "0x21f2d8",
+     "bytes": "28668c52"
+    },
+    {
+     "file_off": "0x21f2dc",
+     "bytes": "c80ead72"
+    },
+    {
+     "file_off": "0x220860",
+     "bytes": "1f044071"
+    },
+    {
+     "file_off": "0x220864",
+     "bytes": "c0020054"
+    },
+    {
+     "file_off": "0x22086c",
+     "bytes": "1f00016b"
+    },
+    {
+     "file_off": "0x220870",
+     "bytes": "eeffff17"
+    },
+    {
+     "file_off": "0x221e14",
+     "bytes": "60008052"
+    },
+    {
+     "file_off": "0x221e18",
+     "bytes": "c0035fd6"
+    },
+    {
+     "file_off": "0x221e20",
+     "bytes": "7f801671"
+    },
+    {
+     "file_off": "0x221e24",
+     "bytes": "e0070054"
+    },
+    {
+     "file_off": "0x222250",
+     "bytes": "1f080071"
+    },
+    {
+     "file_off": "0x222254",
+     "bytes": "01deff54"
+    },
+    {
+     "file_off": "0x22225c",
+     "bytes": "1f003c71"
+    },
+    {
+     "file_off": "0x222260",
+     "bytes": "200a0054"
+    },
+    {
+     "file_off": "0x222294",
+     "bytes": "e0968452"
+    },
+    {
+     "file_off": "0x222298",
+     "bytes": "f4feff17"
+    },
+    {
+     "file_off": "0x2222a0",
+     "bytes": "1f003c71"
+    },
+    {
+     "file_off": "0x2222a4",
+     "bytes": "a0020054"
+    },
+    {
+     "file_off": "0x222474",
+     "bytes": "3f044071"
+    },
+    {
+     "file_off": "0x222478",
+     "bytes": "80000054"
+    },
+    {
+     "file_off": "0x222480",
+     "bytes": "3f00006b"
+    },
+    {
+     "file_off": "0x222484",
+     "bytes": "f0ffff17"
+    }
+   ]
+  },
+  {
+   "site": "0x21f288",
+   "guards": []
+  },
+  {
+   "site": "0x21f2d0",
+   "guards": []
+  },
+  {
+   "site": "0x21f2d4",
+   "guards": []
+  },
+  {
+   "site": "0x220868",
+   "guards": []
+  },
+  {
+   "site": "0x221e1c",
+   "guards": []
+  },
+  {
+   "site": "0x222258",
+   "guards": []
+  },
+  {
+   "site": "0x22229c",
+   "guards": []
+  },
+  {
+   "site": "0x22247c",
+   "guards": []
+  }
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2cdb84",
+   "va": "0x2cdb84",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "g_videoParamComb row 5 (HEVC 4:2:0 10-bit): 3840x2160 -> 5760x3840 (the encoder request's raster)",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2cdbb4",
+   "va": "0x2cdbb4",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "g_videoParamComb row 7 (HEVC 4:2:2 10-bit): 3840x2160 -> 5760x3840 (the encoder request's raster)",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2cdb0c",
+   "va": "0x2cdb0c",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "g_videoParamComb row 0 (AVC 4:2:0 8-bit): 3840x2160 -> 5760x3840 (the encoder request's raster)",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2cdb3c",
+   "va": "0x2cdb3c",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "g_videoParamComb row 2 (AVC 4:2:2 10-bit): 3840x2160 -> 5760x3840 (the encoder request's raster)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A0-unit",
+   "file_off": "0x39181c",
+   "va": "0xffffffc00139181c",
+   "old": "00000000730400007604000079040000",
+   "new": "7704000086040000740400007a040000",
+   "note": "unit-type table row 3 (above 8,847,360 pixels; ids 0, 0x473, 0x476, 0x479, none of which has memory on this camera) := the 4K class's four blocks in another order: frame buffer CD 0x477 (14.2 MB), LD 0x486 (100.8 MB), multi buffer 0x474 (50.8 MB), ES buffer 0x47a (138.7 MB)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fd24",
+   "va": "0xffffffc00139fd24",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #406 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 26, key 101702): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fd64",
+   "va": "0xffffffc00139fd64",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #406 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 26, key 101702): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3320",
+   "va": "0xffffffc0013c3320",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101702: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3350",
+   "va": "0xffffffc0013c3350",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101702: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c33a6",
+   "va": "0xffffffc0013c33a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101702: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3368",
+   "va": "0xffffffc0013c3368",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101702: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c33c8",
+   "va": "0xffffffc0013c33c8",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 101702: bit rate +0xac: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c33d0",
+   "va": "0xffffffc0013c33d0",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 101702: highest bit rate +0xb4: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c33d8",
+   "va": "0xffffffc0013c33d8",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 101702: stream buffer +0xbc: 100.0 -> 340.0 million (shift and value 5, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c33ba",
+   "va": "0xffffffc0013c33ba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 101702: level 150 -> 183 (Level 6.1: the level of Sony's own 300 Mbps 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fdb4",
+   "va": "0xffffffc00139fdb4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #407 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 26, key 101901): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fdf4",
+   "va": "0xffffffc00139fdf4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #407 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 26, key 101901): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3420",
+   "va": "0xffffffc0013c3420",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101901: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3450",
+   "va": "0xffffffc0013c3450",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101901: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c34a6",
+   "va": "0xffffffc0013c34a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101901: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3468",
+   "va": "0xffffffc0013c3468",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101901: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c34c8",
+   "va": "0xffffffc0013c34c8",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 101901: bit rate +0xac: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c34d0",
+   "va": "0xffffffc0013c34d0",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 101901: highest bit rate +0xb4: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c34d8",
+   "va": "0xffffffc0013c34d8",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 101901: stream buffer +0xbc: 100.0 -> 340.0 million (shift and value 5, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c34ba",
+   "va": "0xffffffc0013c34ba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 101901: level 150 -> 183 (Level 6.1: the level of Sony's own 300 Mbps 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fe44",
+   "va": "0xffffffc00139fe44",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #408 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 26, key 102000): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fe84",
+   "va": "0xffffffc00139fe84",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #408 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 26, key 102000): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3520",
+   "va": "0xffffffc0013c3520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102000: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3550",
+   "va": "0xffffffc0013c3550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102000: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c35a6",
+   "va": "0xffffffc0013c35a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102000: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c3568",
+   "va": "0xffffffc0013c3568",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 102000: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c35c8",
+   "va": "0xffffffc0013c35c8",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 102000: bit rate +0xac: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c35d0",
+   "va": "0xffffffc0013c35d0",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 102000: highest bit rate +0xb4: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c35d8",
+   "va": "0xffffffc0013c35d8",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 102000: stream buffer +0xbc: 100.0 -> 340.0 million (shift and value 5, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c35ba",
+   "va": "0xffffffc0013c35ba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 102000: level 150 -> 183 (Level 6.1: the level of Sony's own 300 Mbps 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a0984",
+   "va": "0xffffffc0013a0984",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #428 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 24, key 101609): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a09c4",
+   "va": "0xffffffc0013a09c4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #428 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 24, key 101609): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4920",
+   "va": "0xffffffc0013c4920",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101609: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4950",
+   "va": "0xffffffc0013c4950",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101609: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c49a6",
+   "va": "0xffffffc0013c49a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101609: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4968",
+   "va": "0xffffffc0013c4968",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101609: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c49c8",
+   "va": "0xffffffc0013c49c8",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "profile key 101609: bit rate +0xac: 140.0 -> 300.0 million (shift and value 8, 8543 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c49d0",
+   "va": "0xffffffc0013c49d0",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "profile key 101609: highest bit rate +0xb4: 140.0 -> 339.9 million (shift and value 8, 8543 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c49d8",
+   "va": "0xffffffc0013c49d8",
+   "old": "060000000d160200",
+   "new": "070000007e880200",
+   "note": "profile key 101609: stream buffer +0xbc: 140.0 -> 340.0 million (shift and value 6, 136717 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c49ba",
+   "va": "0xffffffc0013c49ba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 101609: level 150 -> 183 (Level 6.1: the level of Sony's own 300 Mbps 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a26c4",
+   "va": "0xffffffc0013a26c4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #480 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 36, key 101607): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a2704",
+   "va": "0xffffffc0013a2704",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #480 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 36, key 101607): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7d20",
+   "va": "0xffffffc0013c7d20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101607: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7d50",
+   "va": "0xffffffc0013c7d50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101607: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7da6",
+   "va": "0xffffffc0013c7da6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101607: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7d68",
+   "va": "0xffffffc0013c7d68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101607: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c7dba",
+   "va": "0xffffffc0013c7dba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101607: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a2754",
+   "va": "0xffffffc0013a2754",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #481 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 36, key 101703): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a2794",
+   "va": "0xffffffc0013a2794",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #481 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 36, key 101703): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7e20",
+   "va": "0xffffffc0013c7e20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101703: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7e50",
+   "va": "0xffffffc0013c7e50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101703: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7ea6",
+   "va": "0xffffffc0013c7ea6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101703: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7e68",
+   "va": "0xffffffc0013c7e68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101703: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c7eba",
+   "va": "0xffffffc0013c7eba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101703: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3834",
+   "va": "0xffffffc0013a3834",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #511 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 41, key 101907): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3874",
+   "va": "0xffffffc0013a3874",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #511 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 41, key 101907): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9c20",
+   "va": "0xffffffc0013c9c20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101907: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9c50",
+   "va": "0xffffffc0013c9c50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101907: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9ca6",
+   "va": "0xffffffc0013c9ca6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101907: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9c68",
+   "va": "0xffffffc0013c9c68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101907: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c9cba",
+   "va": "0xffffffc0013c9cba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101907: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a38c4",
+   "va": "0xffffffc0013a38c4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #512 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 41, key 102003): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3904",
+   "va": "0xffffffc0013a3904",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #512 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 41, key 102003): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9d20",
+   "va": "0xffffffc0013c9d20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102003: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9d50",
+   "va": "0xffffffc0013c9d50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102003: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9da6",
+   "va": "0xffffffc0013c9da6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102003: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9d68",
+   "va": "0xffffffc0013c9d68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 102003: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c9dba",
+   "va": "0xffffffc0013c9dba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 102003: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3d44",
+   "va": "0xffffffc0013a3d44",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #520 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 34, key 101905): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3d84",
+   "va": "0xffffffc0013a3d84",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #520 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 34, key 101905): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca520",
+   "va": "0xffffffc0013ca520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101905: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca550",
+   "va": "0xffffffc0013ca550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101905: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca5a6",
+   "va": "0xffffffc0013ca5a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101905: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca568",
+   "va": "0xffffffc0013ca568",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101905: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ca5ba",
+   "va": "0xffffffc0013ca5ba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101905: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3dd4",
+   "va": "0xffffffc0013a3dd4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #521 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 34, key 102002): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3e14",
+   "va": "0xffffffc0013a3e14",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #521 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 34, key 102002): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca620",
+   "va": "0xffffffc0013ca620",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102002: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca650",
+   "va": "0xffffffc0013ca650",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102002: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca6a6",
+   "va": "0xffffffc0013ca6a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102002: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca668",
+   "va": "0xffffffc0013ca668",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 102002: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ca6ba",
+   "va": "0xffffffc0013ca6ba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 102002: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a46d4",
+   "va": "0xffffffc0013a46d4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #537 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 34, key 101705): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a4714",
+   "va": "0xffffffc0013a4714",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #537 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 34, key 101705): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cb620",
+   "va": "0xffffffc0013cb620",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101705: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cb650",
+   "va": "0xffffffc0013cb650",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101705: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cb6a6",
+   "va": "0xffffffc0013cb6a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101705: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cb668",
+   "va": "0xffffffc0013cb668",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101705: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cb6ba",
+   "va": "0xffffffc0013cb6ba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101705: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a5574",
+   "va": "0xffffffc0013a5574",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #563 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 32, key 101611): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a55b4",
+   "va": "0xffffffc0013a55b4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #563 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 32, key 101611): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cd020",
+   "va": "0xffffffc0013cd020",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101611: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cd050",
+   "va": "0xffffffc0013cd050",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101611: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cd0a6",
+   "va": "0xffffffc0013cd0a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101611: raster +0x8a -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3cd068",
+   "va": "0xffffffc0013cd068",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101611: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3cd0ba",
+   "va": "0xffffffc0013cd0ba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101611: level 150 -> 180 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391b94",
+   "va": "0xffffffc001391b94",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #5 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 26, key 3): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391bd4",
+   "va": "0xffffffc001391bd4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #5 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 26, key 3): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa020",
+   "va": "0xffffffc0013aa020",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 3: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa050",
+   "va": "0xffffffc0013aa050",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 3: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa0aa",
+   "va": "0xffffffc0013aa0aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 3: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa068",
+   "va": "0xffffffc0013aa068",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 3: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa0cc",
+   "va": "0xffffffc0013aa0cc",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 3: bit rate +0xb0: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa0d4",
+   "va": "0xffffffc0013aa0d4",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 3: highest bit rate +0xb8: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa0dc",
+   "va": "0xffffffc0013aa0dc",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "profile key 3: stream buffer +0xc0: 104.0 -> 340.0 million (shift and value 5, 203124 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aa0c3",
+   "va": "0xffffffc0013aa0c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 3: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391c24",
+   "va": "0xffffffc001391c24",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #6 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 26, key 4): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391c64",
+   "va": "0xffffffc001391c64",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #6 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 26, key 4): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa120",
+   "va": "0xffffffc0013aa120",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 4: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa150",
+   "va": "0xffffffc0013aa150",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 4: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa1aa",
+   "va": "0xffffffc0013aa1aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 4: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa168",
+   "va": "0xffffffc0013aa168",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 4: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa1cc",
+   "va": "0xffffffc0013aa1cc",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 4: bit rate +0xb0: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa1d4",
+   "va": "0xffffffc0013aa1d4",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 4: highest bit rate +0xb8: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3aa1dc",
+   "va": "0xffffffc0013aa1dc",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "profile key 4: stream buffer +0xc0: 104.0 -> 340.0 million (shift and value 5, 203124 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aa1c3",
+   "va": "0xffffffc0013aa1c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 4: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391d44",
+   "va": "0xffffffc001391d44",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #8 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 33, key 6): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391d84",
+   "va": "0xffffffc001391d84",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #8 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 33, key 6): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa320",
+   "va": "0xffffffc0013aa320",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 6: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa350",
+   "va": "0xffffffc0013aa350",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 6: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa3aa",
+   "va": "0xffffffc0013aa3aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 6: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa368",
+   "va": "0xffffffc0013aa368",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 6: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aa3c3",
+   "va": "0xffffffc0013aa3c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 6: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391dd4",
+   "va": "0xffffffc001391dd4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #9 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 33, key 7): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391e14",
+   "va": "0xffffffc001391e14",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #9 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 33, key 7): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa420",
+   "va": "0xffffffc0013aa420",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 7: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa450",
+   "va": "0xffffffc0013aa450",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 7: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa4aa",
+   "va": "0xffffffc0013aa4aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 7: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa468",
+   "va": "0xffffffc0013aa468",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 7: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aa4c3",
+   "va": "0xffffffc0013aa4c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 7: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x392f44",
+   "va": "0xffffffc001392f44",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #40 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 24, key 102501): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x392f84",
+   "va": "0xffffffc001392f84",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #40 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 24, key 102501): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac320",
+   "va": "0xffffffc0013ac320",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102501: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac350",
+   "va": "0xffffffc0013ac350",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102501: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac3aa",
+   "va": "0xffffffc0013ac3aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102501: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac368",
+   "va": "0xffffffc0013ac368",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102501: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac3cc",
+   "va": "0xffffffc0013ac3cc",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102501: bit rate +0xb0: 140.0 -> 300.0 million (shift and value 8, 8543 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac3d4",
+   "va": "0xffffffc0013ac3d4",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "profile key 102501: highest bit rate +0xb8: 140.0 -> 339.9 million (shift and value 8, 8543 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac3dc",
+   "va": "0xffffffc0013ac3dc",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "profile key 102501: stream buffer +0xc0: 140.0 -> 340.0 million (shift and value 6, 136703 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ac3c3",
+   "va": "0xffffffc0013ac3c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102501: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x392fd4",
+   "va": "0xffffffc001392fd4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #41 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 24, key 102600): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393014",
+   "va": "0xffffffc001393014",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #41 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 24, key 102600): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac420",
+   "va": "0xffffffc0013ac420",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102600: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac450",
+   "va": "0xffffffc0013ac450",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102600: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac4aa",
+   "va": "0xffffffc0013ac4aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102600: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac468",
+   "va": "0xffffffc0013ac468",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102600: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac4cc",
+   "va": "0xffffffc0013ac4cc",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102600: bit rate +0xb0: 140.0 -> 300.0 million (shift and value 8, 8543 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac4d4",
+   "va": "0xffffffc0013ac4d4",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "profile key 102600: highest bit rate +0xb8: 140.0 -> 339.9 million (shift and value 8, 8543 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ac4dc",
+   "va": "0xffffffc0013ac4dc",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "profile key 102600: stream buffer +0xc0: 140.0 -> 340.0 million (shift and value 6, 136703 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ac4c3",
+   "va": "0xffffffc0013ac4c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102600: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3930f4",
+   "va": "0xffffffc0013930f4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #43 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 34, key 102503): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393134",
+   "va": "0xffffffc001393134",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #43 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 34, key 102503): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac620",
+   "va": "0xffffffc0013ac620",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102503: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac650",
+   "va": "0xffffffc0013ac650",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102503: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac6aa",
+   "va": "0xffffffc0013ac6aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102503: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac668",
+   "va": "0xffffffc0013ac668",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102503: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ac6c3",
+   "va": "0xffffffc0013ac6c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102503: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393184",
+   "va": "0xffffffc001393184",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #44 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 34, key 102601): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3931c4",
+   "va": "0xffffffc0013931c4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #44 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 34, key 102601): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac720",
+   "va": "0xffffffc0013ac720",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102601: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac750",
+   "va": "0xffffffc0013ac750",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102601: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac7aa",
+   "va": "0xffffffc0013ac7aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102601: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac768",
+   "va": "0xffffffc0013ac768",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102601: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ac7c3",
+   "va": "0xffffffc0013ac7c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102601: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393964",
+   "va": "0xffffffc001393964",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #58 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 34, key 102909): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3939a4",
+   "va": "0xffffffc0013939a4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #58 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 34, key 102909): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad520",
+   "va": "0xffffffc0013ad520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102909: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad550",
+   "va": "0xffffffc0013ad550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102909: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad5aa",
+   "va": "0xffffffc0013ad5aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102909: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad568",
+   "va": "0xffffffc0013ad568",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102909: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad5c3",
+   "va": "0xffffffc0013ad5c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102909: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3939f4",
+   "va": "0xffffffc0013939f4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #59 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 34, key 103004): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393a34",
+   "va": "0xffffffc001393a34",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #59 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 34, key 103004): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad620",
+   "va": "0xffffffc0013ad620",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 103004: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad650",
+   "va": "0xffffffc0013ad650",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 103004: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad6aa",
+   "va": "0xffffffc0013ad6aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 103004: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad668",
+   "va": "0xffffffc0013ad668",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 103004: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad6c3",
+   "va": "0xffffffc0013ad6c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 103004: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393b14",
+   "va": "0xffffffc001393b14",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #61 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 4, key 102911): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393b54",
+   "va": "0xffffffc001393b54",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #61 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 4, key 102911): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad820",
+   "va": "0xffffffc0013ad820",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102911: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad850",
+   "va": "0xffffffc0013ad850",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102911: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad8aa",
+   "va": "0xffffffc0013ad8aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102911: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad868",
+   "va": "0xffffffc0013ad868",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102911: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad8c3",
+   "va": "0xffffffc0013ad8c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102911: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393ba4",
+   "va": "0xffffffc001393ba4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #62 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 4, key 103005): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393be4",
+   "va": "0xffffffc001393be4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #62 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 4, key 103005): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad920",
+   "va": "0xffffffc0013ad920",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 103005: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad950",
+   "va": "0xffffffc0013ad950",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 103005: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad9aa",
+   "va": "0xffffffc0013ad9aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 103005: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad968",
+   "va": "0xffffffc0013ad968",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 103005: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad9c3",
+   "va": "0xffffffc0013ad9c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 103005: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3942f4",
+   "va": "0xffffffc0013942f4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #75 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 21, key 102409): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394334",
+   "va": "0xffffffc001394334",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #75 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 21, key 102409): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae620",
+   "va": "0xffffffc0013ae620",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102409: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae650",
+   "va": "0xffffffc0013ae650",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102409: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae6aa",
+   "va": "0xffffffc0013ae6aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102409: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae668",
+   "va": "0xffffffc0013ae668",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102409: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae6cc",
+   "va": "0xffffffc0013ae6cc",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102409: bit rate +0xb0: 200.0 -> 300.0 million (shift and value 8, 12206 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae6d4",
+   "va": "0xffffffc0013ae6d4",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 102409: highest bit rate +0xb8: 200.0 -> 339.9 million (shift and value 8, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae6dc",
+   "va": "0xffffffc0013ae6dc",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 102409: stream buffer +0xc0: 200.0 -> 340.0 million (shift and value 6, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ae6c3",
+   "va": "0xffffffc0013ae6c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102409: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394384",
+   "va": "0xffffffc001394384",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #76 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 21, key 102410): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3943c4",
+   "va": "0xffffffc0013943c4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #76 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 21, key 102410): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae720",
+   "va": "0xffffffc0013ae720",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102410: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae750",
+   "va": "0xffffffc0013ae750",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102410: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae7aa",
+   "va": "0xffffffc0013ae7aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102410: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae768",
+   "va": "0xffffffc0013ae768",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102410: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae7cc",
+   "va": "0xffffffc0013ae7cc",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102410: bit rate +0xb0: 200.0 -> 300.0 million (shift and value 8, 12206 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae7d4",
+   "va": "0xffffffc0013ae7d4",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 102410: highest bit rate +0xb8: 200.0 -> 339.9 million (shift and value 8, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae7dc",
+   "va": "0xffffffc0013ae7dc",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 102410: stream buffer +0xc0: 200.0 -> 340.0 million (shift and value 6, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ae7c3",
+   "va": "0xffffffc0013ae7c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102410: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3944a4",
+   "va": "0xffffffc0013944a4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #78 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 39, key 102603): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3944e4",
+   "va": "0xffffffc0013944e4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #78 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 39, key 102603): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae920",
+   "va": "0xffffffc0013ae920",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102603: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae950",
+   "va": "0xffffffc0013ae950",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102603: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae9aa",
+   "va": "0xffffffc0013ae9aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102603: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae968",
+   "va": "0xffffffc0013ae968",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102603: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ae9c3",
+   "va": "0xffffffc0013ae9c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102603: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394534",
+   "va": "0xffffffc001394534",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #79 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 39, key 102604): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394574",
+   "va": "0xffffffc001394574",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #79 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 39, key 102604): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aea20",
+   "va": "0xffffffc0013aea20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102604: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aea50",
+   "va": "0xffffffc0013aea50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102604: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aeaaa",
+   "va": "0xffffffc0013aeaaa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102604: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aea68",
+   "va": "0xffffffc0013aea68",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102604: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aeac3",
+   "va": "0xffffffc0013aeac3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102604: level 51 -> 60 (Level 6: the lowest level whose picture size limit holds 5760 by 3840; Sony's 7680-wide profiles of the same bit-rate range carry it)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x396814",
+   "va": "0xffffffc001396814",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #141 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 26, key 102607): +0x38, +0x3c: 0, 1 -> 2, 6 (as every two-core descriptor of this file)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x396854",
+   "va": "0xffffffc001396854",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #141 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 26, key 102607): UseCore +0x78: 0 -> 2; raster +0x7e: 3840x2160 -> 5760x3840 (the five bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3b2820",
+   "va": "0xffffffc0013b2820",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102607: raster +0x04 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3b2850",
+   "va": "0xffffffc0013b2850",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102607: raster +0x34 -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3b28aa",
+   "va": "0xffffffc0013b28aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102607: raster +0x8e -> 5760x3840",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3b2868",
+   "va": "0xffffffc0013b2868",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102607: +0x4c: 5760 -> 8640 (1.5 x the width, as in Sony's profiles); rows for the first core +0x56: 0 -> 1920 (half the picture; the eight bytes between are written as they are)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b28cc",
+   "va": "0xffffffc0013b28cc",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 102607: bit rate +0xb0: 97.0 -> 300.0 million (shift and value 0, 1515624 -> 2, 1171874; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b28d4",
+   "va": "0xffffffc0013b28d4",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 102607: highest bit rate +0xb8: 100.0 -> 339.9 million (shift and value 7, 12206 -> 9, 10374; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3b28dc",
+   "va": "0xffffffc0013b28dc",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 102607: stream buffer +0xc0: 100.0 -> 340.0 million (shift and value 5, 195311 -> 7, 166014; the figures of Sony's own 5760x3240 profiles)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3b28c3",
+   "va": "0xffffffc0013b28c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102607: level 51 -> 61 (Level 6.1: Sony's 7680-wide AVC profiles carry it above the rates Level 6 allows)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x39fd71",
+   "va": "0xffffffc00139fd71",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #406 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 26, key 101702): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c33b3",
+   "va": "0xffffffc0013c33b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101702: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x39fe01",
+   "va": "0xffffffc00139fe01",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #407 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 26, key 101901): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c34b3",
+   "va": "0xffffffc0013c34b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101901: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x39fe91",
+   "va": "0xffffffc00139fe91",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #408 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 26, key 102000): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c35b3",
+   "va": "0xffffffc0013c35b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102000: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a09d1",
+   "va": "0xffffffc0013a09d1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #428 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 24, key 101609): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c49b3",
+   "va": "0xffffffc0013c49b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101609: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a2711",
+   "va": "0xffffffc0013a2711",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #480 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 36, key 101607): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c7db3",
+   "va": "0xffffffc0013c7db3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101607: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a27a1",
+   "va": "0xffffffc0013a27a1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #481 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 36, key 101703): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c7eb3",
+   "va": "0xffffffc0013c7eb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101703: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a3881",
+   "va": "0xffffffc0013a3881",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #511 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 41, key 101907): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c9cb3",
+   "va": "0xffffffc0013c9cb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101907: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a3911",
+   "va": "0xffffffc0013a3911",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #512 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 41, key 102003): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c9db3",
+   "va": "0xffffffc0013c9db3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102003: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a3d91",
+   "va": "0xffffffc0013a3d91",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #520 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 25p, quality class 34, key 101905): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ca5b3",
+   "va": "0xffffffc0013ca5b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101905: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a3e21",
+   "va": "0xffffffc0013a3e21",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #521 (XAVC HS 4K (HEVC), 4:2:0 10-bit, 23.98p, quality class 34, key 102002): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ca6b3",
+   "va": "0xffffffc0013ca6b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102002: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a4721",
+   "va": "0xffffffc0013a4721",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #537 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 23.98p, quality class 34, key 101705): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3cb6b3",
+   "va": "0xffffffc0013cb6b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101705: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a55c1",
+   "va": "0xffffffc0013a55c1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #563 (XAVC HS 4K (HEVC), 4:2:2 10-bit, 25p, quality class 32, key 101611): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3cd0b3",
+   "va": "0xffffffc0013cd0b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101611: MParam 0x97: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 24/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391be1",
+   "va": "0xffffffc001391be1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #5 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 26, key 3): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aa0b7",
+   "va": "0xffffffc0013aa0b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 3: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391c71",
+   "va": "0xffffffc001391c71",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #6 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 26, key 4): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aa1b7",
+   "va": "0xffffffc0013aa1b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 4: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391d91",
+   "va": "0xffffffc001391d91",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #8 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 33, key 6): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aa3b7",
+   "va": "0xffffffc0013aa3b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 6: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391e21",
+   "va": "0xffffffc001391e21",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #9 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 33, key 7): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aa4b7",
+   "va": "0xffffffc0013aa4b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 7: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x392f91",
+   "va": "0xffffffc001392f91",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #40 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 24, key 102501): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ac3b7",
+   "va": "0xffffffc0013ac3b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102501: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393021",
+   "va": "0xffffffc001393021",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #41 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 24, key 102600): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ac4b7",
+   "va": "0xffffffc0013ac4b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102600: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393141",
+   "va": "0xffffffc001393141",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #43 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 34, key 102503): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ac6b7",
+   "va": "0xffffffc0013ac6b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102503: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3931d1",
+   "va": "0xffffffc0013931d1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #44 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 34, key 102601): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ac7b7",
+   "va": "0xffffffc0013ac7b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102601: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3939b1",
+   "va": "0xffffffc0013939b1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #58 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 34, key 102909): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad5b7",
+   "va": "0xffffffc0013ad5b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102909: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393a41",
+   "va": "0xffffffc001393a41",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #59 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 34, key 103004): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad6b7",
+   "va": "0xffffffc0013ad6b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 103004: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393b61",
+   "va": "0xffffffc001393b61",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #61 (XAVC S 4K (AVC), 4:2:0 8-bit, 25p, quality class 4, key 102911): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad8b7",
+   "va": "0xffffffc0013ad8b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102911: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393bf1",
+   "va": "0xffffffc001393bf1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #62 (XAVC S 4K (AVC), 4:2:0 8-bit, 23.98p, quality class 4, key 103005): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad9b7",
+   "va": "0xffffffc0013ad9b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 103005: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x394341",
+   "va": "0xffffffc001394341",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #75 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 21, key 102409): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ae6b7",
+   "va": "0xffffffc0013ae6b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102409: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3943d1",
+   "va": "0xffffffc0013943d1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #76 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 21, key 102410): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ae7b7",
+   "va": "0xffffffc0013ae7b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102410: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3944f1",
+   "va": "0xffffffc0013944f1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #78 (XAVC S 4K (AVC), 4:2:2 10-bit, 25p, quality class 39, key 102603): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ae9b7",
+   "va": "0xffffffc0013ae9b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102603: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x394581",
+   "va": "0xffffffc001394581",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #79 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 39, key 102604): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aeab7",
+   "va": "0xffffffc0013aeab7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102604: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x396861",
+   "va": "0xffffffc001396861",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #141 (XAVC S 4K (AVC), 4:2:2 10-bit, 23.98p, quality class 26, key 102607): PredMode +0x85: 3 -> 1 (sent at channel creation)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3b28b7",
+   "va": "0xffffffc0013b28b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102607: MParam 0x9b: 3 -> 1 (EncConfig +0x18: I and P pictures only, no picture reordering; NParam/NdParam stay 12/24)",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L3-elst",
+   "file_off": "0x11e420",
+   "va": "0x11e420",
+   "old": "2090801a",
+   "new": "00008052",
+   "note": "writer set-up 0x11f030 (a normal recording): the video edit list's start in frames, MP4 request +0x10 (0x222b18 -> libXavcMp4 +0x50 -> 0x226818: media_time = frame duration x it). HEVC branch: `csel w0, w1, w0, ls` (2 frames at 50p and up, else 1) -> `mov w0, #0`. AVC (0x11fe60: 1 frame), intra formats and the [x21+4] path unchanged. With M = 1 an HEVC stream has no composition offsets, so a one-frame start hides its first picture (F981, F986)",
+   "code": true
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A3-clip",
+   "file_off": "0x38f724",
+   "va": "0xffffffc00138f724",
+   "old": "00200000e010000003000000",
+   "new": "80140000800d000017000000",
+   "note": "clip-format row 1 (8192x4320, code 3; unused on this camera) -> 5760x3840, code 23, the code row 5 gives a 3840x2160 recording. Row 5 is left as it is",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x21f284",
+   "va": "0x21f284",
+   "old": "060e8152",
+   "new": "06b08152",
+   "note": "MP4 track height, XAVC S 4K (AVC, combs 0, 2): 2160 -> 3840 (`mov w6, #0x870` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x21f288",
+   "va": "0x21f288",
+   "old": "07e08152",
+   "new": "07908252",
+   "note": "MP4 track width, XAVC S 4K (AVC, combs 0, 2): 3840 -> 5760 (`mov w7, #0xf00` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x21f2d0",
+   "va": "0x21f2d0",
+   "old": "060e8152",
+   "new": "06b08152",
+   "note": "MP4 track height, XAVC HS 4K (HEVC, combs 5, 7): 2160 -> 3840 (`mov w6, #0x870` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x21f2d4",
+   "va": "0x21f2d4",
+   "old": "07e08152",
+   "new": "07908252",
+   "note": "MP4 track width, XAVC HS 4K (HEVC, combs 5, 7): 3840 -> 5760 (`mov w7, #0xf00` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x220868",
+   "va": "0x220868",
+   "old": "01c08352",
+   "new": "01908252",
+   "note": "stsd entry set-up 0x2240cc: its 7680 compare -> 5760, so a 5760-wide entry is built (else it returns 2) (`mov w1, #0x1e00` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x221e1c",
+   "va": "0x221e1c",
+   "old": "23544079",
+   "new": "03e08152",
+   "note": "PROF profile id 0x2256fc, AVC: width read -> the constant 3840 (the UHD ids) (`ldrh w3, [x1, #0x2a]` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x222258",
+   "va": "0x222258",
+   "old": "20544079",
+   "new": "00e08152",
+   "note": "PROF profile id 0x2256fc, HEVC chroma code 2: width read -> the constant 3840 (`ldrh w0, [x1, #0x2a]` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x22229c",
+   "va": "0x22229c",
+   "old": "20544079",
+   "new": "00e08152",
+   "note": "PROF profile id 0x2256fc, HEVC chroma code 1: width read -> the constant 3840 (`ldrh w0, [x1, #0x2a]` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L4-mp4size",
+   "file_off": "0x22247c",
+   "va": "0x22247c",
+   "old": "00c08352",
+   "new": "00908252",
+   "note": "PROF pixel aspect 0x225d30: its 7680 compare -> 5760 (1:1), else it returns 3 (`mov w0, #0x1e00` -> `mov`)",
+   "code": true
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391b04",
+   "va": "0xffffffc001391b04",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #4 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391b44",
+   "va": "0xffffffc001391b44",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #4 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391b51",
+   "va": "0xffffffc001391b51",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #4 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3a9f20",
+   "va": "0xffffffc0013a9f20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 2: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3a9f50",
+   "va": "0xffffffc0013a9f50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 2: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3a9faa",
+   "va": "0xffffffc0013a9faa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 2: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3a9f68",
+   "va": "0xffffffc0013a9f68",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 2: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9fcc",
+   "va": "0xffffffc0013a9fcc",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 2: bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9fd4",
+   "va": "0xffffffc0013a9fd4",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 2: highest bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3a9fdc",
+   "va": "0xffffffc0013a9fdc",
+   "old": "0500000074190300",
+   "new": "070000007e880200",
+   "note": "profile key 2: stream buffer -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3a9fc3",
+   "va": "0xffffffc0013a9fc3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 2: level -> 61",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3a9fb7",
+   "va": "0xffffffc0013a9fb7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 2: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391cb4",
+   "va": "0xffffffc001391cb4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #7 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x391cf4",
+   "va": "0xffffffc001391cf4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #7 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x391d01",
+   "va": "0xffffffc001391d01",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #7 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa220",
+   "va": "0xffffffc0013aa220",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 5: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa250",
+   "va": "0xffffffc0013aa250",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 5: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa2aa",
+   "va": "0xffffffc0013aa2aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 5: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3aa268",
+   "va": "0xffffffc0013aa268",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 5: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3aa2c3",
+   "va": "0xffffffc0013aa2c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 5: level -> 60",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3aa2b7",
+   "va": "0xffffffc0013aa2b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 5: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x392764",
+   "va": "0xffffffc001392764",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #26 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3927a4",
+   "va": "0xffffffc0013927a4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #26 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3927b1",
+   "va": "0xffffffc0013927b1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #26 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ab520",
+   "va": "0xffffffc0013ab520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102500: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ab550",
+   "va": "0xffffffc0013ab550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102500: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ab5aa",
+   "va": "0xffffffc0013ab5aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102500: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ab568",
+   "va": "0xffffffc0013ab568",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102500: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ab5cc",
+   "va": "0xffffffc0013ab5cc",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102500: bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ab5d4",
+   "va": "0xffffffc0013ab5d4",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "profile key 102500: highest bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ab5dc",
+   "va": "0xffffffc0013ab5dc",
+   "old": "06000000ff150200",
+   "new": "070000007e880200",
+   "note": "profile key 102500: stream buffer -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ab5c3",
+   "va": "0xffffffc0013ab5c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102500: level -> 61",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ab5b7",
+   "va": "0xffffffc0013ab5b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102500: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393064",
+   "va": "0xffffffc001393064",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #42 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3930a4",
+   "va": "0xffffffc0013930a4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #42 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3930b1",
+   "va": "0xffffffc0013930b1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #42 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac520",
+   "va": "0xffffffc0013ac520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102502: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac550",
+   "va": "0xffffffc0013ac550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102502: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac5aa",
+   "va": "0xffffffc0013ac5aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102502: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ac568",
+   "va": "0xffffffc0013ac568",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102502: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ac5c3",
+   "va": "0xffffffc0013ac5c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102502: level -> 60",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ac5b7",
+   "va": "0xffffffc0013ac5b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102502: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3938d4",
+   "va": "0xffffffc0013938d4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #57 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393914",
+   "va": "0xffffffc001393914",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #57 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393921",
+   "va": "0xffffffc001393921",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #57 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad420",
+   "va": "0xffffffc0013ad420",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102908: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad450",
+   "va": "0xffffffc0013ad450",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102908: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad4aa",
+   "va": "0xffffffc0013ad4aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102908: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad468",
+   "va": "0xffffffc0013ad468",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102908: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad4c3",
+   "va": "0xffffffc0013ad4c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102908: level -> 60",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad4b7",
+   "va": "0xffffffc0013ad4b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102908: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393a84",
+   "va": "0xffffffc001393a84",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #60 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x393ac4",
+   "va": "0xffffffc001393ac4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #60 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x393ad1",
+   "va": "0xffffffc001393ad1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #60 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad720",
+   "va": "0xffffffc0013ad720",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102910: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad750",
+   "va": "0xffffffc0013ad750",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102910: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad7aa",
+   "va": "0xffffffc0013ad7aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102910: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ad768",
+   "va": "0xffffffc0013ad768",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102910: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ad7c3",
+   "va": "0xffffffc0013ad7c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102910: level -> 60",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ad7b7",
+   "va": "0xffffffc0013ad7b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102910: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394264",
+   "va": "0xffffffc001394264",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #74 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3942a4",
+   "va": "0xffffffc0013942a4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #74 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3942b1",
+   "va": "0xffffffc0013942b1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #74 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae520",
+   "va": "0xffffffc0013ae520",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102408: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae550",
+   "va": "0xffffffc0013ae550",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102408: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae5aa",
+   "va": "0xffffffc0013ae5aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102408: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae568",
+   "va": "0xffffffc0013ae568",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102408: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae5cc",
+   "va": "0xffffffc0013ae5cc",
+   "old": "08000000ae2f0000",
+   "new": "02000000a2e11100",
+   "note": "profile key 102408: bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae5d4",
+   "va": "0xffffffc0013ae5d4",
+   "old": "08000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 102408: highest bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3ae5dc",
+   "va": "0xffffffc0013ae5dc",
+   "old": "06000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 102408: stream buffer -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ae5c3",
+   "va": "0xffffffc0013ae5c3",
+   "old": "33",
+   "new": "3d",
+   "note": "profile key 102408: level -> 61",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ae5b7",
+   "va": "0xffffffc0013ae5b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102408: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394414",
+   "va": "0xffffffc001394414",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #77 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x394454",
+   "va": "0xffffffc001394454",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #77 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x394461",
+   "va": "0xffffffc001394461",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #77 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae820",
+   "va": "0xffffffc0013ae820",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102602: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae850",
+   "va": "0xffffffc0013ae850",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 102602: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae8aa",
+   "va": "0xffffffc0013ae8aa",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 102602: +0x8e -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ae868",
+   "va": "0xffffffc0013ae868",
+   "old": "801600000e00010101010000",
+   "new": "c01e00000e0001010101c006",
+   "note": "profile key 102602: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ae8c3",
+   "va": "0xffffffc0013ae8c3",
+   "old": "33",
+   "new": "3c",
+   "note": "profile key 102602: level -> 60",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ae8b7",
+   "va": "0xffffffc0013ae8b7",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 102602: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fa54",
+   "va": "0xffffffc00139fa54",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #401 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x39fa94",
+   "va": "0xffffffc00139fa94",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #401 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x39faa1",
+   "va": "0xffffffc00139faa1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #401 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c2e20",
+   "va": "0xffffffc0013c2e20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101900: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c2e50",
+   "va": "0xffffffc0013c2e50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101900: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c2ea6",
+   "va": "0xffffffc0013c2ea6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101900: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c2e68",
+   "va": "0xffffffc0013c2e68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101900: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c2ec8",
+   "va": "0xffffffc0013c2ec8",
+   "old": "0000000068201700",
+   "new": "02000000a2e11100",
+   "note": "profile key 101900: bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c2ed0",
+   "va": "0xffffffc0013c2ed0",
+   "old": "07000000ae2f0000",
+   "new": "0900000086280000",
+   "note": "profile key 101900: highest bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c2ed8",
+   "va": "0xffffffc0013c2ed8",
+   "old": "05000000effa0200",
+   "new": "070000007e880200",
+   "note": "profile key 101900: stream buffer -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c2eba",
+   "va": "0xffffffc0013c2eba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 101900: level -> 183",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c2eb3",
+   "va": "0xffffffc0013c2eb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101900: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a08f4",
+   "va": "0xffffffc0013a08f4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #427 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a0934",
+   "va": "0xffffffc0013a0934",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #427 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a0941",
+   "va": "0xffffffc0013a0941",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #427 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4820",
+   "va": "0xffffffc0013c4820",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101608: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4850",
+   "va": "0xffffffc0013c4850",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101608: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c48a6",
+   "va": "0xffffffc0013c48a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101608: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c4868",
+   "va": "0xffffffc0013c4868",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101608: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c48c8",
+   "va": "0xffffffc0013c48c8",
+   "old": "080000005f210000",
+   "new": "02000000a2e11100",
+   "note": "profile key 101608: bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c48d0",
+   "va": "0xffffffc0013c48d0",
+   "old": "080000005f210000",
+   "new": "0900000086280000",
+   "note": "profile key 101608: highest bit rate -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-rate",
+   "file_off": "0x3c48d8",
+   "va": "0xffffffc0013c48d8",
+   "old": "060000000d160200",
+   "new": "070000007e880200",
+   "note": "profile key 101608: stream buffer -> 300M figures",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c48ba",
+   "va": "0xffffffc0013c48ba",
+   "old": "96",
+   "new": "b7",
+   "note": "profile key 101608: level -> 183",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c48b3",
+   "va": "0xffffffc0013c48b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101608: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a2634",
+   "va": "0xffffffc0013a2634",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #479 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a2674",
+   "va": "0xffffffc0013a2674",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #479 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a2681",
+   "va": "0xffffffc0013a2681",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #479 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7c20",
+   "va": "0xffffffc0013c7c20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101606: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7c50",
+   "va": "0xffffffc0013c7c50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101606: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7ca6",
+   "va": "0xffffffc0013c7ca6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101606: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c7c68",
+   "va": "0xffffffc0013c7c68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101606: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c7cba",
+   "va": "0xffffffc0013c7cba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101606: level -> 180",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c7cb3",
+   "va": "0xffffffc0013c7cb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101606: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a37a4",
+   "va": "0xffffffc0013a37a4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #510 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a37e4",
+   "va": "0xffffffc0013a37e4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #510 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a37f1",
+   "va": "0xffffffc0013a37f1",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #510 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9b20",
+   "va": "0xffffffc0013c9b20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101906: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9b50",
+   "va": "0xffffffc0013c9b50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101906: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9ba6",
+   "va": "0xffffffc0013c9ba6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101906: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3c9b68",
+   "va": "0xffffffc0013c9b68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101906: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3c9bba",
+   "va": "0xffffffc0013c9bba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101906: level -> 180",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3c9bb3",
+   "va": "0xffffffc0013c9bb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101906: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3cb4",
+   "va": "0xffffffc0013a3cb4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #519 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a3cf4",
+   "va": "0xffffffc0013a3cf4",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #519 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a3d01",
+   "va": "0xffffffc0013a3d01",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #519 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca420",
+   "va": "0xffffffc0013ca420",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101904: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca450",
+   "va": "0xffffffc0013ca450",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101904: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca4a6",
+   "va": "0xffffffc0013ca4a6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101904: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ca468",
+   "va": "0xffffffc0013ca468",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101904: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ca4ba",
+   "va": "0xffffffc0013ca4ba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101904: level -> 180",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ca4b3",
+   "va": "0xffffffc0013ca4b3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101904: MParam -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a54e4",
+   "va": "0xffffffc0013a54e4",
+   "old": "0000000001000000",
+   "new": "0200000006000000",
+   "note": "descriptor #562 29.97p: +0x38/+0x3c -> 2, 6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A1-desc",
+   "file_off": "0x3a5524",
+   "va": "0xffffffc0013a5524",
+   "old": "000001000000000f7008",
+   "new": "0200010000008014800d",
+   "note": "descriptor #562 29.97p: UseCore -> 2, raster -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-pred",
+   "file_off": "0x3a5531",
+   "va": "0xffffffc0013a5531",
+   "old": "03",
+   "new": "01",
+   "note": "descriptor #562 29.97p: PredMode 3 -> 1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ccf20",
+   "va": "0xffffffc0013ccf20",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101610: +0x04 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ccf50",
+   "va": "0xffffffc0013ccf50",
+   "old": "000f000070080000",
+   "new": "80140000800d0000",
+   "note": "profile key 101610: +0x34 -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ccfa6",
+   "va": "0xffffffc0013ccfa6",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "profile key 101610: +0x8a -> 5248x3456",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-profile",
+   "file_off": "0x3ccf68",
+   "va": "0xffffffc0013ccf68",
+   "old": "801600000e00020101010000",
+   "new": "c01e00000e0002010101c006",
+   "note": "profile key 101610: +0x4c -> 7872, +0x56 -> 1728",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A2-level",
+   "file_off": "0x3ccfba",
+   "va": "0xffffffc0013ccfba",
+   "old": "96",
+   "new": "b4",
+   "note": "profile key 101610: level -> 180",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "A4-mparam",
+   "file_off": "0x3ccfb3",
+   "va": "0xffffffc0013ccfb3",
+   "old": "03",
+   "new": "01",
+   "note": "profile key 101610: MParam -> 1",
+   "code": false
+  }
+ ]
+}

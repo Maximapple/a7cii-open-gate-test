@@ -231,6 +231,48 @@ STATES["size-6912x2880"] = {
               "The record settings marked 100M record at about 300 Mbps (peaks to 340): use a fast card (V90 SD). No in-camera playback.",
               "--no-meta gives the classic encoder step (the A7 IV's, which recorded there: the menu's bit rate, headers 3840x2160).",
               "NOT YET RUN ON AN A7C II (on an A7 IV the classic step ran, F908). If it fails, say so and send the camera_private folders."]}
+# Wave 2.3: NTSC 29.97p 7K-readout open gate (mode 0x880, up to 5376x3520 below the 567.1-573.8 MP/s ceiling) and PAL 1080p 100p HQ (12-bit + 4:2:2 10-bit).
+NTSC30P_EXTRA_SIZES = ("4992x3328", "5248x3456", "5376x3520")
+NTSC30P_SIZES = ("3840x2560",) + NTSC30P_EXTRA_SIZES
+NTSC30P_RATES = {"3840x2560": "294.6 MP/s (pixel aspect 1.000)", "4992x3328": "497.9 MP/s (pixel aspect 1.000)",
+                 "5248x3456": "543.6 MP/s (pixel aspect 1.012)", "5376x3520": "567.1 MP/s (pixel aspect 1.018)"}
+ENC_2560_30 = step(19, "ogfile2560_hs_s_30_c2_v1", "the encoder side for 3840x2560 XAVC HS 4K and XAVC S 4K including 29.97p, MP4 headers 3840x2560")
+STATES["ntsc30p-3840x2560"] = {
+    "steps": [DMM, PAL["ogsq_c2_v1"], OUT_2560, ENC_2560_30] + SCREEN, "formats": BOTH, "size": "3840x2560", "ntsc30p": True,
+    "title": "Open gate for the Sony A7C II: 3840x2560 at NTSC 29.97p (7K readout in mode 0x880; OFFLINE-EMULATED ONLY)",
+    "notes": ["NTSC 29.97p 7K-readout open gate (mode 0x880, 294.6 MP/s): XAVC HS 4K or XAVC S 4K 30p, MP4 headers saying 3840x2560.",
+              "OFFLINE-EMULATED ONLY — not yet tested on physical hardware."]}
+for _sz, _s, _cp, _enc in (
+    ("4992x3328", "og4992n880_c2_v1", "og4992cp_c2_v1", "ogfile4992_30_c2_v1"),
+    ("5248x3456", "og5248n880_c2_v1", "og5248cp_c2_v1", "ogfile5248_30_c2_v1"),
+    ("5376x3520", "og5376x3520n880_c2_v1", "og5376x3520cp_c2_v1", "ogfile5376x3520_30_c2_v1"),
+):
+    STATES["ntsc30p-" + _sz] = {
+        "steps": [DMM,
+                  step(5, _s, f"the full-height 7K picture in mode 0x880 for {_sz} at NTSC 29.97p"),
+                  step(16, _cp, f"four scaler units, 30.8 MB output buffer id 0x43f, output size {_sz}"),
+                  step(19, _enc, f"the encoder side for {_sz} (300 Mbps, M=1, edit list 0, MP4 headers {_sz}, including 29.97p)")] + SCREEN,
+        "formats": BOTH, "size": _sz, "ntsc30p": True,
+        "title": f"Open gate for the Sony A7C II: {_sz} at NTSC 29.97p (7K readout in mode 0x880; OFFLINE-EMULATED ONLY)",
+        "notes": [f"NTSC 29.97p 7K-readout open gate ({NTSC30P_RATES[_sz]}): XAVC HS 4K or XAVC S 4K 30p (100M settings at 300 Mbps), MP4 headers {_sz}.",
+                  "OFFLINE-EMULATED ONLY — not yet tested on physical hardware."],
+    }
+
+AE0_HQ = step(5, "ae0c8pal_c2_v1", "PAL 1080p 100p (mode 0xae0) 12-bit HQ readout on column 8 of 0xb20 (HMAX 500, VMAX 1440)")
+AE0_STOCK = step(6, "ae0c8pal_c2_v1", "put back PAL 1080p 100p (mode 0xae0) stock 10-bit readout")
+HD100_10BIT = step(19, "hd100pal422_c2_v2", "PAL XAVC S HD 100p 100M (AVC descriptor #11) -> High 4:2:2 10-bit")
+HD100_STOCK = step(20, "hd100pal422_c2_v2", "put back PAL XAVC S HD 100p 100M -> stock 4:2:0 8-bit")
+HQ100P_PRESETS = {
+    "hq10": [AE0_HQ, HD100_10BIT],
+    "10bit": [AE0_STOCK, HD100_10BIT],
+    "hq8": [AE0_HQ, HD100_STOCK],
+    "stock": [AE0_STOCK, HD100_STOCK],
+}
+HQ100P_NOTES = [
+    "PAL 1080p 100p HQ (ae0c8pal_c2_v1 + hd100pal422_c2_v2): 12-bit HQ sensor readout + AVC High 4:2:2 10-bit 100M.",
+    "Camera: PAL, Movie, XAVC S HD, 100p 100M, Proxy OFF (connect USB on STILLS). Volatile RAM only; cold boot restores stock.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 COLD_BOOT = "Cold boot the camera (power off, battery out for 10 seconds). That returns it to stock."
 
 
@@ -680,6 +722,55 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def hq100p_standalone(argv):
+    """Standalone apply (--hq100p-only) or putback (--hq100p-only --putback) of PAL 1080p 100p HQ."""
+    global REMOVE_LIBRARY
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--hq100p-only", action="store_true")
+    ap.add_argument("--hq100p-preset", choices=sorted(HQ100P_PRESETS), default="hq10")
+    ap.add_argument("--putback", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--replug", action="store_true")
+    ap.add_argument("--ntsc", action="store_true")
+    ap.add_argument("--remove-library")
+    known, _ = ap.parse_known_args(argv)
+    if known.ntsc:
+        raise SystemExit("--hq100p-only is for PAL 100p only (not NTSC). Nothing was sent.")
+    if known.remove_library:
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", known.remove_library):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256. Nothing was sent.")
+        REMOVE_LIBRARY = known.remove_library.lower()
+    preset = "stock" if known.putback else known.hq100p_preset
+    steps = HQ100P_PRESETS[preset]
+    replug = known.replug or known.putback
+    if known.dry_run or known.selftest:
+        return offline("--dry-run" if known.dry_run else "--selftest", steps, one=not replug)
+    say(f"PAL 1080p 100p HQ ({preset}) for the Sony A7C II")
+    say("-" * 78)
+    for line in HQ100P_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "PAL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            if not wait_for_drive(first=(n == 1)):
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                raise SystemExit(1)
+    say("DONE: PAL 1080p 100p HQ (%s)." % preset)
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
@@ -693,6 +784,8 @@ def main():
         return ddx_fix_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
+    if "--hq100p-only" in sys.argv[1:]:
+        return hq100p_standalone(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--real57", action="store_true", help="the real 5760x3840 state: first scaler 5760x3840, XAVC HS 4K at 24p, 300 Mbps on the 100M settings")
     ap.add_argument("--si", action="store_true", help="XAVC S-I 4K (All-Intra, AVC 4:2:2 10-bit, both encoder cores) as well: one more encoder step after the state's, at "
@@ -703,9 +796,10 @@ def main():
     ap.add_argument("--hevc25", action="store_true", help="PAL only: two more code words (hevc25_c2_v1) so that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of "
                     "AVC, at the state's size (the FX2 kit's pull request 19, which ran on a PAL FX2; NOT YET RUN ON AN A7C II). Set XAVC S 4K, 25p, 140M 4:2:2 10-bit. Not "
                     "with --si, --si-hevc or --rate100")
-    ap.add_argument("--size", choices=BEYOND_SIZES + ("6912x2880",), help="6912x2880 (2.4:1, the whole 3:2 sensor squeezed vertically; NTSC or PAL), or PAL only "
-                    "(the FX2 kit's pull request 18, ported 2026-12-01; NOT YET RUN ON AN A7C II): open gate BEYOND 5.7K, XAVC S 4K 25p at 300 Mbps in this size, in "
-                    "place of the 4K / --real57 state. 6144x4096 and up: record 100M 4:2:0 8-bit")
+    ap.add_argument("--ntsc30p", action="store_true", help="NTSC 29.97p 7K-readout open gate (mode 0x880): use with default 3840x2560 or --size 4992x3328 / 5248x3456 / 5376x3520. OFFLINE-EMULATED ONLY")
+    ap.add_argument("--hq100p-only", action="store_true", help="apply (or with --putback, restore stock) PAL 1080p 100p HQ 12-bit readout + 4:2:2 10-bit. OFFLINE-EMULATED ONLY")
+    ap.add_argument("--hq100p-preset", choices=sorted(HQ100P_PRESETS), default="hq10", help="preset for --hq100p-only (default: hq10)")
+    ap.add_argument("--size", choices=BEYOND_SIZES + ("6912x2880",) + NTSC30P_SIZES, help="6912x2880, NTSC 29.97p 7K-readout (3840x2560/4992x3328/5248x3456/5376x3520), or PAL beyond-5.7K")
     ap.add_argument("--rate100", action="store_true", help="5.7K: the encoder step at the menu's own bit rate instead of 300 Mbps on the 100M settings")
     ap.add_argument("--no-meta", action="store_true", help="the encoder step without the MP4 header size: the headers say 3840x2160 as the camera's own (4K: ogfile2560_hs_s_c2_v1; 5.7K: ogfile57r300_c2_v1)")
     ap.add_argument("--cycle", action="store_true", help="add the C2 preview cycle (step 6): in movie mode C2 steps the rear screen 3:2 -> 2:1 -> "
@@ -748,13 +842,26 @@ def main():
     if args.size and args.real57:
         raise SystemExit("--size and --real57 do not go together. Nothing was sent.")
     beyond = args.size in BEYOND_SIZES
-    if beyond and (args.rate100 or args.no_meta):
+    ntsc30p = args.ntsc30p or (args.size in NTSC30P_EXTRA_SIZES)
+    if args.size == "3840x2560" and not args.ntsc30p:
+        raise SystemExit("--size 3840x2560 requires --ntsc30p (or omit --size for standard 4K open gate). Nothing was sent.")
+    if ntsc30p and (args.real57 or beyond or args.size == "6912x2880"):
+        raise SystemExit("--ntsc30p only pairs with 3840x2560, 4992x3328, 5248x3456, or 5376x3520. Nothing was sent.")
+    if ntsc30p and args.pal:
+        raise SystemExit("--ntsc30p is for NTSC 29.97p only (not --pal). Nothing was sent.")
+    if (beyond or (ntsc30p and args.size in NTSC30P_EXTRA_SIZES)) and (args.rate100 or args.no_meta):
         raise SystemExit("--rate100 and --no-meta do not go with these sizes: they have one encoder step (300 Mbps, headers at the real size). Nothing was sent.")
+    if ntsc30p and args.no_meta:
+        raise SystemExit("--no-meta does not go with --ntsc30p. Nothing was sent.")
     if args.size == "6912x2880" and args.rate100:
         raise SystemExit("--rate100 does not go with 6912x2880 (--no-meta gives the classic step with the menu's bit rate). Nothing was sent.")
     if beyond and args.ntsc:
         raise SystemExit("--size %s is for a camera set to PAL (XAVC S 4K 25p, drive mode 0x880): the sensor steps of these sizes exist for PAL only. Nothing was sent." % args.size)
-    st = STATES[("beyond-" if beyond else "size-") + args.size if args.size else "real57" if args.real57 else "default"]
+    if ntsc30p:
+        st_key = "ntsc30p-" + (args.size or "3840x2560")
+    else:
+        st_key = ("beyond-" if beyond else "size-") + args.size if args.size else "real57" if args.real57 else "default"
+    st = STATES[st_key]
     steps, formats, size = st["steps"], st["formats"], st["size"]
     if args.cycle and (args.no_cycle or args.no_lcd32):
         raise SystemExit("--cycle needs the rear screen at 3:2 and does not go with --no-cycle or --no-lcd32. Nothing was sent.")
@@ -822,13 +929,15 @@ def main():
         raise SystemExit("--ntsc and --pal do not go together. Nothing was sent.")
     replug = args.replug or args.putback                                  # the put-back keeps its own way: one session per step
     if args.dry_run or args.selftest:
-        steps = for_family(steps, "PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC")
+        fam = "NTSC" if st.get("ntsc30p") else ("PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC")
+        steps = for_family(steps, fam)
         return offline("--dry-run" if args.dry_run else "--selftest", putback_steps(steps) if args.putback else steps, one=not replug)
 
     say(st["title"] if not args.putback else "Put back the open-gate state of the Sony A7C II, step by step")
     say("-" * 78)
-    family = "PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC" if args.ntsc else ask_family()
-    steps, rate = for_family(steps, family), RATE[family]
+    family = "NTSC" if st.get("ntsc30p") else ("PAL" if args.pal or st.get("pal_size") or args.hevc25 else "NTSC" if args.ntsc else ask_family())
+    steps = for_family(steps, family)
+    rate = "30p (29.97p)" if st.get("ntsc30p") else RATE[family]
     if args.putback:
         steps = putback_steps(steps)
     if family == "PAL":

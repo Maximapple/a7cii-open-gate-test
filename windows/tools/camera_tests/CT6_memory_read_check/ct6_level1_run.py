@@ -1507,7 +1507,7 @@ def check_result(data):
                             "as_expected": len(re.findall(rb"^site 0x[0-9a-f]{8} length \d+: as expected$", data, re.M)),
                             "already": len(re.findall(rb"^site 0x[0-9a-f]{8} length \d+: already holds the target bytes$", data, re.M)),
                             "written": len(re.findall(rb"^site 0x[0-9a-f]{8} length \d+: written and read back$", data, re.M)),
-                            "done": re.search(rb"\nDONE: all (?:14|11) sites hold the target bytes \(", data) is not None, "nothing_to_do": b"\nNOTHING TO DO: " in data,
+                            "done": re.search(rb"\nDONE: all (?:14|11|7) sites hold the target bytes \(", data) is not None, "nothing_to_do": b"\nNOTHING TO DO: " in data,
                             "undone": b"\nNOT DONE: a step failed; every site this run touched was put back\n" in data,
                             "undo_incomplete": b"UNDO INCOMPLETE" in data, "released": data.count(b"\nbuffer released\n"),
                             "problems": [m.decode() for m in re.findall(rb"^(?:site|undo) 0x[0-9a-f]{8} length \d+: (!! .*)$|^(!! (?:buffer|the stored record|a stored record|UNDO|mmap of the buffer|/dev/mem open failed).*)$", data, re.M) for m in m if m]}

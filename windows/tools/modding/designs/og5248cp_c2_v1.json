@@ -1,0 +1,79 @@
+{
+ "kind": "ram_words",
+ "design": "og5248cp_c2_v1",
+ "based_on": "og57cp_c2_v3",
+ "build": "a7c2_201",
+ "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+ "summary": {
+  "sites": 5,
+  "bytes": 20,
+  "output_size": [
+   5248,
+   3456
+  ]
+ },
+ "sites": [
+  {
+   "ram_address": "0x1a533b4",
+   "old": "00000000",
+   "new": "03000000",
+   "note": "the unit-count setting the split rule 0x430d5c reads: 0 (by size class: two units for 4K) to 3 (four units) [A7 IV 0x143c9b8]"
+  },
+  {
+   "ram_address": "0x25b8674",
+   "old": "70a65b02",
+   "new": "48a75b02",
+   "note": "id table row 241 (id 0x446, which cannot be opened: no layout has a unit of its key 0x587): key-list pointer to the list of id 0x498, one key, 0x5f2 (units of 30,824,400 bytes) [A7 IV 0x1faeb0c]"
+  },
+  {
+   "ram_address": "0x25b8670",
+   "old": "46040000",
+   "new": "3f040000",
+   "note": "the same row: id 0x446 to 0x43f, the id the firmware asks for an output plane above 13,271,040 bytes [A7 IV 0x1faeb08]"
+  },
+  {
+   "ram_address": "0x1a531cc",
+   "old": "d9020000",
+   "new": "3f040000",
+   "note": "size class 3, second entry: the output buffer's memory id, 0x2d9 (units of 13,271,040 bytes) to 0x43f; the sequence takes its output buffer id from here (0x4311f0) [A7 IV 0x143c7c0]"
+  },
+  {
+   "ram_address": "0x1a531c8",
+   "old": "000f7008",
+   "new": "8014800d",
+   "note": "size class 3, second entry: output width and height -> 5248x3456"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x1a533ac",
+   "bytes": "0000000000000000",
+   "note": "the eight bytes before the setting: zero on the camera [A7 IV 0x143c9b0]"
+  },
+  {
+   "ram_address": "0x1a533b8",
+   "bytes": "00000000",
+   "note": "the four bytes after the setting's word: zero on the camera [A7 IV 0x143c9bc]"
+  },
+  {
+   "ram_address": "0x25b8668",
+   "bytes": "4504000068a65b02",
+   "note": "the row before: id 0x445 and its key list [A7 IV 0x1faeb00]"
+  },
+  {
+   "ram_address": "0x25b8748",
+   "bytes": "9804000048a75b02",
+   "note": "the row of id 0x498: its key list is where the new pointer points [A7 IV 0x1faebe0]"
+  },
+  {
+   "ram_address": "0x25ba748",
+   "bytes": "f2050000ffffffff",
+   "note": "that key list: key 0x5f2, end [A7 IV 0x1fb0be0]"
+  },
+  {
+   "ram_address": "0x1a531c0",
+   "bytes": "000f70083e040000",
+   "note": "the entry before: 3840, 2160, memory id 0x43e [A7 IV 0x143c7b4]"
+  }
+ ]
+}

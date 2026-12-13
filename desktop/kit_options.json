@@ -96,6 +96,63 @@
    "text": "Put back the Big 6 step (big6_c2_v1): HOME leaves the movie custom-key lists; a cold boot does the same. A key already set to HOME keeps that setting and still opens the Big 6 screen (the Custom Key menu may show it as blank): set it to another function to stop that."
   },
   {
+   "name": "NTSC 29.97p 4K open gate (3840 x 2560, untested on A7C II)",
+   "args": [
+    "--ntsc30p"
+   ],
+   "text": "NTSC 29.97p 7K-readout open gate (mode 0x880, 294.6 MP/s): 3840x2560 in XAVC HS 4K or XAVC S 4K 30p, MP4 headers 3840x2560, rear screen 3:2. Dual-build libmpr.so (2025101101/2025092301). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "NTSC 29.97p open gate: 4992 x 3328 (untested on A7C II)",
+   "args": [
+    "--ntsc30p",
+    "--size",
+    "4992x3328"
+   ],
+   "text": "NTSC 29.97p 7K-readout open gate (mode 0x880, 497.9 MP/s, 1.000 pixel aspect): 4992x3328 in XAVC HS 4K or XAVC S 4K 30p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 4992x3328, rear screen 3:2. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "NTSC 29.97p open gate: 5248 x 3456 (untested on A7C II)",
+   "args": [
+    "--ntsc30p",
+    "--size",
+    "5248x3456"
+   ],
+   "text": "NTSC 29.97p 7K-readout open gate (mode 0x880, 543.6 MP/s, 1.012 pixel aspect): 5248x3456 in XAVC HS 4K or XAVC S 4K 30p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5248x3456, rear screen 3:2. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "NTSC 29.97p open gate: 5376 x 3520 (untested on A7C II)",
+   "args": [
+    "--ntsc30p",
+    "--size",
+    "5376x3520"
+   ],
+   "text": "NTSC 29.97p 7K-readout open gate (mode 0x880, 567.1 MP/s below real-time ceiling, 1.018 pixel aspect): 5376x3520 in XAVC HS 4K or XAVC S 4K 30p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5376x3520, rear screen 3:2. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back NTSC 29.97p open gate (3840 x 2560; add --size if larger)",
+   "args": [
+    "--ntsc30p",
+    "--putback"
+   ],
+   "text": "Put back NTSC 29.97p open gate step by step (add --size 4992x3328 / 5248x3456 / 5376x3520 for the larger sizes; a cold boot does the same). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "PAL 1080p 100p HQ (12-bit readout + 4:2:2 10-bit, untested on A7C II)",
+   "args": [
+    "--hq100p-only"
+   ],
+   "text": "Standalone volatile RAM-only steps (ae0c8pal_c2_v1 + hd100pal422_c2_v2): PAL 1080p 100p 12-bit HQ sensor readout (HMAX 500, VMAX 1440) + AVC High 4:2:2 10-bit 100M. Zero Backup.bin/NVRAM writes. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back PAL 1080p 100p HQ",
+   "args": [
+    "--hq100p-only",
+    "--putback"
+   ],
+   "text": "Put back PAL 1080p 100p HQ (restore stock 10-bit readout and AVC 4:2:0 8-bit 100M; a cold boot does the same). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
    "name": "Open-gate dead/hot-pixel fix only (untested on A7C II)",
    "args": [
     "--ddx-fix-only"
@@ -275,10 +332,12 @@
  ],
  "extra": [
   "--big6",
+  "--hq100p-preset",
   "--ibis-roll-lock",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",
+  "--ntsc30p",
   "--rate100"
  ],
  "modes": [
