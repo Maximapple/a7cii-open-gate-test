@@ -74,7 +74,7 @@ def wanted(small):
 def collect(session, camera, small=False, keep_all=False):
     """Read the files; record what each is; save those that differ (or all with keep_all). Returns the report lines."""
     out = session.results.setdefault("collect", {"files": [], "reference": REF["build"], "reference_version_txt": REF["version_txt"]})
-    there, data = R.read(camera, KNOWN)
+    there, data = R.read_known(session, camera, KNOWN)
     ref_known = next(f for f in REF["files"] if f["camera"] == KNOWN.decode())
     if not there or c.sha256(data) != ref_known["sha256"]:
         raise c.StopTest("DeviceInfo.xml is not the A7C II's (%s); nothing else is read" % ("no file" if not there else "SHA-256 %s" % c.sha256(data)[:16]))

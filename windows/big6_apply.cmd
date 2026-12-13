@@ -6,7 +6,7 @@ rem Sony A7C II (firmware 2.01): Sony's HOME function on the movie custom keys, 
 rem Then MENU > Setup > Custom Key (movie), a key other than C2 > HOME. Built and emulated (30/30 on the A7C II's own firmware); NOT RUN ON AN A7C II yet.
 rem Writes TEMPORARY bytes into the camera's main-processor memory (one step). A cold boot (battery out for 10 seconds) returns it to stock.
 cd /d "%~dp0"
-echo ==== A7C II Big 6 Home Screen (big6_c2_v1), kit %VERSION%: open_gate_apply_c2.py 40c62354a039 ====
+echo ==== A7C II Big 6 Home Screen (big6_c2_v1), kit %VERSION%: open_gate_apply_c2.py ef1032512d4f ====
 echo A7C II open gate test kit %VERSION% (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
 echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
 if not exist ".venv\Scripts\python.exe" (
