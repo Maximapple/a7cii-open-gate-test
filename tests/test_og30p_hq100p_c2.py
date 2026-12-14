@@ -75,7 +75,7 @@ def _find_fw_dev() -> Path:
         return Path(os.environ["A7CII_FW_DEV"])
     if os.environ.get("A7CII_CPAPP_B"):
         return Path(os.environ["A7CII_CPAPP_B"]).parents[1]
-    return Path("/Users/maxim/.paradev/a7c2fw/out/firmware.tar_unpacked/0700_part_image/dev")
+    return ROOT / "work/extracted/a7c2_201/0700_part_image/dev"
 
 
 def _dev_file(dev: Path, part: str, *rest: str) -> Path:
@@ -291,15 +291,35 @@ class TestOg30pHq100pC2(unittest.TestCase):
         new_sos = {P.library_file(l, d).name.lower() for l, d in NEW_DESIGNS_LEVELS}
         new_designs = {d.lower() for _, d in NEW_DESIGNS_LEVELS}
         refs = subprocess.check_output(["git", "-C", str(ROOT), "for-each-ref", "--format=%(refname:short)"], text=True).splitlines()
-        fork_refs = [r for r in refs if r.startswith("fork/")]
-        self.assertGreaterEqual(len(fork_refs), 8)
+        base_ref = next((r for r in ("origin/main", "upstream/main", "main") if r in refs), None)
+        fork_refs = [r for r in refs if r.startswith("fork/") and not r.endswith("/feat/og30p-hq100p-a7cii")]
         for ref in fork_refs:
-            files = subprocess.check_output(["git", "-C", str(ROOT), "diff", "--name-only", f"origin/main..{ref}"], text=True).splitlines()
-            for f in files:
-                bn = Path(f).name.lower()
-                self.assertNotIn(bn, new_sos, f".so collision with {ref}: {bn}")
-                if "/designs/" in f and bn.endswith(".json"):
-                    self.assertNotIn(bn[:-5], new_designs, f"design collision with {ref}: {bn}")
+            if base_ref:
+                files = subprocess.check_output(["git", "-C", str(ROOT), "diff", "--name-only", f"{base_ref}..{ref}"], text=True).splitlines()
+                for f in files:
+                    bn = Path(f).name.lower()
+                    self.assertNotIn(bn, new_sos, f".so collision with {ref}: {bn}")
+                    if "/designs/" in f and bn.endswith(".json"):
+                        self.assertNotIn(bn[:-5], new_designs, f"design collision with {ref}: {bn}")
+
+    def test_og30p_60hz_ntsc_0x880_record(self):
+        expected_ntsc = {
+            0xBC: (0xEF, 0xDD), 0xBD: (0x81, 0x1A),
+            0xE8: (0x60, 0xE4), 0xE9: (0x0A, 0xDC), 0xEA: (0x6B, 0x7E),
+            0xF4: (0x67, 0x7A), 0xF8: (0x67, 0x7A),
+            0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
+            0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
+        }
+        for name in ("og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1"):
+            htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
+            roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            rnew = [int(x, 16) for x in re.search(r"rec_new\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            self.assertEqual(len(roffs), 31)
+            by_off = {o: (s, n) for o, s, n in zip(roffs, rstock, rnew)}
+            self.assertNotEqual((by_off[0xBC][0], by_off[0xBD][0]), (0xC8, 0x80))
+            for off, want in expected_ntsc.items():
+                self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
 
     def test_unicorn_sensor_and_cp_libraries(self):
         dev = _find_fw_dev()

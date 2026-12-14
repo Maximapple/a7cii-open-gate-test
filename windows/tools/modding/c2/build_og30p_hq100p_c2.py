@@ -114,8 +114,15 @@ def _movz_w(rd: int, imm: int) -> str:
     return (0x52800000 | (imm << 5) | rd).to_bytes(4, "little").hex()
 
 
-def _emulate_ae0_pal_record(cp_bytes: bytes) -> tuple[bytes, bytes, list[int]]:
-    """Run A7C II 2.01 cpapp-b.bin's Thumb-2 drive-param calculator in Unicorn at 50 Hz (PAL)."""
+def _emulate_record(
+    cp_bytes: bytes,
+    mode_id: int,
+    patches: list[tuple[int, bytes, bytes]],
+    *,
+    pal: bool,
+    extra: list[dict] | None = None,
+) -> tuple[bytes, bytes, list[int]]:
+    """Run A7C II 2.01 cpapp-b.bin's Thumb-2 drive-param calculator in Unicorn."""
     from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_HOOK_CODE
     from unicorn import arm_const as A
 
@@ -135,11 +142,11 @@ def _emulate_ae0_pal_record(cp_bytes: bytes) -> tuple[bytes, bytes, list[int]]:
     }
     CTRL, STACK_TOP, SCRATCH, RET = 0x2300000, 0x2200000, 0x2320000, 0x2400000
     MAP_LO, MAP_HI = 0x100000, 0x2600000
+    row_base_key = 0x30 if pal else 0x2C
 
-    def run_once(patches):
+    def run_once(patch_list):
         data = bytearray(cp_bytes)
-        for _, addr, old_h, new_h, _ in patches:
-            old_b, new_b = bytes.fromhex(old_h), bytes.fromhex(new_h)
+        for addr, old_b, new_b in patch_list:
             assert data[addr - BASE:addr - BASE + len(old_b)] == old_b
             data[addr - BASE:addr - BASE + len(new_b)] = new_b
         uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
@@ -175,18 +182,29 @@ def _emulate_ae0_pal_record(cp_bytes: bytes) -> tuple[bytes, bytes, list[int]]:
         uc.mem_write(pobj + 0xC, b"\x00")
         f = CONST["fields"]
         ids = struct.unpack_from(f"<{CONST['modes']}I", data, f[0x8] - BASE)
-        idx = ids.index(0xAE0)
+        idx = ids.index(mode_id)
         rec = f[0x10] + idx * REC_BYTES
-        uc.mem_write(SCRATCH, bytes(uc.mem_read(f[0x30] + idx * 24, 24)))
+        uc.mem_write(SCRATCH, bytes(uc.mem_read(f[row_base_key] + idx * 24, 24)))
         uc.mem_write(rec, bytes(REC_BYTES))
         call(CONST["calc"], RET,
              {A.UC_ARM_REG_R0: pobj, A.UC_ARM_REG_R1: cfg, A.UC_ARM_REG_R2: SCRATCH, A.UC_ARM_REG_R3: idx},
              stack_args=(rec, SCRATCH + 0x100))
-        return bytes(uc.mem_read(rec, REC_BYTES))
+        return bytearray(uc.mem_read(rec, REC_BYTES))
 
     r_stock = run_once(())
-    r_new = run_once(AE0_PATCHES)
+    r_new = run_once(patches)
+    for x in (extra or ()):
+        o = int(x["offset"], 16)
+        r_stock[o] = int(x["old"], 16)
+        r_new[o] = int(x["new"], 16)
     offs = [i for i in range(REC_BYTES) if r_stock[i] != r_new[i]]
+    return bytes(r_stock), bytes(r_new), offs
+
+
+def _emulate_ae0_pal_record(cp_bytes: bytes) -> tuple[bytes, bytes, list[int]]:
+    """Compute the 50 Hz (PAL) stored drive record for mode 0xae0."""
+    patches = [(addr, bytes.fromhex(old_h), bytes.fromhex(new_h)) for _, addr, old_h, new_h, _ in AE0_PATCHES]
+    r_stock, r_new, offs = _emulate_record(cp_bytes, 0xAE0, patches, pal=True)
     assert len(offs) == 64 and offs[0] == 0x12, (len(offs), offs[:8])
     return r_stock, r_new, offs
 
@@ -452,55 +470,54 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
     _build_mp_header("ogfile2560_hs_s_30_c2_v1", av, lm, patches_2560, all_desc_2560,
                      libmpr_code_guards=base_2560_enc["libmpr_code_guards"])
 
-    # Read og57n880 stored record (shared by 4992/5248/5376 since S0..S10 are identical)
-    r_stock_57 = r_new_57 = offs_57 = None
-    # Parse rec_offs/rec_stock/rec_new directly from expected_sites_og57n880_c2_v1.h
-    import re
-    txt57 = (HELPER / "expected_sites_og57n880_c2_v1.h").read_text(encoding="utf8")
-    offs_57 = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", txt57).group(1).split(",")]
-    rs_vals = bytes(int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", txt57).group(1).split(","))
-    rn_vals = bytes(int(x, 16) for x in re.search(r"rec_new\[\d+\]\s*=\s*\{([^}]+)\}", txt57).group(1).split(","))
-    r_stock_57 = bytearray(REC_BYTES)
-    r_new_57 = bytearray(REC_BYTES)
-    for k, o in enumerate(offs_57):
-        r_stock_57[o] = rs_vals[k]
-        r_new_57[o] = rn_vals[k]
+    # Emulate the 60 Hz (NTSC) stored drive record for mode 0x880 (S0..S10 + stored_record_extra)
+    sensor_57_patches = [
+        (int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"]))
+        for p in base_57_sensor["patches"]
+    ]
+    r_stock_57, r_new_57, offs_57 = _emulate_record(
+        cp, 0x880, sensor_57_patches, pal=False, extra=base_57_sensor.get("stored_record_extra")
+    )
+    assert len(offs_57) == 31 and offs_57[0] == 0x6, (len(offs_57), offs_57[:8])
 
     # 2) For each 4992x3328, 5248x3456, 5376x3520:
     for size, W, H, iv_prefix, s_name, cp_name, enc_name in OG30P_SIZES:
-        # 2a) Sensor design from PR36's R records + A7C II's KEEP words & S0..S10
-        iv_sensor = json.loads(
-            subprocess.check_output(["git", "-C", str(ref_a7iv), "show", f"pr36:windows/tools/modding/designs/{iv_prefix}n880ntsc_v1.json"]).decode()
-        )
-        iv_R = [p for p in iv_sensor["patches"] if p["kind"] == "R"]
-        assert len(iv_R) == 2
-        c2_patches = []
-        for idx_p, p in enumerate(base_57_sensor["patches"]):
-            if p["kind"] == "S":
-                c2_patches.append(dict(p))
-            else:
-                r_idx = idx_p - 11
-                c2_old = bytearray.fromhex(p["old"])
-                iv_new = bytearray.fromhex(iv_R[r_idx]["new"])
-                iv_old = bytearray.fromhex(iv_R[r_idx]["old"])
-                for kw in KEEP_WORDS:
-                    assert iv_old[kw:kw + 4] == iv_new[kw:kw + 4]
-                    iv_new[kw:kw + 4] = c2_old[kw:kw + 4]
-                np = dict(p)
-                np["new"] = bytes(iv_new).hex()
-                np["note"] = p["note"].replace("5760x3840", size)
-                c2_patches.append(np)
-        d_sens = {
-            "design": s_name,
-            "based_on": "og57n880_c2_v1",
-            "ported_from": f"{iv_prefix}n880ntsc_v1",
-            "build": "a7c2_201",
-            "artifact_sha256": cp_sha,
-            "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
-            "mode_id": "0x880",
-            "patches": c2_patches,
-        }
-        (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
+        if ref_a7iv.exists():
+            # 2a) Sensor design from PR36's R records + A7C II's KEEP words & S0..S10
+            iv_sensor = json.loads(
+                subprocess.check_output(["git", "-C", str(ref_a7iv), "show", f"pr36:windows/tools/modding/designs/{iv_prefix}n880ntsc_v1.json"]).decode()
+            )
+            iv_R = [p for p in iv_sensor["patches"] if p["kind"] == "R"]
+            assert len(iv_R) == 2
+            c2_patches = []
+            for idx_p, p in enumerate(base_57_sensor["patches"]):
+                if p["kind"] == "S":
+                    c2_patches.append(dict(p))
+                else:
+                    r_idx = idx_p - 11
+                    c2_old = bytearray.fromhex(p["old"])
+                    iv_new = bytearray.fromhex(iv_R[r_idx]["new"])
+                    iv_old = bytearray.fromhex(iv_R[r_idx]["old"])
+                    for kw in KEEP_WORDS:
+                        assert iv_old[kw:kw + 4] == iv_new[kw:kw + 4]
+                        iv_new[kw:kw + 4] = c2_old[kw:kw + 4]
+                    np = dict(p)
+                    np["new"] = bytes(iv_new).hex()
+                    np["note"] = p["note"].replace("5760x3840", size)
+                    c2_patches.append(np)
+            d_sens = {
+                "design": s_name,
+                "based_on": "og57n880_c2_v1",
+                "ported_from": f"{iv_prefix}n880ntsc_v1",
+                "build": "a7c2_201",
+                "artifact_sha256": cp_sha,
+                "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+                "mode_id": "0x880",
+                "patches": c2_patches,
+            }
+            (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
+        else:
+            c2_patches = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))["patches"]
         _write_sites_header(
             s_name, cp, cp_sha,
             [(int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])) for p in c2_patches],
@@ -753,7 +770,7 @@ def _build_hq100p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--fw-dev", type=Path, default=Path(os.environ.get("A7CII_FW_DEV", "/Users/maxim/.paradev/a7c2fw/out/firmware.tar_unpacked/0700_part_image/dev")))
+    ap.add_argument("--fw-dev", type=Path, default=Path(os.environ.get("A7CII_FW_DEV") or (ROOT / "work/extracted/a7c2_201/0700_part_image/dev")))
     args = ap.parse_args()
     cp = _dev_file(args.fw_dev, "nflasha8", "cpapp-b.bin").read_bytes()
     av = _dev_file(args.fw_dev, "nflasha3", "av-cam.bin").read_bytes()
