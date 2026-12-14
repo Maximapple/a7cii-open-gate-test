@@ -123,6 +123,7 @@ CACHE_KEY_SITES = (
 
 HS58K_SITES = (
     ("k58_slvsec_policy_bridge",   0x3991B4, "5af2c6ef"),
+    ("k58_zpd_scale_bridge",       0xA08CBE, "b0b502af"),
     ("k58_arfocus_window_bridge",  0xA45230, "f0b503af"),
     ("k58_upm_mode_bridge",        0x4E7854, "f0b503af"),
     ("k58_upm_check_bridge",       0xB314B0, "f0b503af"),
@@ -150,7 +151,7 @@ ROOT_SYMS = [
     "k60_zpd_hw_table_bridge", "k60_zpd_grid_desc_bridge", "k60_zpd_area_desc_bridge",
     "k60_idt_aspect_r9", "k60_idt_aspect_r5", "k60_af_aspect_bridge",
     "k60_tracking_lcd_aspect",
-    "k58_slvsec_policy_bridge", "k58_arfocus_window_bridge",
+    "k58_slvsec_policy_bridge", "k58_zpd_scale_bridge", "k58_arfocus_window_bridge",
     "k58_upm_mode_bridge", "k58_upm_check_bridge", "k58_zpd_range_bridge",
     "k58_zaf_table_bridge", "k58_defaults_bridge", "k58_main_descriptor_bridge",
     "k58_log_index_bridge", "k58_stage_bytes", "k58_tune",

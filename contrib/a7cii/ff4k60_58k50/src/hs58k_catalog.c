@@ -276,7 +276,7 @@ __attribute__((section(".text.k58_hooks"))) uint32_t k58_stage_bytes(void *self,
 extern uint32_t k58_arfocus_orig_call(uint32_t a1);
 
 __attribute__((section(".text.k58_hooks"))) uint32_t k58_arfocus_window_impl(uint32_t a1) {
-    if (!a1 || *(const volatile uint32_t *)0x0174012cu != 0x0882u)
+    if (!a1 || *(const volatile uint32_t *)0x01730f94u != 0x0882u)
         return k58_arfocus_orig_call(a1);
     uint32_t *obj = (uint32_t *)(uintptr_t)a1;
     uint32_t rx = obj[9], ry = obj[10], rw = obj[11], rh = obj[12];

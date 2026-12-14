@@ -95,9 +95,9 @@ class Ff4k6058k50A7CIITests(unittest.TestCase):
         commit = json.loads((DESIGNS / "ff4k60_58k50_a7cii_commit_v1.json").read_text("utf-8"))
         mp = json.loads((DESIGNS / "og35k_mpr_av_c2_v1.json").read_text("utf-8"))
         ui = json.loads((DESIGNS / "extfmt_c2_v1.json").read_text("utf-8"))
-        self.assertEqual(len(cave["sites"]), 18)
+        self.assertEqual(len(cave["sites"]), 19)
         self.assertEqual(len(cave["guards"]), 16)
-        self.assertEqual(len(commit["sites"]), 61)
+        self.assertEqual(len(commit["sites"]), 62)
         self.assertEqual(len(commit["guards"]), 18)
         self.assertEqual(len(mp["patches"]), 54)
         self.assertEqual(len(mp["guards"]), 37)
@@ -278,7 +278,7 @@ class Ff4k6058k50A7CIITests(unittest.TestCase):
             mpr_raw = (Path(dev) / "nflasha15_unpacked/lib/libmpr.so").read_bytes()
             ap_raw = (Path(dev) / "nflasha15_unpacked/lib/appFw.so").read_bytes()
             E = _load_mod("emu_cp_a7cii", CONTRIB / "emu_cp_a7cii.py")
-            self.assertEqual(len(E.run_all_tests(cp_p)), 7)
+            self.assertEqual(len(E.run_all_tests(cp_p)), 10)
             patches, _ = M.build_tables(av_raw, mpr_raw)
             self.assertEqual(len(M.emulate_all(av_raw, mpr_raw, {
                 19: P.library_file(19, "og35k_mpr_av_c2_v1"),

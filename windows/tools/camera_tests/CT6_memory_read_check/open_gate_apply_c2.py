@@ -621,9 +621,9 @@ IBISROLL_NOTES = [
 # Four atomic 100% volatile RAM-only steps (zero flash, NAND, Backup.bin, or BKID 0x00030072 NVRAM writes).
 # OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.
 FF4K60_CAVE = step(16, "ff4k60_58k50_a7cii_cave_v1",
-                   "cpapp-b.bin step 1 (write 18 dead UART shell RX cave chunks + 16 B .bss.bound)")
+                   "cpapp-b.bin step 1 (write 19 dead UART shell RX cave chunks + 16 B .bss.bound)")
 FF4K60_COMMIT = step(16, "ff4k60_58k50_a7cii_commit_v1",
-                     "cpapp-b.bin step 2 (commit 61 Thumb-2 hook/branch words; zero BKID 0x00030072 NVRAM writes)")
+                     "cpapp-b.bin step 2 (commit 62 Thumb-2 hook/branch words; zero BKID 0x00030072 NVRAM writes)")
 FF4K60_MP = step(19, "og35k_mpr_av_c2_v1",
                  "main processor step 3 (17 av-cam.bin + 37 libmpr.so reloc/3456px words; requires 2025101101)")
 FF4K60_UI = step(37, "extfmt_c2_v1",
@@ -633,9 +633,9 @@ FF4K60_UI_PB = step(38, "extfmt_c2_v1",
 FF4K60_MP_PB = step(20, "og35k_mpr_av_c2_v1",
                     "put back av-cam.bin + libmpr.so step 2 (restores 54 words)")
 FF4K60_COMMIT_PB = step(17, "ff4k60_58k50_a7cii_commit_v1",
-                        "put back cpapp-b.bin commit step 3 (restores 61 hook words before cave wipe)")
+                        "put back cpapp-b.bin commit step 3 (restores 62 hook words before cave wipe)")
 FF4K60_CAVE_PB = step(17, "ff4k60_58k50_a7cii_cave_v1",
-                      "put back cpapp-b.bin cave step 4 (zeroes 18 RX cave chunks + 16 B .bss.bound)")
+                      "put back cpapp-b.bin cave step 4 (zeroes 19 RX cave chunks + 16 B .bss.bound)")
 FF4K60_NOTES = [
     "Uncropped FF 4K 60p/50p (0x5002) + 3.5K 60p/50p OG + 3.5K HD (0xA6/A7/A8) + 5.8K PAL 50p (0x0882, 0xA9/AA).",
     "Volatile 4-step RAM-only kit: cpapp-b cave -> cpapp-b commit -> av-cam/libmpr -> appFw.so Extended Format UI.",
