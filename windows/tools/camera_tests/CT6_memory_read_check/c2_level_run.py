@@ -164,6 +164,18 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/a7cii/arri_red_curves, ported from fx2-open-gate-test#34).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+PINS.update({
+    (16, "logc4_c2_v1"): "617c46a515e758c8be4d33d21eee35b711a2a981c99c6134a9dcad684bdef995",
+    (17, "logc4_c2_v1"): "c079f35e070f62755a3791ec125873f3806a20a303343b3f90e5692f2ab643e9",
+    (16, "awg4_c2_v1"): "3e35887e375ce3082129a94c84e23c5aa8dc67007dfb9ed8cee382aab22467b3",
+    (17, "awg4_c2_v1"): "91e9c8b0cd8437ba0ca0a04895a25f8750918571ceab3b619a7bf3f7e4fe2f0e",
+    (16, "log3g10_c2_v1"): "63c7cf7327e75f1f5ee1a902d9d818392a335a585d1658acefe2c41f58edf310",
+    (17, "log3g10_c2_v1"): "b2514a621c908f3e68cc4c86f826d73b8bbc84a992098f332a2800bcd9a4fd0f",
+    (16, "rwg_c2_v1"): "305b24d58eb059e25a01624bc8a291aa219cbaafb1676fe883f2a79ec0651f57",
+    (17, "rwg_c2_v1"): "72d91370a6a0b4a063b3b2a75ceeada40aace956895de6057d18ae086730c375",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"

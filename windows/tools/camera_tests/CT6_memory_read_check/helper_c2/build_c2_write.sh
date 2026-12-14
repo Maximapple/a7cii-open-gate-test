@@ -55,5 +55,16 @@ for D in ogfile69r300m1_c2_v4 ogfile69_c2_v1; do
     "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
 done
+# ARRI LogC4 + AWG4 and RED Log3G10 + RWG curves (contrib/a7cii/arri_red_curves, ported from fx2-open-gate-test#34; OFFLINE-EMULATED ONLY).
+for D in logc4_c2_v1 log3g10_c2_v1; do
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
+for D in awg4_c2_v1 rwg_c2_v1; do
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  done
+done
 cd "$H"
 for N in "${OUT[@]}"; do echo "$(sha256sum libJit_c2_$N.so | cut -d' ' -f1) $(stat -c %s libJit_c2_$N.so) $N"; done

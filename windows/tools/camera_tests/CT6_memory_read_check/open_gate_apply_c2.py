@@ -680,9 +680,98 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+LOGC4_STEP = step(16, "logc4_c2_v1", "apply logc4_c2_v1 (ARRI LogC4 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; OFFLINE-EMULATED ONLY)")
+LOGC4_PB = step(17, "logc4_c2_v1", "put back logc4_c2_v1 (restore S-Log3 gamma records)")
+AWG4_STEP = step(16, "awg4_c2_v1", "apply awg4_c2_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x179c750; OFFLINE-EMULATED ONLY)")
+AWG4_PB = step(17, "awg4_c2_v1", "put back awg4_c2_v1 (restore S-Gamut3.Cine matrices)")
+LOG3G10_STEP = step(16, "log3g10_c2_v1", "apply log3g10_c2_v1 (RED Log3G10 in place of S-Log3: 7 gamma records, 903 words in coprocessor RAM, line-batched; OFFLINE-EMULATED ONLY)")
+LOG3G10_PB = step(17, "log3g10_c2_v1", "put back log3g10_c2_v1 (restore S-Log3 gamma records)")
+RWG_STEP = step(16, "rwg_c2_v1", "apply rwg_c2_v1 (REDWideGamutRGB in place of S-Gamut3.Cine: Table A in backup block 0x02a4000d, 39 words at 0x179c750; OFFLINE-EMULATED ONLY)")
+RWG_PB = step(17, "rwg_c2_v1", "put back rwg_c2_v1 (restore S-Gamut3.Cine matrices)")
+CURVE_FLAGS = {
+    "--arri-look-only": ([LOGC4_STEP, AWG4_STEP], "Apply ARRI LogC4 + AWG4"),
+    "--arri-look-putback": ([AWG4_PB, LOGC4_PB], "Put back ARRI LogC4 + AWG4"),
+    "--red-look-only": ([LOG3G10_STEP, RWG_STEP], "Apply RED Log3G10 + RWG"),
+    "--red-look-putback": ([RWG_PB, LOG3G10_PB], "Put back RED Log3G10 + RWG"),
+    "--logc4-only": ([LOGC4_STEP], "Apply ARRI LogC4"),
+    "--logc4-putback": ([LOGC4_PB], "Put back ARRI LogC4"),
+    "--awg4-only": ([AWG4_STEP], "Apply ARRI Wide Gamut 4"),
+    "--awg4-putback": ([AWG4_PB], "Put back ARRI Wide Gamut 4"),
+    "--log3g10-only": ([LOG3G10_STEP], "Apply RED Log3G10"),
+    "--log3g10-putback": ([LOG3G10_PB], "Put back RED Log3G10"),
+    "--rwg-only": ([RWG_STEP], "Apply REDWideGamutRGB"),
+    "--rwg-putback": ([RWG_PB], "Put back REDWideGamutRGB"),
+}
+CURVE_NOTES = [
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (ported from FX2 #34).",
+    "Set Picture Profile Gamma=S-Log3 and Color Mode=S-Gamut3.Cine to use the active look.",
+    "ARRI LogC4/AWG4 and RED Log3G10/RWG are mutually exclusive; put back one look before applying the other.",
+    "Table A (awg4_c2_v1 / rwg_c2_v1) sits in coprocessor backup block 0x02a4000d (0x179c750); run putback before power-off if flushed.",
+]
+
+
+def curves_standalone(flag, argv):
+    """Standalone apply/putback for ARRI LogC4/AWG4 and RED Log3G10/RWG curves."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    replug = "--replug" in argv
+    steps, title = CURVE_FLAGS[flag]
+    say("Sony A7C II (firmware %s) — %s" % (FIRMWARE, title))
+    say("-" * 78)
+    for line in CURVE_NOTES:
+        say("  - " + line)
+    if "--selftest" in argv:
+        return offline("--selftest", steps, one=not replug)
+    if "--dry-run" in argv:
+        return offline("--dry-run", steps, one=not replug)
+    say()
+    say("This writes TEMPORARY bytes into the camera's coprocessor RAM (not firmware, not settings).")
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+    say()
+    say("=" * 78)
+    say("DONE: %s (OFFLINE-EMULATED KIT)." % title)
+    say("=" * 78)
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
+    curve_hits = [f for f in CURVE_FLAGS if f in sys.argv[1:]]
+    if curve_hits:
+        if len(curve_hits) > 1:
+            raise SystemExit("%s do not go together. Nothing was sent." % ", ".join(curve_hits))
+        return curves_standalone(curve_hits[0], sys.argv[1:])
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
