@@ -107,11 +107,11 @@ read", cold boot it and apply again with `--replug`, and please send the `camera
 ### The desktop window
 
 `windows/open_gate_window.cmd` (Windows), `macos/open_gate_window.command` (macOS) and `linux/open_gate_window.sh` (Linux) open a
-window with a button for each of the four launchers and Read camera info, the NTSC / PAL choice, the "De-Squeeze Display menu",
-"C2 key preview cycle", "Big 6 Home Screen" and "Replug between steps" boxes, the extra options, an About box (kit version, build id,
+window with the open-gate states table, single mods (and put-backs), recording settings drop-downs, add-ons, extra options, an About box (kit version, build id,
 licence and credit), and
 Self-test / Dry run buttons (these send nothing). It runs the same apply script with the same arguments as the launchers, shows the
-command line and the output, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
+command line and the progress, and asks the script's questions (firmware version, `YES`) in dialogs. On macOS and Linux it asks for your
+password once while the window is open (or never on macOS with Keychain), lets you type the firmware version and tick `-y` (which also works on the command line along with `--firmware VERSION`), and remembers your picks for next time. See `desktop/README.md`.
 password once, for the same reason the launchers do. Run the setup script first; it needs Python with Tk (python.org's installer has
 it; on Linux: `python3-tk`, `python3-tkinter` or `tk`). See `desktop/README.md`. The window has not been run on macOS or Linux yet.
 

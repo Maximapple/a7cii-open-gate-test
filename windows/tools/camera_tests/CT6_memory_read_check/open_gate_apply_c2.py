@@ -56,6 +56,8 @@ NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of
 (mode 0x880); only step 2 differs.
 
     --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
+    --firmware VERSION   the firmware version the camera shows (must be 2.01), so the script does not ask for it
+    -y, --yes    confirmed already: do not ask to type YES (the other checks still run)
     --big6 / --big6-only / --big6-putback   the Big 6 Home Screen on a movie custom key (see above)
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
     --selftest   run each step's own self-test on a simulated camera. Nothing is sent.
@@ -257,6 +259,36 @@ def ask_family():
     if answer not in RATE:
         raise SystemExit("Neither NTSC nor PAL. Nothing was sent.")
     return answer
+
+
+def confirmed(argv):
+    """YES before anything is sent: typed, or -y / --yes on the command line (confirmed beforehand, e.g. in the desktop window's
+    Apply popup). Every other check still runs and still stops the run."""
+    if "-y" in argv or "--yes" in argv:
+        say("Confirmed on the command line (-y): writing these temporary settings to the camera.")
+        return True
+    return input("Type YES to write these temporary settings to the camera: ").strip() == "YES"
+
+
+def firmware_shown(argv):
+    """The firmware version the camera shows: from --firmware VERSION (or --firmware=VERSION) if given, else asked.
+    Either way it must be FIRMWARE, or nothing is sent."""
+    shown = None
+    for i, a in enumerate(argv):
+        if a == "--firmware":
+            if i + 1 >= len(argv):
+                raise SystemExit("--firmware needs the version the camera shows, e.g. --firmware %s. Nothing was sent." % FIRMWARE)
+            shown = argv[i + 1]
+        elif a.startswith("--firmware="):
+            shown = a.split("=", 1)[1]
+    if shown is None:
+        shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ")
+    else:
+        say("Firmware version the camera shows (--firmware): %s" % shown.strip())
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    return shown
 
 
 def library(level, design):
@@ -530,10 +562,8 @@ def ddx_fix_standalone(argv):
         say("  - Apply order: writes the 39 dead-code cave words FIRST (unreachable), then the single commit word at 0x8dfc24.")
     say()
     check_libraries(steps)
-    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
-    if shown != FIRMWARE:
-        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+    shown = firmware_shown(sys.argv[1:])
+    if not confirmed(sys.argv[1:]):
         raise SystemExit("Not confirmed. Nothing was sent.")
     clear = last_result_sha()
     if not replug:
@@ -592,10 +622,8 @@ def big6_standalone(putback, argv):
         say("  - Before putting back, set the key back to another function: a key left on HOME does nothing afterwards.")
     say()
     check_libraries(steps)
-    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
-    if shown != FIRMWARE:
-        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+    shown = firmware_shown(sys.argv[1:])
+    if not confirmed(sys.argv[1:]):
         raise SystemExit("Not confirmed. Nothing was sent.")
     one_session_apply(steps, shown, "ALL", last_result_sha())
     say()
@@ -645,10 +673,8 @@ def ibisroll_standalone(argv):
         say("  - " + line)
     say()
     check_libraries(steps)
-    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
-    if shown != FIRMWARE:
-        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+    shown = firmware_shown(sys.argv[1:])
+    if not confirmed(sys.argv[1:]):
         raise SystemExit("Not confirmed. Nothing was sent.")
     clear = last_result_sha()
     if not replug:
@@ -733,6 +759,9 @@ def main():
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
                                                           "cable in between. Without it every step goes in ONE USB session (since 2026-11-29)")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), "
+                                                         "so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--ntsc", action="store_true", help="the camera's NTSC/PAL Selector is on NTSC (24p); without --ntsc or --pal the script asks")
     ap.add_argument("--pal", action="store_true", help="the camera's NTSC/PAL Selector is on PAL (25p, XAVC S 4K): step 2 is the design for drive mode 0x880")
     ap.add_argument("--dry-run", action="store_true", help="show what each step would send, on a simulated camera; nothing is sent")
@@ -876,10 +905,8 @@ def main():
             say("With the De-Squeeze menu (--dsq-menu): choose 3:2 in it first (MENU > Display Option > De-Squeeze Display); its put")
             say("back is the first step.")
     check_libraries(steps)
-    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
-    if shown != FIRMWARE:
-        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+    shown = firmware_shown(sys.argv[1:])
+    if not confirmed(sys.argv[1:]):
         raise SystemExit("Not confirmed. Nothing was sent.")
 
     clear = last_result_sha()

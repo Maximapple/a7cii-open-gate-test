@@ -4,7 +4,7 @@
 # Set the key back to another function first. A cold boot (battery out for 10 seconds) does the same.
 VERSION="1.1"
 printf '\033]0;%s\007' "A7C II put back Big 6 - kit $VERSION"
-echo "==== A7C II put back Big 6 (big6_c2_v1), kit $VERSION: open_gate_apply_c2.py 40c62354a039 ===="
+echo "==== A7C II put back Big 6 (big6_c2_v1), kit $VERSION: open_gate_apply_c2.py 7edf89a248d6 ===="
 echo "A7C II open gate test kit $VERSION (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
 echo "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."
 cd "$(dirname "$0")" || exit 1
