@@ -470,15 +470,32 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
     _build_mp_header("ogfile2560_hs_s_30_c2_v1", av, lm, patches_2560, all_desc_2560,
                      libmpr_code_guards=base_2560_enc["libmpr_code_guards"])
 
-    # Emulate the 60 Hz (NTSC) stored drive record for mode 0x880 (S0..S10 + stored_record_extra)
-    sensor_57_patches = [
+    # Dedicated 60 Hz (NTSC) 0x880 sensor design for 3840x2560 (ogsq880ntsc_c2_v1)
+    base_sq_sensor = json.loads((DESIGNS / "ogsq880_c2_v1.json").read_text(encoding="utf8"))
+    pts_sq = [
         (int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"]))
-        for p in base_57_sensor["patches"]
+        for p in base_sq_sensor["patches"]
     ]
-    r_stock_57, r_new_57, offs_57 = _emulate_record(
-        cp, 0x880, sensor_57_patches, pal=False, extra=base_57_sensor.get("stored_record_extra")
+    r_stock_sq, r_new_sq, offs_sq = _emulate_record(
+        cp, 0x880, pts_sq, pal=False, extra=base_sq_sensor.get("stored_record_extra")
     )
-    assert len(offs_57) == 31 and offs_57[0] == 0x6, (len(offs_57), offs_57[:8])
+    assert len(offs_sq) == 31 and offs_sq[0] == 0x6, (len(offs_sq), offs_sq[:8])
+    d_sq_sens = {
+        "design": "ogsq880ntsc_c2_v1",
+        "based_on": "ogsq880_c2_v1",
+        "build": "a7c2_201",
+        "artifact_sha256": cp_sha,
+        "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+        "mode_id": "0x880",
+        "patches": base_sq_sensor["patches"],
+    }
+    (DESIGNS / "ogsq880ntsc_c2_v1.json").write_text(json.dumps(d_sq_sens, indent=1) + "\n", encoding="utf8")
+    _write_sites_header(
+        "ogsq880ntsc_c2_v1", cp, cp_sha,
+        pts_sq,
+        "0x880", r_stock_sq, r_new_sq, offs_sq,
+        "NTSC 29.97p 3840x2560 7K-readout mode 0x880 (60 Hz stored record)",
+    )
 
     # 2) For each 4992x3328, 5248x3456, 5376x3520:
     for size, W, H, iv_prefix, s_name, cp_name, enc_name in OG30P_SIZES:
@@ -518,10 +535,15 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
             (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
         else:
             c2_patches = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))["patches"]
+        c2_pts = [(int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])) for p in c2_patches]
+        r_stock_w, r_new_w, offs_w = _emulate_record(
+            cp, 0x880, c2_pts, pal=False, extra=base_57_sensor.get("stored_record_extra")
+        )
+        assert len(offs_w) == 31 and offs_w[0] == 0x6, (s_name, len(offs_w), offs_w[:8])
         _write_sites_header(
             s_name, cp, cp_sha,
-            [(int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])) for p in c2_patches],
-            "0x880", bytes(r_stock_57), bytes(r_new_57), offs_57,
+            c2_pts,
+            "0x880", r_stock_w, r_new_w, offs_w,
             f"Ported from PR36 {iv_prefix}n880ntsc_v1 ({size} NTSC 29.97p 0x880)",
         )
 
@@ -782,7 +804,7 @@ def main() -> None:
 
     _build_og30p(cp, cp_sha, av, lm)
     _build_hq100p(cp, cp_sha, av, lm)
-    print("Generated all 12 A7C II 2.01 designs and expected_*.h headers.")
+    print("Generated all 13 A7C II 2.01 designs and expected_*.h headers.")
 
 
 if __name__ == "__main__":

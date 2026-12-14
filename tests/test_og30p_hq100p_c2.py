@@ -43,6 +43,8 @@ REC_LEN = 0x170
 MODE_COUNT = 30
 
 NEW_DESIGNS_LEVELS = (
+    (5, "ogsq880ntsc_c2_v1"),
+    (6, "ogsq880ntsc_c2_v1"),
     (5, "og4992n880_c2_v1"),
     (6, "og4992n880_c2_v1"),
     (5, "og5248n880_c2_v1"),
@@ -310,7 +312,7 @@ class TestOg30pHq100pC2(unittest.TestCase):
             0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
             0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
         }
-        for name in ("og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1"):
+        for name in ("ogsq880ntsc_c2_v1", "og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1"):
             htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
             roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
@@ -322,10 +324,18 @@ class TestOg30pHq100pC2(unittest.TestCase):
                 self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
 
     def test_unicorn_sensor_and_cp_libraries(self):
+        sys.path.insert(0, str(ROOT / "windows/tools/modding/c2"))
+        import build_og30p_hq100p_c2 as B  # noqa: E402
         dev = _find_fw_dev()
         cp = _dev_file(dev, "nflasha8", "cpapp-b.bin").read_bytes()
+        ids = struct.unpack_from(f"<{MODE_COUNT}I", cp, IDS_VA - CP_BASE)
+        idx_880 = ids.index(0x880)
+        idx_ae0 = ids.index(0xAE0)
+        rec880_ntsc_stock = B._emulate_record(cp, 0x880, [], pal=False)[0]
+        rec880_pal_stock = B._emulate_record(cp, 0x880, [], pal=True)[0]
+        rec_ae0_pal_stock = B._emulate_ae0_pal_record(cp)[0]
 
-        def make_cp_ram():
+        def make_cp_ram(pal_880: bool = False):
             ram: dict[int, bytearray] = {}
             for off in range(0, len(cp), 4096):
                 ram[CP_BASE + off] = bytearray(cp[off:off + 4096].ljust(4096, b"\0"))
@@ -338,20 +348,19 @@ class TestOg30pHq100pC2(unittest.TestCase):
             p_obj = obj & ~0xFFF
             ram.setdefault(p_obj, bytearray(4096))
             struct.pack_into("<6I", ram[p_obj], obj & 0xFFF, VTABLE_VA, MODE_COUNT, IDS_VA, 0, RECS_VA, 0xDE9A4C)
-            # Load stored record stock bytes for 0x880 (idx 9) and 0xae0 (idx 11) from expected_sites headers
-            for mode_idx, hdr_name in ((9, "og4992n880_c2_v1"), (11, "ae0c8pal_c2_v1")):
-                htxt = (CT6 / "helper" / f"expected_sites_{hdr_name}.h").read_text(encoding="utf8")
-                roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
-                rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            # Seed full 368-byte stored records directly from Thumb-2 calculator (not from headers)
+            rec_880 = rec880_pal_stock if pal_880 else rec880_ntsc_stock
+            for mode_idx, full_rec in ((idx_880, rec_880), (idx_ae0, rec_ae0_pal_stock)):
                 rec_addr = RECS_VA + mode_idx * REC_LEN
-                for o, b in zip(roffs, rstock):
+                for o, b in enumerate(full_rec):
                     a = rec_addr + o
                     ram.setdefault(a & ~0xFFF, bytearray(4096))[a & 0xFFF] = b
             return ram
 
-        # Test all 4 new sensor L5/L6 pairs
-        for name in ("og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1", "ae0c8pal_c2_v1"):
-            ram = make_cp_ram()
+        # Test all 5 new sensor L5/L6 pairs
+        ntsc_designs = ("ogsq880ntsc_c2_v1", "og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1")
+        for name in ntsc_designs + ("ae0c8pal_c2_v1",):
+            ram = make_cp_ram(pal_880=False)
             out, st = _run_elf(P.library_file(5, name), cp_ram=ram)
             self.assertIn("DONE:", out, f"{name} L5 failed: {out}")
             self.assertGreater(st["dma_writes"], 0)
@@ -360,6 +369,10 @@ class TestOg30pHq100pC2(unittest.TestCase):
             self.assertEqual(st2["dma_writes"], 0)
             out3, _ = _run_elf(P.library_file(6, name), cp_ram=ram)
             self.assertIn("DONE:", out3)
+            if name in ntsc_designs:
+                rec_addr = RECS_VA + idx_880 * REC_LEN
+                got_rec = bytes(ram[(rec_addr + o) & ~0xFFF][(rec_addr + o) & 0xFFF] for o in range(REC_LEN))
+                self.assertEqual(got_rec, rec880_ntsc_stock, f"{name} L6 did not restore full 368-byte 60 Hz stock record")
             # Foreign byte refusal
             d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
             a0 = int(d["patches"][0]["addr"], 16)
@@ -367,6 +380,18 @@ class TestOg30pHq100pC2(unittest.TestCase):
             out4, st4 = _run_elf(P.library_file(5, name), cp_ram=ram)
             self.assertIn("!!", out4)
             self.assertEqual(st4["dma_writes"], 0)
+
+        # Cross-family negative checks: NTSC 30p steps refuse on 50 Hz PAL record; PAL ogsq880 refuses on 60 Hz NTSC record
+        for name in ntsc_designs:
+            for lvl in (5, 6):
+                ram_pal = make_cp_ram(pal_880=True)
+                out_r, st_r = _run_elf(P.library_file(lvl, name), cp_ram=ram_pal)
+                self.assertIn("!!", out_r, f"{name} L{lvl} should refuse on 50 Hz PAL record: {out_r}")
+                self.assertEqual(st_r["dma_writes"], 0)
+        ram_ntsc = make_cp_ram(pal_880=False)
+        out_pal, st_pal = _run_elf(P.library_file(5, "ogsq880_c2_v1"), cp_ram=ram_ntsc)
+        self.assertIn("!!", out_pal, f"ogsq880_c2_v1 should refuse on 60 Hz NTSC record: {out_pal}")
+        self.assertEqual(st_pal["dma_writes"], 0)
 
         # Test all 3 new scaler/DMM L16/L17 pairs
         for name in ("og4992cp_c2_v1", "og5248cp_c2_v1", "og5376x3520cp_c2_v1"):

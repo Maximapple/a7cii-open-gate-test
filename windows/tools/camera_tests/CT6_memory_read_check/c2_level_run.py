@@ -168,6 +168,8 @@ PINS.update({
 #   - og30p: NTSC 29.97p 7K-readout open-gate presets (3840x2560, 4992x3328, 5248x3456, 5376x3520) via drive mode 0x880 + 29.97p encoder descriptors (dual-build libmpr.so 2025101101/2025092301)
 #   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_c2_v1) + AVC High 4:2:2 10-bit 100M (hd100pal422_c2_v2)
 PINS.update({
+    (5, "ogsq880ntsc_c2_v1"): "8f4b05ad3a4b73538d2eb0dce51fb4057aa450f1c538fdded14b511b0df1713f",
+    (6, "ogsq880ntsc_c2_v1"): "203a1ae6aee044759219a7d8722014cc9ccb4c9a790f74d8c58922b0bf25a172",
     (5, "og4992n880_c2_v1"): "39fd6be8c42a89b303948f766441d363eaf5297ad903dc240a466aa5fe57ac27",
     (6, "og4992n880_c2_v1"): "3369744f7d3aa4aa5eb51d1ab2a3b483fc0d112c34dd398589b3c65684addd2b",
     (5, "og5248n880_c2_v1"): "1eb095c53b83cda4876d91c7573896f74774811d55ac947a4d66f5124b8083d1",

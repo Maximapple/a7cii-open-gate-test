@@ -15,7 +15,7 @@ cd "$H/../helper"
 CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 OUT=()
-for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1 og4992n880_c2_v1 og5248n880_c2_v1 og5376x3520n880_c2_v1 ae0c8pal_c2_v1; do
+for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 ogsq880ntsc_c2_v1 og57n880_c2_v1 og4992n880_c2_v1 og5248n880_c2_v1 og5376x3520n880_c2_v1 ae0c8pal_c2_v1; do
   for L in 5 6; do
     "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
       readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
