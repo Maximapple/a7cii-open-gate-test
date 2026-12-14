@@ -381,12 +381,29 @@ def connect(session):
         rows = c.print_pnp(session, "after the switch")
         if handle is None:
             there = [r for r in rows if sys.platform == "win32" and "PID_0336" in (r.get("instance_id") or "").upper()]
+            reason = "service_timeout_no_driver" if there else "service_timeout"
+            session.results["switch_identity"] = {
+                "switched": True,
+                "matched": False,
+                "reason": reason,
+                "pre": pre_id,
+                "post": None,
+            }
+            session.log("switch_identity_rejected", reason=reason, pre=pre_id)
             if there:
                 session.results["service_device_seen_by_windows"] = c.mask_instance_id(there[0]["instance_id"])
-                raise c.StopTest("EXPECTED on a first run: the camera is in service mode (054C:0336) but that "
-                                 "device has no libusb driver yet. Leave the camera connected and on, install "
-                                 "libusb-win32 for it with Zadig, then run this command again")
-            raise c.StopTest("the camera did not come back as a service device within 120 seconds")
+                raise SwitchIdentityRejected(
+                    reason,
+                    "EXPECTED on a first run: the camera is in service mode (054C:0336) but that "
+                    "device has no libusb driver yet. Leave the camera connected and on, install "
+                    "libusb-win32 for it with Zadig, then run this command again",
+                    pre_identity=pre_id,
+                )
+            raise SwitchIdentityRejected(
+                reason,
+                "the camera did not come back as a service device within 120 seconds",
+                pre_identity=pre_id,
+            )
         post_id = read_usb_identity(handle)
         matched, reason, detail = verify_switch_identity(pre_id, post_id)
         session.results["switch_identity"] = {

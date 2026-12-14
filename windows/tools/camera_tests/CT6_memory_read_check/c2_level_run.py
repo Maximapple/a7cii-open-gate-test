@@ -274,7 +274,7 @@ def known_answer(session, camera):
 
 # ------------------------------------------------------------ post-rejection read-only verification
 
-READ_ONLY_PATHS = (R.KNOWN_PATH, VERSION_PATH, R.LIB_PATH, R.RESULT_PATH)
+READ_ONLY_PATHS = (R.KNOWN_PATH, VERSION_PATH, R.LIB_PATH, R.BUSY_PATH, R.RESULT_PATH)
 READ_ONLY_RULES = {
     (c.PFUNC_ADJUST, 0x1001, R.SET_FILE_PATH): ("SET_FILE_PATH", lambda p: p[:1] == b"\x00" and p[1:] in READ_ONLY_PATHS),
     (c.PFUNC_ADJUST, 0x1001, R.GET_FILE2): ("GET_FILE2", lambda p: p == b"\x00\xff\x00"),
@@ -413,6 +413,66 @@ def _open_readonly_service_driver(session, pre_identity, list_devices=None, open
     return _switch_verified_msc_to_service(session, handle, pre_identity)
 
 
+def default_readonly_stock_check(session, camera, pre_identity, result_info):
+    """Built-in zero-write verdict from verified session writes + service-partition files.
+
+    OFFLINE-EMULATED ONLY — zero-write service protocol cannot read arbitrary live process RAM
+    without uploading a helper, so stock confirmation rests on 0 session writes/deletes and
+    clean service-partition artifacts (libJit.so, jbusy, readcheck_result.txt).
+    """
+    writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
+    deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
+    done_steps = (session.results.get("one_session") or {}).get("done", 0)
+    if writes_sent or deletes_sent or done_steps:
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
+            "stock_evidence": "session_had_writes",
+            "live_ram_inspected": False,
+            "writes_sent": writes_sent,
+            "deletes_sent": deletes_sent,
+            "reason": "current session already performed writes/deletes (%d/%d) or completed %d step(s)"
+            % (writes_sent, deletes_sent, done_steps),
+        }
+    r_status = result_info.get("result_status")
+    r_detail = result_info.get("result_detail") or ""
+    if r_status == "STOCK_RO":
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "CONFIRMED_STOCK_NO_HELPER",
+            "stock_confirmed": True,
+            "stock_evidence": "readcheck_result_stock_ro",
+            "live_ram_inspected": False,
+            "writes_sent": 0,
+            "deletes_sent": 0,
+            "reason": "confirmed original camera %s with helper/busy absent and read-only verdict (%s); live process RAM not directly inspected without a helper (0 writes, 0 deletes)"
+            % (pre_identity["body_label"], r_detail),
+        }
+    if r_status == "ABSENT":
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "CONFIRMED_STOCK_NO_HELPER",
+            "stock_confirmed": True,
+            "stock_evidence": "service_fs_clean_no_result",
+            "live_ram_inspected": False,
+            "writes_sent": 0,
+            "deletes_sent": 0,
+            "reason": "confirmed original camera %s with helper, jbusy, and readcheck_result.txt absent and 0 writes/deletes; live process RAM not directly inspected without a helper"
+            % pre_identity["body_label"],
+        }
+    return {
+        "body_label": pre_identity["body_label"],
+        "status": "UNCERTAIN",
+        "stock_confirmed": False,
+        "stock_evidence": "inconclusive_result_status",
+        "live_ram_inspected": False,
+        "writes_sent": 0,
+        "deletes_sent": 0,
+        "reason": r_detail or "inconclusive read-only stock verdict",
+    }
+
+
 def verify_original_camera_stock_readonly(
     session,
     pre_identity,
@@ -433,7 +493,7 @@ def verify_original_camera_stock_readonly(
     import ct1_stage2_service as service
     original_body = pre_identity.get("body_label") if isinstance(pre_identity, dict) else None
 
-    def finish(status, helper_absent, stock_confirmed, reason):
+    def finish(status, helper_absent, stock_confirmed, reason, *, busy_absent=None, stock_evidence=None, live_ram_inspected=False):
         writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
         deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
         if writes_sent or deletes_sent:
@@ -445,7 +505,10 @@ def verify_original_camera_stock_readonly(
             "status": status,
             "original_body": original_body,
             "helper_absent": helper_absent,
+            "busy_absent": busy_absent,
             "stock_confirmed": bool(stock_confirmed),
+            "stock_evidence": stock_evidence,
+            "live_ram_inspected": bool(live_ram_inspected),
             "writes_sent": writes_sent,
             "deletes_sent": deletes_sent,
             "reason": reason,
@@ -483,7 +546,7 @@ def verify_original_camera_stock_readonly(
         if inner is None:
             return finish("UNCERTAIN", None, False, err or "could not open original camera read-only")
 
-    state = {"helper_absent": None}
+    state = {"helper_absent": None, "busy_absent": None}
 
     def inspect(camera):
         want_di = (c.EXTRACTED / R.KNOWN_FILE).read_bytes()
@@ -504,50 +567,107 @@ def verify_original_camera_stock_readonly(
             return finish("UNCERTAIN", None, False, "libJit.so read probe failed (%s: %s)" % (type(exc).__name__, exc))
         if there_lib:
             state["helper_absent"] = False
-            return finish("HELPER_PRESENT", False, False, "/tmp/jiritsu/libJit.so is present on the service partition (%d bytes)" % len(lib_bytes))
+            return finish(
+                "HELPER_PRESENT",
+                False,
+                False,
+                "/tmp/jiritsu/libJit.so is present on the service partition (%d bytes)" % len(lib_bytes),
+                stock_evidence="helper_present",
+            )
         state["helper_absent"] = True
+
+        try:
+            there_busy, _busy_bytes = R.read(camera, R.BUSY_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", True, False, "jbusy read probe failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=None)
+        if there_busy:
+            state["busy_absent"] = False
+            return finish(
+                "UNCERTAIN",
+                True,
+                False,
+                "/tmp/jbusy is present; helper execution state is uncertain",
+                busy_absent=False,
+                stock_evidence="jbusy_present",
+            )
+        state["busy_absent"] = True
 
         try:
             there_res, res_bytes = R.read(camera, R.RESULT_PATH)
         except Exception as exc:
-            return finish("UNCERTAIN", True, False, "readcheck_result.txt probe failed (%s: %s)" % (type(exc).__name__, exc))
+            return finish("UNCERTAIN", True, False, "readcheck_result.txt probe failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=True)
 
         if there_res:
             r_status, r_detail = _classify_readcheck_result(res_bytes)
             if r_status == "NON_STOCK":
-                return finish("NON_STOCK", True, False, r_detail)
+                return finish("NON_STOCK", True, False, r_detail, busy_absent=True, stock_evidence="readcheck_result_non_stock")
             if r_status != "STOCK_RO":
-                return finish("UNCERTAIN", True, False, r_detail)
+                return finish("UNCERTAIN", True, False, r_detail, busy_absent=True, stock_evidence="readcheck_result_uncertain")
         else:
             r_status, r_detail = "ABSENT", "readcheck_result.txt absent"
 
+        info = {"result_status": r_status, "result_detail": r_detail, "busy_absent": True}
         if stock_check is not None:
             try:
-                verdict = stock_check(session, camera, pre_identity, {"result_status": r_status, "result_detail": r_detail})
+                verdict = stock_check(session, camera, pre_identity, info)
             except c.GuardRefusal as exc:
-                return finish("UNCERTAIN", True, False, "stock_check attempted disallowed packet (%s)" % exc)
+                return finish("UNCERTAIN", True, False, "stock_check attempted disallowed packet (%s)" % exc, busy_absent=True)
             except Exception as exc:
-                return finish("UNCERTAIN", True, False, "stock_check failed (%s: %s)" % (type(exc).__name__, exc))
-        else:
+                return finish("UNCERTAIN", True, False, "stock_check failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=True)
+        elif readonly_verdict is not None:
             verdict = readonly_verdict
+        else:
+            verdict = default_readonly_stock_check(session, camera, pre_identity, info)
 
         if not isinstance(verdict, dict):
-            return finish("UNCERTAIN", True, False, "missing or invalid zero-write stock verdict")
+            return finish("UNCERTAIN", True, False, "missing or invalid zero-write stock verdict", busy_absent=True)
         if verdict.get("body_label") != original_body:
-            return finish("UNCERTAIN", True, False, "stock verdict body_label does not match original camera")
+            return finish("UNCERTAIN", True, False, "stock verdict body_label does not match original camera", busy_absent=True)
         if verdict.get("writes_sent", 0) != 0 or verdict.get("deletes_sent", 0) != 0:
-            return finish("UNCERTAIN", True, False, "stock verdict was not produced with 0 writes and 0 deletes")
+            return finish("UNCERTAIN", True, False, "stock verdict was not produced with 0 writes and 0 deletes", busy_absent=True)
         v_status = str(verdict.get("status") or "").upper()
+        v_evidence = verdict.get("stock_evidence")
+        v_live_ram = bool(verdict.get("live_ram_inspected", False))
         if v_status == "NON_STOCK" or verdict.get("non_stock") is True:
-            return finish("NON_STOCK", True, False, verdict.get("reason") or "camera memory reported non-stock")
+            return finish(
+                "NON_STOCK",
+                True,
+                False,
+                verdict.get("reason") or "camera memory reported non-stock",
+                busy_absent=True,
+                stock_evidence=v_evidence,
+                live_ram_inspected=v_live_ram,
+            )
         if verdict.get("stock_confirmed") is True:
-            return finish("CONFIRMED_STOCK_NO_HELPER", True, True, verdict.get("reason") or "confirmed stock state and helper absent (0 writes, 0 deletes)")
-        return finish("UNCERTAIN", True, False, verdict.get("reason") or "inconclusive stock verdict")
+            return finish(
+                "CONFIRMED_STOCK_NO_HELPER",
+                True,
+                True,
+                verdict.get("reason") or "confirmed stock state and helper absent (0 writes, 0 deletes)",
+                busy_absent=True,
+                stock_evidence=v_evidence,
+                live_ram_inspected=v_live_ram,
+            )
+        return finish(
+            "UNCERTAIN",
+            True,
+            False,
+            verdict.get("reason") or "inconclusive stock verdict",
+            busy_absent=True,
+            stock_evidence=v_evidence,
+            live_ram_inspected=v_live_ram,
+        )
 
     try:
         return readonly_service_session(session, inner, inspect)
     except Exception as exc:
-        return finish("UNCERTAIN", state["helper_absent"], False, "read-only session failed (%s: %s)" % (type(exc).__name__, exc))
+        return finish(
+            "UNCERTAIN",
+            state["helper_absent"],
+            False,
+            "read-only session failed (%s: %s)" % (type(exc).__name__, exc),
+            busy_absent=state["busy_absent"],
+        )
 
 
 def make_sim(lib, files=None, fault=None):

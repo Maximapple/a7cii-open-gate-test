@@ -367,6 +367,14 @@ def _run_post_rejection_check(session, R, ad, post_rejection_check, pre_identity
     return check_fn(session, pre_identity)
 
 
+def _is_usb_or_timeout_error(exc):
+    """True for USB transport/timeout exceptions where recovery inspection should still run."""
+    if isinstance(exc, TimeoutError):
+        return True
+    name = type(exc).__name__.lower()
+    return "timeout" in name or "usb" in name
+
+
 def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
           post_rejection_check=None, session_write=True, pnp_sleep=3):
     R, c = ad.R, ad.c
@@ -388,6 +396,18 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
                 if rec_check is not None:
                     exc.recovery_check = rec_check
             raise
+        except Exception as exc:
+            if not _is_usb_or_timeout_error(exc):
+                raise
+            session.results["one_session_stop"] = "before the first step: %s: %s" % (type(exc).__name__, exc)
+            session.results["service_usb_timeout"] = {
+                "stage": "connect",
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            }
+            if session.results.get("post_rejection_check") is None:
+                pre_id = (session.results.get("switch_identity") or {}).get("pre")
+                _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+            raise c.StopTest("service USB timeout/error during connect (%s: %s)" % (type(exc).__name__, exc)) from exc
         try:
             R.service_session(session, inner, lambda cam: body(session, cam, plan, libs, ad, first_clear=first_clear), libs[ad.key(plan[0])])
         except c.StopTest as exc:
@@ -396,6 +416,18 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
                 pre_id = (session.results.get("switch_identity") or {}).get("pre")
                 _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
             raise
+        except Exception as exc:
+            if not _is_usb_or_timeout_error(exc):
+                raise
+            session.results["one_session_stop"] = "%s: %s" % (type(exc).__name__, exc)
+            session.results["service_usb_timeout"] = {
+                "stage": "service_session",
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            }
+            if session.results.get("post_rejection_check") is None and not (session.results.get("one_session") or {}).get("done"):
+                pre_id = (session.results.get("switch_identity") or {}).get("pre")
+                _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+            raise c.StopTest("service USB timeout/error during service session (%s: %s)" % (type(exc).__name__, exc)) from exc
         finally:
             if pnp_sleep:
                 time.sleep(pnp_sleep)

@@ -969,14 +969,42 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         self.assertFalse(r2["stock_confirmed"])
         self.assertTrue(r2["blocked"])
 
-        # 3. Missing verdict -> UNCERTAIN, blocked=True
+        # 3. Missing/invalid explicit verdict -> UNCERTAIN, jbusy present -> UNCERTAIN, malformed result -> UNCERTAIN (all blocked=True)
         sim_clean, _ = self._make_ro_sim()
         s3 = ct1.Session("ro_missing_verdict", write=False, test="CT6")
-        r3 = P.verify_original_camera_stock_readonly(s3, pre_id, service_driver=sim_clean)
+        r3 = P.verify_original_camera_stock_readonly(s3, pre_id, service_driver=sim_clean, stock_check=lambda *_a: None)
         self.assertEqual(r3["status"], "UNCERTAIN")
         self.assertTrue(r3["helper_absent"])
+        self.assertTrue(r3["busy_absent"])
         self.assertFalse(r3["stock_confirmed"])
         self.assertTrue(r3["blocked"])
+
+        sim_empty_v, _ = self._make_ro_sim()
+        s3b = ct1.Session("ro_empty_verdict", write=False, test="CT6")
+        r3b = P.verify_original_camera_stock_readonly(s3b, pre_id, service_driver=sim_empty_v, readonly_verdict={})
+        self.assertEqual(r3b["status"], "UNCERTAIN")
+        self.assertFalse(r3b["stock_confirmed"])
+        self.assertTrue(r3b["blocked"])
+
+        sim_jbusy, _ = self._make_ro_sim(files={"/tmp/jbusy": b"busy"})
+        s3c = ct1.Session("ro_jbusy", write=False, test="CT6")
+        r3c = P.verify_original_camera_stock_readonly(s3c, pre_id, service_driver=sim_jbusy)
+        self.assertEqual(r3c["status"], "UNCERTAIN")
+        self.assertTrue(r3c["helper_absent"])
+        self.assertFalse(r3c["busy_absent"])
+        self.assertEqual(r3c["stock_evidence"], "jbusy_present")
+        self.assertFalse(r3c["stock_confirmed"])
+        self.assertTrue(r3c["blocked"])
+
+        sim_bad_res, _ = self._make_ro_sim(files={"/tmp_wbshd/readcheck_result.txt": b"truncated"})
+        s3d = ct1.Session("ro_bad_result_txt", write=False, test="CT6")
+        r3d = P.verify_original_camera_stock_readonly(s3d, pre_id, service_driver=sim_bad_res)
+        self.assertEqual(r3d["status"], "UNCERTAIN")
+        self.assertTrue(r3d["helper_absent"])
+        self.assertTrue(r3d["busy_absent"])
+        self.assertEqual(r3d["stock_evidence"], "readcheck_result_uncertain")
+        self.assertFalse(r3d["stock_confirmed"])
+        self.assertTrue(r3d["blocked"])
 
         # 4. Non-stock verdict & non-stock readcheck_result.txt -> NON_STOCK, blocked=True
         sim_clean4, _ = self._make_ro_sim()
@@ -1071,6 +1099,226 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
             bad_codes = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in bad_sim.service_packets]
             self.assertNotIn(R.SET_FILE2, bad_codes)
             self.assertNotIn(R.FILE_DELETE2, bad_codes)
+
+        self._with_patched_usb(run)
+
+    def test_normal_launcher_identity_rejection_uses_builtin_readonly_stock_check(self):
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_orig = "SYNTH_ORIG_LAUNCHER_101"
+        s_other = "SYNTH_OTHER_LAUNCHER_202"
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(2, 1)))
+        orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        stock_ro_txt = b"readcheck 1 level 18\neuid 0\n== level 18 verdict: READY: all sites stock\n"
+        lead = b"== done, bytes written before this line: "
+        stock_ro_txt += lead + b"%d\n" % (len(stock_ro_txt) + len(lead))
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            orig_wait = app.wait_for_drive
+            orig_osn_sleep = osn.time.sleep
+            orig_app_sleep = app.time.sleep
+            try:
+                app.wait_for_drive = lambda first=True: True
+                osn.time.sleep = lambda _s: None
+                app.time.sleep = lambda _s: None
+                libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+
+                cases = [
+                    ("clean_stock", None, "CONFIRMED_STOCK_NO_HELPER", True, True, "service_fs_clean_no_result"),
+                    ("stock_ro_file", {"/tmp_wbshd/readcheck_result.txt": stock_ro_txt}, "CONFIRMED_STOCK_NO_HELPER", True, True, "readcheck_result_stock_ro"),
+                    ("jbusy_present", {"/tmp/jbusy": b"busy"}, "UNCERTAIN", False, False, "jbusy_present"),
+                ]
+                for label, extra_files, exp_status, exp_busy_absent, exp_confirmed, exp_evidence in cases:
+                    with self.subTest(case=label):
+                        ro_sim, _ = self._make_ro_sim(files=extra_files)
+                        polls = [([orig_msc], []), ([], [other_svc]), ([], [orig_svc])]
+                        svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [orig_svc])
+                        libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: ro_sim})()
+                        with tempfile.TemporaryDirectory() as tmp:
+                            ct1.PRIVATE_ROOT = Path(tmp)
+                            buf = io.StringIO()
+                            with contextlib.redirect_stdout(buf):
+                                with self.assertRaises(SystemExit) as cm:
+                                    app.one_session_apply(plan, "2.01", "NTSC", None)
+                            self.assertEqual(cm.exception.code, 1)
+                            manifests = sorted(Path(tmp).glob("CT6_*/manifest.json"))
+                            self.assertEqual(len(manifests), 1)
+                            man = json.loads(manifests[0].read_text(encoding="utf8"))
+                            self.assertEqual(man["status"], "stopped")
+                            pr = man["results"]["post_rejection_check"]
+                            self.assertEqual(pr["status"], exp_status)
+                            self.assertTrue(pr["helper_absent"])
+                            self.assertEqual(pr["busy_absent"], exp_busy_absent)
+                            self.assertEqual(pr["stock_confirmed"], exp_confirmed)
+                            self.assertEqual(pr["stock_evidence"], exp_evidence)
+                            self.assertFalse(pr["live_ram_inspected"])
+                            self.assertTrue(pr["blocked"])
+                            self.assertEqual(pr["writes_sent"], 0)
+                            self.assertEqual(pr["deletes_sent"], 0)
+                            self.assertFalse(ro_sim.unexpected)
+                            self.assertNotIn(s_orig, json.dumps(man))
+                            self.assertNotIn(s_other, json.dumps(man))
+            finally:
+                app.wait_for_drive = orig_wait
+                osn.time.sleep = orig_osn_sleep
+                app.time.sleep = orig_app_sleep
+
+        self._with_patched_usb(run)
+
+    def test_service_usb_timeout_triggers_recovery_and_stays_blocked(self):
+        import ct1_stage2_service as service
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_orig = "SYNTH_TIMEOUT_ORIG_303"
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+            svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
+            pre_id = service.read_usb_identity(msc_h)
+            ad = osn.DesignAdapter(R, ct1, name="timeout_test")
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = osn.libraries(plan, ad)
+
+            orig_wait = app.wait_for_drive
+            orig_osn_sleep = osn.time.sleep
+            orig_app_sleep = app.time.sleep
+            try:
+                app.wait_for_drive = lambda first=True: True
+                osn.time.sleep = lambda _s: None
+                app.time.sleep = lambda _s: None
+                libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+
+                # 1. wait_for_service_device timeout + original body absent on recovery -> UNCERTAIN, blocked=True
+                def set_polls_absent():
+                    polls = [([msc_h], [])]
+                    svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [])
+
+                set_polls_absent()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    live1 = osn.run_live(plan, libs, ad, "2.01", pnp_sleep=0)
+                self.assertEqual(live1["switch_identity_rejected"]["reason"], "service_timeout")
+                self.assertEqual(live1["post_rejection_check"]["status"], "UNCERTAIN")
+                self.assertFalse(live1["post_rejection_check"]["stock_confirmed"])
+                self.assertTrue(live1["post_rejection_check"]["blocked"])
+                self.assertEqual(live1["post_rejection_check"]["writes_sent"], 0)
+                self.assertEqual(live1["post_rejection_check"]["deletes_sent"], 0)
+
+                set_polls_absent()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit) as cm1:
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                    self.assertEqual(cm1.exception.code, 1)
+                    man1 = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
+                    self.assertEqual(man1["results"]["switch_identity_rejected"]["reason"], "service_timeout")
+                    self.assertEqual(man1["results"]["post_rejection_check"]["status"], "UNCERTAIN")
+                    self.assertFalse(man1["results"]["post_rejection_check"]["stock_confirmed"])
+                    self.assertTrue(man1["results"]["post_rejection_check"]["blocked"])
+
+                # 2. wait_for_service_device timeout + original body reachable & clean on recovery -> CONFIRMED_STOCK_NO_HELPER, STILL blocked (SystemExit(1))
+                clean_sim, _ = self._make_ro_sim()
+                libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: clean_sim})()
+
+                def set_polls_recover():
+                    # Initial poll sees MSC; next 240 wait_for_service_device polls see nothing; recovery sees svc_h
+                    state = {"n": 0}
+                    def _poll():
+                        state["n"] += 1
+                        if state["n"] == 1:
+                            return ([msc_h], [])
+                        if state["n"] <= 241:
+                            return ([], [])
+                        return ([], [svc_h])
+                    svc.libusb_devices = _poll
+
+                set_polls_recover()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    live2 = osn.run_live(plan, libs, ad, "2.01", pnp_sleep=0)
+                self.assertEqual(live2["switch_identity_rejected"]["reason"], "service_timeout")
+                self.assertEqual(live2["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+                self.assertEqual(live2["post_rejection_check"]["original_body"], pre_id["body_label"])
+                self.assertTrue(live2["post_rejection_check"]["helper_absent"])
+                self.assertTrue(live2["post_rejection_check"]["stock_confirmed"])
+                self.assertTrue(live2["post_rejection_check"]["blocked"])
+
+                set_polls_recover()
+                clean_sim2, _ = self._make_ro_sim()
+                libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: clean_sim2})()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit) as cm2:
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                    self.assertEqual(cm2.exception.code, 1)
+                    man2 = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
+                    self.assertEqual(man2["results"]["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+                    self.assertTrue(man2["results"]["post_rejection_check"]["blocked"])
+
+                # 3. Service-session USB timeout (TimeoutError before any write) + recovery camera cannot verify stock state -> UNCERTAIN, blocked=True
+                def make_timeout_sim():
+                    tsim, _ = self._make_ro_sim()
+                    orig_write = tsim.write
+                    state = {"service_seen": 0}
+                    def timeout_write(data, ep=0):
+                        # Fail on first service-level adjust command (GET_FILE2), after auth succeeds
+                        if len(data) >= 16 and data[4] == ct1.PFUNC_ADJUST:
+                            state["service_seen"] += 1
+                            raise TimeoutError("simulated service USB timeout")
+                        return orig_write(data, ep)
+                    tsim.write = timeout_write
+                    return tsim
+
+                def setup_session_timeout():
+                    tsim_main = make_timeout_sim()
+                    tsim_rec = make_timeout_sim()
+                    sims = [tsim_main, tsim_rec]
+                    polls = [([msc_h], []), ([], [svc_h]), ([], [svc_h])]
+                    svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [svc_h])
+                    libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: sims.pop(0)})()
+                    return tsim_main
+
+                tsim_live = setup_session_timeout()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    live3 = osn.run_live(plan, libs, ad, "2.01", pnp_sleep=0)
+                self.assertEqual(live3["service_usb_timeout"]["stage"], "service_session")
+                self.assertEqual(live3["post_rejection_check"]["status"], "UNCERTAIN")
+                self.assertFalse(live3["post_rejection_check"]["stock_confirmed"])
+                self.assertTrue(live3["post_rejection_check"]["blocked"])
+                self.assertEqual(live3["post_rejection_check"]["writes_sent"], 0)
+                self.assertEqual(live3["post_rejection_check"]["deletes_sent"], 0)
+                self.assertEqual(tsim_live.loads, 0)
+
+                setup_session_timeout()
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit) as cm3:
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                    self.assertEqual(cm3.exception.code, 1)
+                    man3 = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
+                    self.assertEqual(man3["status"], "stopped")
+                    self.assertEqual(man3["results"]["service_usb_timeout"]["stage"], "service_session")
+                    self.assertEqual(man3["results"]["post_rejection_check"]["status"], "UNCERTAIN")
+                    self.assertFalse(man3["results"]["post_rejection_check"]["stock_confirmed"])
+                    self.assertTrue(man3["results"]["post_rejection_check"]["blocked"])
+                    self.assertEqual(man3["results"]["post_rejection_check"]["writes_sent"], 0)
+                    self.assertEqual(man3["results"]["post_rejection_check"]["deletes_sent"], 0)
+            finally:
+                app.wait_for_drive = orig_wait
+                osn.time.sleep = orig_osn_sleep
+                app.time.sleep = orig_app_sleep
 
         self._with_patched_usb(run)
 
