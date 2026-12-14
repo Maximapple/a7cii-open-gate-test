@@ -57,6 +57,9 @@ NTSC or PAL: the script asks (or take --ntsc / --pal). On the A7C II one pair of
 
     --replug     the old way: each step in its own USB session, with an unplug and replug of the cable in between
     --big6 / --big6-only / --big6-putback   the Big 6 Home Screen on a movie custom key (see above)
+    --ff4k60-58k50-only / --ff4k60-58k50-putback
+                 Uncropped FF 4K 60p/50p (0x5002) + 3.5K 60p/50p OG + 3.5K HD + 5.8K PAL 50p (0x0882)
+                 in 4 atomic RAM-only steps via Extended Format UI (OFFLINE-EMULATED ONLY)
     --dry-run    show what each step would send, on a simulated camera. Nothing is sent, no USB access.
     --selftest   run each step's own self-test on a simulated camera. Nothing is sent.
                  Both also run the whole plan as ONE session on the simulated camera (not with --replug or --putback).
@@ -614,6 +617,31 @@ IBISROLL_NOTES = [
     "for mechanical gimbal shooting while keeping Pitch, Yaw, X, and Y stabilization active.",
     "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (same mechanism hardware-proven on ZV-E1 / FX3).",
 ]
+# Uncropped FF 4K 60p/50p (0x5002) + 3.5K 60p/50p OG + 3.5K HD (0xA6/A7/A8) + 5.8K PAL 50p (0x0882, 0xA9/AA).
+# Four atomic 100% volatile RAM-only steps (zero flash, NAND, Backup.bin, or BKID 0x00030072 NVRAM writes).
+# OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.
+FF4K60_CAVE = step(16, "ff4k60_58k50_a7cii_cave_v1",
+                   "cpapp-b.bin step 1 (write 18 dead UART shell RX cave chunks + 16 B .bss.bound)")
+FF4K60_COMMIT = step(16, "ff4k60_58k50_a7cii_commit_v1",
+                     "cpapp-b.bin step 2 (commit 61 Thumb-2 hook/branch words; zero BKID 0x00030072 NVRAM writes)")
+FF4K60_MP = step(19, "og35k_mpr_av_c2_v1",
+                 "main processor step 3 (17 av-cam.bin + 37 libmpr.so reloc/3456px words; requires 2025101101)")
+FF4K60_UI = step(37, "extfmt_c2_v1",
+                 "appFw.so step 4 (Extended Format UI in Menu > Shooting > Image Quality > File Format; RAM-only)")
+FF4K60_UI_PB = step(38, "extfmt_c2_v1",
+                    "put back appFw.so Extended Format UI step 1 (restores appFw.so hooks)")
+FF4K60_MP_PB = step(20, "og35k_mpr_av_c2_v1",
+                    "put back av-cam.bin + libmpr.so step 2 (restores 54 words)")
+FF4K60_COMMIT_PB = step(17, "ff4k60_58k50_a7cii_commit_v1",
+                        "put back cpapp-b.bin commit step 3 (restores 61 hook words before cave wipe)")
+FF4K60_CAVE_PB = step(17, "ff4k60_58k50_a7cii_cave_v1",
+                      "put back cpapp-b.bin cave step 4 (zeroes 18 RX cave chunks + 16 B .bss.bound)")
+FF4K60_NOTES = [
+    "Uncropped FF 4K 60p/50p (0x5002) + 3.5K 60p/50p OG + 3.5K HD (0xA6/A7/A8) + 5.8K PAL 50p (0x0882, 0xA9/AA).",
+    "Volatile 4-step RAM-only kit: cpapp-b cave -> cpapp-b commit -> av-cam/libmpr -> appFw.so Extended Format UI.",
+    "Zero flash/NAND/Backup.bin/sdboot writes and zero BKID 0x00030072 NVRAM writes; a cold boot returns the camera to stock.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 
 
 def ibisroll_standalone(argv):
@@ -680,11 +708,81 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def ff4k60_standalone(putback, argv):
+    """Standalone apply (--ff4k60-58k50-only) or putback (--ff4k60-58k50-putback) of ff4k60_58k50 on A7C II 2.01."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    replug = "--replug" in argv
+    steps = ([FF4K60_UI_PB, FF4K60_MP_PB, FF4K60_COMMIT_PB, FF4K60_CAVE_PB] if putback
+             else [FF4K60_CAVE, FF4K60_COMMIT, FF4K60_MP, FF4K60_UI])
+    if "--selftest" in argv:
+        return offline("--selftest", steps, one=not replug)
+    if "--dry-run" in argv:
+        return offline("--dry-run", steps, one=not replug)
+    title = ("Sony A7C II (firmware %s) — put back FF 4K 60p/50p & 5.8K 50p (4 steps)" % FIRMWARE if putback
+             else "Sony A7C II (firmware %s) — FF 4K 60p/50p, 3.5K OG & 5.8K 50p (OFFLINE-EMULATED ONLY)" % FIRMWARE)
+    say(title)
+    say("-" * 78)
+    say()
+    say("This writes TEMPORARY bytes into camera RAM in 4 atomic steps (%s)." % (
+        "one USB session per step, with a replug in between" if replug else "all in ONE USB connection"))
+    say("Nothing is written to flash or NVRAM. A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in FF4K60_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: FF 4K 60p/50p & 5.8K 50p PUT BACK." if putback else "DONE: FF 4K 60p/50p & 5.8K 50p APPLIED (RAM only).")
+    say("=" * 78)
+    if not putback:
+        say("  MENU > Shooting > Image Quality > File Format -> Extended Format (Stock / FF 4K 60p / 3.5K OG 60p / 3.5K HD 60p / 5.8K PAL 50p / 5.8K PAL C60 50p).")
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    if "--ff4k60-58k50-only" in sys.argv[1:] or "--ff4k60-58k50-putback" in sys.argv[1:]:
+        if "--ff4k60-58k50-only" in sys.argv[1:] and "--ff4k60-58k50-putback" in sys.argv[1:]:
+            raise SystemExit("--ff4k60-58k50-only and --ff4k60-58k50-putback do not go together. Nothing was sent.")
+        return ff4k60_standalone("--ff4k60-58k50-putback" in sys.argv[1:], sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
         if "--big6-only" in sys.argv[1:] and "--big6-putback" in sys.argv[1:]:
             raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
@@ -729,6 +827,8 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--ff4k60-58k50-only", action="store_true", help="apply Uncropped FF 4K 60p/50p + 3.5K 60p OG + 3.5K HD + 5.8K PAL 50p (4 atomic RAM-only steps; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--ff4k60-58k50-putback", action="store_true", help="put back the 4 ff4k60_58k50 RAM-only steps in reverse order")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
