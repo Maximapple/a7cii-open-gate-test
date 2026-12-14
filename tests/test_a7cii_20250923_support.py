@@ -551,5 +551,529 @@ class A7CII20250923SupportTests(unittest.TestCase):
             self.assertEqual(R.sent(s_g).count("FILE_DELETE2"), 0)
 
 
+class _FakeUsbDev:
+    def __init__(self, vid=0x054C, pid=0x0DA5, serial=None, bus=1, port_numbers=(2, 1), address=5, i_serial=0, serial_exc=None):
+        self.idVendor = vid
+        self.idProduct = pid
+        self._serial = serial
+        self._serial_exc = serial_exc
+        self.bus = bus
+        self.port_numbers = port_numbers
+        self.address = address
+        self.iSerialNumber = i_serial
+        self.backend = type("_FakeBackend", (), {})()
+
+    @property
+    def serial_number(self):
+        if self._serial_exc is not None:
+            raise self._serial_exc
+        return self._serial
+
+
+class _FakeHandle:
+    def __init__(self, dev):
+        self.handle = dev
+        self.idVendor = dev.idVendor
+        self.idProduct = dev.idProduct
+
+
+class _FakeMscInfo:
+    manufacturer = "Sony"
+    model = "DSC"
+
+
+class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
+    """Deterministic offline simulation tests for UMS -> service-mode identity binding (Safeguard 1)
+    and post-rejection strictly read-only stock-state & helper-absent check (Safeguard 2).
+
+    OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+    """
+
+    def _install_usb_stub_if_missing(self):
+        import types
+        saved = {}
+        try:
+            import usb.core  # noqa: F401
+            import usb.util  # noqa: F401
+            return saved
+        except ImportError:
+            pass
+        for name in ("usb", "usb.core", "usb.util"):
+            saved[name] = sys.modules.get(name)
+        usb_mod = types.ModuleType("usb")
+        core_mod = types.ModuleType("usb.core")
+        util_mod = types.ModuleType("usb.util")
+        core_mod.USBError = type("USBError", (Exception,), {})
+        core_mod.NoBackendError = type("NoBackendError", (Exception,), {})
+        core_mod.find = lambda *a, **kw: []
+        util_mod.get_string = lambda _d, _idx: None
+        util_mod.dispose_resources = lambda _d: None
+        util_mod.claim_interface = lambda _d, _i: None
+        util_mod.release_interface = lambda _d, _i: None
+        usb_mod.core = core_mod
+        usb_mod.util = util_mod
+        sys.modules["usb"] = usb_mod
+        sys.modules["usb.core"] = core_mod
+        sys.modules["usb.util"] = util_mod
+        return saved
+
+    def _restore_usb_stub(self, saved):
+        for name, mod in saved.items():
+            if mod is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = mod
+
+    def _with_patched_usb(self, fn):
+        saved_usb = self._install_usb_stub_if_missing()
+        ct1.use_pmca()
+        import ct1_stage2_service as service
+        import ct6_level1_run as R
+        from pmca.usb.driver.generic import libusb
+
+        orig = {
+            "libusb_devices": service.libusb_devices,
+            "take_macos": service.take_over_from_macos,
+            "take_linux": service.take_over_from_linux,
+            "first_msc": service.first_msc_contact,
+            "phase_a": service.phase_a,
+            "wait_svc": service.wait_for_service_device,
+            "print_pnp": ct1.print_pnp,
+            "sleep": service.time.sleep,
+            "msc_ctx": libusb.MscContext,
+            "vs_ctx": libusb.VendorSpecificContext,
+            "private_root": ct1.PRIVATE_ROOT,
+        }
+        try:
+            service.take_over_from_macos = lambda session, inner: None
+            service.take_over_from_linux = lambda session, inner: None
+            service.first_msc_contact = lambda session, inner, msc_dev: _FakeMscInfo()
+            service.phase_a = lambda session, inner: None
+            ct1.print_pnp = lambda session, label: []
+            service.time.sleep = lambda _s: None
+            return fn(service, R, libusb)
+        finally:
+            service.libusb_devices = orig["libusb_devices"]
+            service.take_over_from_macos = orig["take_macos"]
+            service.take_over_from_linux = orig["take_linux"]
+            service.first_msc_contact = orig["first_msc"]
+            service.phase_a = orig["phase_a"]
+            service.wait_for_service_device = orig["wait_svc"]
+            ct1.print_pnp = orig["print_pnp"]
+            service.time.sleep = orig["sleep"]
+            libusb.MscContext = orig["msc_ctx"]
+            libusb.VendorSpecificContext = orig["vs_ctx"]
+            ct1.PRIVATE_ROOT = orig["private_root"]
+            self._restore_usb_stub(saved_usb)
+
+    def _make_ro_sim(self, files=None, fault=None):
+        P.install()
+        ct1.use_pmca()
+        import ct6_level1_run as R
+        design = "ogfile57_c2_v1"
+        R.LEVEL = 19
+        R.DESIGN = design
+        R.LIB = P.library_file(19, design)
+        R.LIB_SHA256 = P.PINS[(19, design)]
+        lib = R.LIB.read_bytes()
+        return P.make_sim(lib, files=files, fault=fault), lib
+
+    def test_read_usb_identity_redacts_serial_and_supports_get_string_fallback(self):
+        saved_usb = self._install_usb_stub_if_missing()
+        try:
+            import usb.util
+            import ct1_stage2_service as service
+
+            raw_serial = "SYNTHSERIAL009988"
+            expected_sha = hashlib.sha256(raw_serial.encode("utf-8")).hexdigest()
+            dev = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=2, port_numbers=(4, 1), address=99)
+            ident = service.read_usb_identity(_FakeHandle(dev))
+            self.assertTrue(ident["readable"])
+            self.assertEqual(ident["serial_sha256"], expected_sha)
+            self.assertEqual(ident["body_label"], "body-" + expected_sha[:8])
+            self.assertEqual(ident["serial_masked"], "***88")
+            self.assertEqual(ident["bus"], 2)
+            self.assertEqual(ident["port_numbers"], (4, 1))
+            self.assertNotIn("address", ident)
+            self.assertNotIn(raw_serial, json.dumps(ident))
+
+            orig_get_string = usb.util.get_string
+            try:
+                usb.util.get_string = lambda _d, _idx: raw_serial
+                dev_fb = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=None, serial_exc=ValueError("langid"), i_serial=3)
+                ident_fb = service.read_usb_identity(dev_fb)
+                self.assertTrue(ident_fb["readable"])
+                self.assertEqual(ident_fb["serial_sha256"], expected_sha)
+                self.assertIsNone(ident_fb["error"])
+            finally:
+                usb.util.get_string = orig_get_string
+        finally:
+            self._restore_usb_stub(saved_usb)
+
+    def test_successful_pre_post_switch_match_anonymous_body_and_no_raw_serial_leaks(self):
+        import one_session as osn
+
+        raw_serial = "SYNTHALPHACAM7744"
+        expected_sha = hashlib.sha256(raw_serial.encode("utf-8")).hexdigest()
+        expected_body = "body-" + expected_sha[:8]
+
+        def run(service, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(3, 2), address=11))
+            # USB address changes across USB reset (11 -> 27), physical (bus, port_numbers) stays (1, (3, 2))
+            svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=1, port_numbers=(3, 2), address=27))
+            polls = [([msc_h], []), ([], [svc_h])]
+
+            service.libusb_devices = lambda: polls.pop(0) if polls else ([], [svc_h])
+            libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+            sim, lib = self._make_ro_sim()
+            orig_run_helper = R.run_helper
+            done_body = (
+                b"readcheck 1 level 19\neuid 0\n"
+                b"== level 19: apply the main-processor sites of ogfile57_c2_v1\n"
+                b"checks passed: every guard is as in the file, every site holds the stock bytes\n"
+                b"DONE: every site holds the target bytes (apply)\n"
+            )
+            done_result = done_body + b"== done, bytes written before this line: %d\n" % (len(done_body) + 41)
+
+            def open_live_sim(_s, _h):
+                R.run_helper = lambda _data: (done_result, "emulated")
+                return sim
+
+            libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": open_live_sim})()
+
+            ad = osn.DesignAdapter(R, ct1, name="match_test")
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = osn.libraries(plan, ad)
+            try:
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    res = osn.run_live(plan, libs, ad, "2.01", pnp_sleep=0)
+                    manifest = Path(res["folder"]) / "manifest.json"
+                    transcript = Path(res["folder"]) / "transcript.jsonl"
+                    raw_text = manifest.read_text(encoding="utf8") + transcript.read_text(encoding="utf8")
+                    self.assertNotIn(raw_serial, raw_text)
+            finally:
+                R.run_helper = orig_run_helper
+
+            sw = res["switch_identity"]
+            self.assertTrue(sw["switched"])
+            self.assertTrue(sw["matched"])
+            self.assertEqual(sw["reason"], "matched")
+            self.assertEqual(sw["pre"]["body_label"], expected_body)
+            self.assertEqual(sw["post"]["body_label"], expected_body)
+            self.assertEqual(sw["post"]["serial_masked"], "***44")
+            self.assertEqual(res["one_session"]["done"], 1)
+            self.assertIsNone(res.get("post_rejection_check"))
+            self.assertEqual(sim.loads, 1)
+
+        self._with_patched_usb(run)
+
+    def _run_rejected_connect_case(self, polls, expect_reason):
+        import one_session as osn
+
+        def run(service, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            sim, _ = self._make_ro_sim(files={"/tmp/jiritsu/libJit.so": b"leftover"})
+            open_calls = []
+            service.libusb_devices = lambda: polls.pop(0) if len(polls) > 1 else polls[0]
+            libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+            libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, h: (open_calls.append(h), sim)[1]})()
+
+            ad = osn.DesignAdapter(R, ct1, name="reject_test")
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = osn.libraries(plan, ad)
+            with tempfile.TemporaryDirectory() as tmp:
+                ct1.PRIVATE_ROOT = Path(tmp)
+                res = osn.run_live(plan, libs, ad, "2.01", post_rejection_check=lambda _s, _p: None, pnp_sleep=0)
+                manifest = json.loads((Path(res["folder"]) / "manifest.json").read_text(encoding="utf8"))
+                self.assertEqual(manifest["status"], "stopped")
+
+            self.assertEqual(open_calls, [])
+            self.assertEqual(sim.loads, 0)
+            self.assertEqual(sim.service_writes, [])
+            self.assertEqual(res["switch_identity_rejected"]["reason"], expect_reason)
+            self.assertIn("before the first step", res["one_session_stop"])
+            return res
+
+        return self._with_patched_usb(run)
+
+    def test_rejected_switch_mismatched_body_zero_writes_zero_deletes(self):
+        s_a = "SYNTHSERIAL_BODY_A_111"
+        s_b = "SYNTHSERIAL_BODY_B_222"
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 1)))
+        res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_h])], "serial_mismatch")
+        raw_blob = json.dumps(res)
+        self.assertNotIn(s_a, raw_blob)
+        self.assertNotIn(s_b, raw_blob)
+
+    def test_rejected_switch_unreadable_serial_pre_and_post(self):
+        s_a = "SYNTHSERIAL_OK_333"
+        msc_bad = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=None, bus=1, port_numbers=(2, 1)))
+        res_pre = self._run_rejected_connect_case([([msc_bad], [])], "unreadable_pre_switch")
+        self.assertFalse(res_pre["switch_identity"]["pre"]["readable"])
+
+        msc_ok = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        svc_bad = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial="", serial_exc=RuntimeError("no string"), bus=1, port_numbers=(2, 1)))
+        res_post = self._run_rejected_connect_case([([msc_ok], []), ([], [svc_bad])], "unreadable_post_switch")
+        self.assertFalse(res_post["switch_identity"]["post"]["readable"])
+
+    def test_rejected_switch_ambiguous_bus(self):
+        s_a = "SYNTHSERIAL_AMB_A"
+        s_b = "SYNTHSERIAL_AMB_B"
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        svc_1 = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1)))
+        svc_2 = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 2)))
+        res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_1, svc_2])], "ambiguous")
+        self.assertEqual(res["switch_identity"]["senser_count"], 2)
+
+        # Also ambiguous when 1 MSC + 1 service coexist during wait_for_service_device
+        res_mixed = self._run_rejected_connect_case([([msc_h], []), ([msc_h], [svc_1])], "ambiguous")
+        self.assertEqual(res_mixed["switch_identity"]["msc_count"], 1)
+        self.assertEqual(res_mixed["switch_identity"]["senser_count"], 1)
+
+    def test_rejected_switch_topology_mismatch(self):
+        s_a = "SYNTHSERIAL_TOPO_444"
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 3)))
+        res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_h])], "topology_mismatch")
+        self.assertEqual(res["switch_identity"]["pre"]["port_numbers"], (2, 1))
+        self.assertEqual(res["switch_identity"]["post"]["port_numbers"], (2, 3))
+
+    def test_post_rejection_readonly_confirmed_stock_and_no_helper(self):
+        import ct1_stage2_service as service
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_orig = "SYNTHSERIAL_ORIG_555"
+        s_other = "SYNTHSERIAL_OTHER_666"
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(1, 2)))
+        other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(1, 2)))
+        orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(1, 2)))
+        pre_id = service.read_usb_identity(orig_msc)
+
+        # 1. Direct verify_original_camera_stock_readonly with ServiceGuard READ_ONLY_RULES
+        sim, _ = self._make_ro_sim()
+        sim.usb_identity = pre_id
+        session = ct1.Session("ro_confirm", write=False, test="CT6")
+        res = P.verify_original_camera_stock_readonly(
+            session,
+            pre_id,
+            service_driver=sim,
+            stock_check=lambda _s, _cam, p_id, _ri: {"body_label": p_id["body_label"], "stock_confirmed": True, "writes_sent": 0, "deletes_sent": 0},
+        )
+        self.assertEqual(res["status"], "CONFIRMED_STOCK_NO_HELPER")
+        self.assertTrue(res["blocked"])
+        self.assertTrue(res["helper_absent"])
+        self.assertTrue(res["stock_confirmed"])
+        self.assertEqual(res["original_body"], pre_id["body_label"])
+        self.assertEqual(res["writes_sent"], 0)
+        self.assertEqual(res["deletes_sent"], 0)
+        self.assertEqual(session.results["post_rejection_check"], res)
+        self.assertFalse(sim.unexpected)
+        out_names = [e["name"] for e in session.events if e["kind"] == "service_out"]
+        self.assertNotIn("SET_FILE2", out_names)
+        self.assertNotIn("FILE_DELETE2", out_names)
+
+        # 2. End-to-end hook in one_session.run_live + open_gate_apply_c2.one_session_apply stays blocked (exit 1)
+        def run_hook(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            polls = [([orig_msc], []), ([], [other_svc])]
+            svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [orig_svc])
+            libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+            ro_sim, _ = self._make_ro_sim()
+            libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: ro_sim})()
+
+            ad = osn.DesignAdapter(R, ct1, name="hook_test")
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = osn.libraries(plan, ad)
+            ro_hook = lambda s, p_id: P.verify_original_camera_stock_readonly(
+                s,
+                p_id,
+                list_devices=lambda: ([], [orig_svc]),
+                open_service=lambda _h: ro_sim,
+                readonly_verdict={"body_label": pre_id["body_label"], "stock_confirmed": True, "writes_sent": 0, "deletes_sent": 0},
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                ct1.PRIVATE_ROOT = Path(tmp)
+                live_res = osn.run_live(plan, libs, ad, "2.01", post_rejection_check=ro_hook, pnp_sleep=0)
+                self.assertEqual(live_res["switch_identity_rejected"]["reason"], "serial_mismatch")
+                self.assertEqual(live_res["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+                self.assertTrue(live_res["post_rejection_check"]["blocked"])
+                self.assertEqual(live_res["post_rejection_check"]["writes_sent"], 0)
+                self.assertEqual(live_res["post_rejection_check"]["deletes_sent"], 0)
+
+                # open_gate_apply_c2.one_session_apply must remain blocked (SystemExit(1))
+                orig_wait = app.wait_for_drive
+                orig_run_live = osn.run_live
+                try:
+                    app.wait_for_drive = lambda first=True: True
+                    polls_app = [([orig_msc], []), ([], [other_svc])]
+                    svc.libusb_devices = lambda: polls_app.pop(0) if polls_app else ([], [orig_svc])
+                    osn.run_live = lambda p, l, a, fw, first_clear=None, connect=None, record=None: orig_run_live(
+                        p, l, a, fw, first_clear=first_clear, connect=connect, record=record, post_rejection_check=ro_hook, pnp_sleep=0
+                    )
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit) as cm:
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                    self.assertEqual(cm.exception.code, 1)
+                finally:
+                    app.wait_for_drive = orig_wait
+                    osn.run_live = orig_run_live
+
+        self._with_patched_usb(run_hook)
+
+    def test_post_rejection_readonly_inconclusive_and_failed_cases(self):
+        import ct1_stage2_service as service
+        import ct6_level1_run as R
+
+        s_orig = "SYNTHSERIAL_ORIG_777"
+        s_wrong = "SYNTHSERIAL_WRONG_888"
+        orig_dev = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(1, 2))
+        wrong_dev = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_wrong, bus=1, port_numbers=(1, 2))
+        pre_id = service.read_usb_identity(orig_dev)
+        good_verdict = {"body_label": pre_id["body_label"], "stock_confirmed": True, "writes_sent": 0, "deletes_sent": 0}
+
+        # 1. Helper present on service partition -> HELPER_PRESENT, blocked=True
+        sim_helper, _ = self._make_ro_sim(files={"/tmp/jiritsu/libJit.so": b"elf-bytes"})
+        s1 = ct1.Session("ro_helper", write=False, test="CT6")
+        r1 = P.verify_original_camera_stock_readonly(s1, pre_id, service_driver=sim_helper, readonly_verdict=good_verdict)
+        self.assertEqual(r1["status"], "HELPER_PRESENT")
+        self.assertFalse(r1["helper_absent"])
+        self.assertFalse(r1["stock_confirmed"])
+        self.assertTrue(r1["blocked"])
+        self.assertEqual(r1["writes_sent"], 0)
+        self.assertEqual(r1["deletes_sent"], 0)
+
+        # 2. Unreadable helper probe -> UNCERTAIN, helper_absent=None, blocked=True
+        sim_unreadable, _ = self._make_ro_sim()
+        orig_handle = sim_unreadable._handle
+
+        def bad_lib_handle(pfunc, body):
+            if pfunc == ct1.PFUNC_ADJUST and len(body) >= 4:
+                _, code = struct.unpack_from("<HH", body, 0)
+                if code == R.GET_FILE2 and sim_unreadable._path == "/tmp/jiritsu/libJit.so":
+                    sim_unreadable._path = None
+                    return 0, struct.pack("<I", 0x10000008)
+            return orig_handle(pfunc, body)
+
+        sim_unreadable._handle = bad_lib_handle
+        s2 = ct1.Session("ro_unreadable", write=False, test="CT6")
+        r2 = P.verify_original_camera_stock_readonly(s2, pre_id, service_driver=sim_unreadable, readonly_verdict=good_verdict)
+        self.assertEqual(r2["status"], "UNCERTAIN")
+        self.assertIsNone(r2["helper_absent"])
+        self.assertFalse(r2["stock_confirmed"])
+        self.assertTrue(r2["blocked"])
+
+        # 3. Missing verdict -> UNCERTAIN, blocked=True
+        sim_clean, _ = self._make_ro_sim()
+        s3 = ct1.Session("ro_missing_verdict", write=False, test="CT6")
+        r3 = P.verify_original_camera_stock_readonly(s3, pre_id, service_driver=sim_clean)
+        self.assertEqual(r3["status"], "UNCERTAIN")
+        self.assertTrue(r3["helper_absent"])
+        self.assertFalse(r3["stock_confirmed"])
+        self.assertTrue(r3["blocked"])
+
+        # 4. Non-stock verdict & non-stock readcheck_result.txt -> NON_STOCK, blocked=True
+        sim_clean4, _ = self._make_ro_sim()
+        s4 = ct1.Session("ro_nonstock_verdict", write=False, test="CT6")
+        r4 = P.verify_original_camera_stock_readonly(
+            s4,
+            pre_id,
+            service_driver=sim_clean4,
+            readonly_verdict={"body_label": pre_id["body_label"], "status": "NON_STOCK", "stock_confirmed": False, "writes_sent": 0, "deletes_sent": 0},
+        )
+        self.assertEqual(r4["status"], "NON_STOCK")
+        self.assertFalse(r4["stock_confirmed"])
+        self.assertTrue(r4["blocked"])
+
+        nonstock_txt = b"readcheck 1 level 18\neuid 0\n== level 18 verdict: APPLIED: all sites target\n"
+        lead = b"== done, bytes written before this line: "
+        nonstock_txt += lead + b"%d\n" % (len(nonstock_txt) + len(lead))
+        sim_nonstock_file, _ = self._make_ro_sim(files={"/tmp_wbshd/readcheck_result.txt": nonstock_txt})
+        s4b = ct1.Session("ro_nonstock_file", write=False, test="CT6")
+        r4b = P.verify_original_camera_stock_readonly(s4b, pre_id, service_driver=sim_nonstock_file, readonly_verdict=good_verdict)
+        self.assertEqual(r4b["status"], "NON_STOCK")
+        self.assertFalse(r4b["stock_confirmed"])
+        self.assertTrue(r4b["blocked"])
+
+        # 5. Wrong camera attached during recovery check -> UNCERTAIN, blocked=True
+        sim_clean5, _ = self._make_ro_sim()
+        s5 = ct1.Session("ro_wrong_cam", write=False, test="CT6")
+        r5 = P.verify_original_camera_stock_readonly(
+            s5,
+            pre_id,
+            list_devices=lambda: ([], [_FakeHandle(wrong_dev)]),
+            open_service=lambda _h: sim_clean5,
+            readonly_verdict=good_verdict,
+        )
+        self.assertEqual(r5["status"], "UNCERTAIN")
+        self.assertFalse(r5["stock_confirmed"])
+        self.assertTrue(r5["blocked"])
+
+        # 6. Zero-write ServiceGuard strictly refuses SET_FILE2 and FILE_DELETE2 inside stock_check
+        sim_clean6, _ = self._make_ro_sim()
+        s6 = ct1.Session("ro_guard_refuse", write=False, test="CT6")
+        r6 = P.verify_original_camera_stock_readonly(
+            s6,
+            pre_id,
+            service_driver=sim_clean6,
+            stock_check=lambda _s, cam, _p, _ri: (R.select(cam, R.LIB_PATH), R.command(cam, R.SET_FILE2, b"\x00\xff\x00x")),
+        )
+        self.assertEqual(r6["status"], "UNCERTAIN")
+        self.assertTrue(r6["blocked"])
+        self.assertEqual(r6["writes_sent"], 0)
+        self.assertEqual(r6["deletes_sent"], 0)
+
+    def test_post_switch_known_answer_failure_triggers_readonly_check_and_stays_blocked(self):
+        import ct1_stage2_service as service
+        import one_session as osn
+
+        raw_serial = "SYNTH_KA_FAIL_999"
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(2, 1)))
+            svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=1, port_numbers=(2, 1)))
+            pre_id = service.read_usb_identity(msc_h)
+
+            polls = [([msc_h], []), ([], [svc_h])]
+            svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [svc_h])
+            libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+            bad_sim, _ = self._make_ro_sim(files={"../../version.txt": b"30181_18.2026041801\n"})
+            clean_sim, _ = self._make_ro_sim()
+            libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: bad_sim})()
+
+            ad = osn.DesignAdapter(R, ct1, name="ka_fail_test")
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = osn.libraries(plan, ad)
+            ro_hook = lambda s, p_id: P.verify_original_camera_stock_readonly(
+                s,
+                p_id,
+                list_devices=lambda: ([], [svc_h]),
+                open_service=lambda _h: clean_sim,
+                readonly_verdict={"body_label": pre_id["body_label"], "stock_confirmed": True, "writes_sent": 0, "deletes_sent": 0},
+            )
+            with tempfile.TemporaryDirectory() as tmp:
+                ct1.PRIVATE_ROOT = Path(tmp)
+                res = osn.run_live(plan, libs, ad, "2.01", post_rejection_check=ro_hook, pnp_sleep=0)
+            self.assertIn("version.txt", res["one_session_stop"])
+            self.assertEqual(res["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+            self.assertTrue(res["post_rejection_check"]["blocked"])
+            self.assertEqual(res["post_rejection_check"]["writes_sent"], 0)
+            self.assertEqual(res["post_rejection_check"]["deletes_sent"], 0)
+            self.assertEqual(bad_sim.loads, 0)
+            bad_codes = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in bad_sim.service_packets]
+            self.assertNotIn(R.SET_FILE2, bad_codes)
+            self.assertNotIn(R.FILE_DELETE2, bad_codes)
+
+        self._with_patched_usb(run)
+
+
 if __name__ == "__main__":
     unittest.main()

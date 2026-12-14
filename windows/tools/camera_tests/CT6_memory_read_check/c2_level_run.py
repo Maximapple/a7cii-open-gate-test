@@ -15,6 +15,7 @@ Each refuses to write unless every byte it will change, and its guards, hold the
 firmware it writes nothing. DeviceInfo.xml is byte-identical on the A7 IV 6.02 and the A7C II 2.01, so the known-answer read does
 not tell them apart; the libraries' own checks do.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -240,6 +241,7 @@ def install():
         _make_sim, R.make_sim = R.make_sim, make_sim
     if R.selftest is not selftest:
         _selftest, R.selftest = R.selftest, selftest
+    R.post_rejection_check = verify_original_camera_stock_readonly
 
 
 _selftest = None
@@ -249,6 +251,8 @@ _make_sim = None
 
 def known_answer(session, camera):
     """Verify DeviceInfo.xml first, then require ../../version.txt to match an ILCE-7CM2 2.01 build before any write or deletion."""
+    root_results = getattr(session, "parent", session).results
+    root_results["known_answer_failed"] = True
     _known_answer(session, camera)
     there, data = R.read(camera, VERSION_PATH)
     if not there:
@@ -264,7 +268,286 @@ def known_answer(session, camera):
             "wrong camera model or unsupported firmware build. Nothing else is sent"
             % (build, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
         )
+    root_results["known_answer_failed"] = False
     session.say("Known-answer read: version.txt equals %s (%s %s)" % (build, MODEL, FIRMWARE))
+
+
+# ------------------------------------------------------------ post-rejection read-only verification
+
+READ_ONLY_PATHS = (R.KNOWN_PATH, VERSION_PATH, R.LIB_PATH, R.RESULT_PATH)
+READ_ONLY_RULES = {
+    (c.PFUNC_ADJUST, 0x1001, R.SET_FILE_PATH): ("SET_FILE_PATH", lambda p: p[:1] == b"\x00" and p[1:] in READ_ONLY_PATHS),
+    (c.PFUNC_ADJUST, 0x1001, R.GET_FILE2): ("GET_FILE2", lambda p: p == b"\x00\xff\x00"),
+}
+
+
+def readonly_service_session(session, inner, body):
+    """Authenticate on the service device under a zero-write ServiceGuard (blocks ALL SET_FILE2 and FILE_DELETE2)."""
+    from pmca.usb.sony import SonySenserAuthDevice, SonySenserCamera, SonySenserDevice
+    driver = c.GuardedDriver(inner, session, "senser_readonly")
+    auth = SonySenserAuthDevice(driver)
+    session.say("Post-rejection check: authenticating read-only (0 writes, 0 deletes)")
+    auth.start()
+    try:
+        auth.authenticate()
+        device = SonySenserDevice(driver)
+        c.ServiceGuard(device, session, READ_ONLY_RULES)
+        return body(SonySenserCamera(device))
+    finally:
+        auth.stop()
+        session.say("Post-rejection read-only stop request sent")
+
+
+def _classify_readcheck_result(data):
+    """Classify an existing /tmp_wbshd/readcheck_result.txt strictly read-only: STOCK_RO, NON_STOCK, or UNCERTAIN."""
+    head = re.match(rb"readcheck 1 level (\d+)\neuid (\d+)\n", data)
+    done = re.search(rb"== done, bytes written before this line: (\d+)\n\Z", data)
+    if not head or not done or int(done.group(1)) != done.start(1):
+        return "UNCERTAIN", "incomplete or malformed readcheck_result.txt"
+    lv = int(head.group(1))
+    if lv in (5, 13, 16, 19, 24, 27, 32, 37, 40):
+        if b"\nDONE: " in data or b": written and read back" in data or b"UNDO INCOMPLETE" in data:
+            return "NON_STOCK", "readcheck_result.txt shows writes at level %d" % lv
+        return "UNCERTAIN", "readcheck_result.txt is from write level %d (not a stock verdict)" % lv
+    if lv in (6, 14, 17, 20, 25, 38):
+        if b"\nNOTHING TO DO: " in data and b": written and read back" not in data:
+            return "STOCK_RO", "put-back level %d reported NOTHING TO DO" % lv
+        if b": written and read back" in data:
+            return "NON_STOCK", "put-back level %d performed writes" % lv
+        return "UNCERTAIN", "inconclusive put-back level %d result" % lv
+    if lv == 18:
+        m = re.search(rb"^== level 18 verdict: (READY|APPLIED|NOT READY):", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 18 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 18 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 18 result has no verdict"
+    if lv == 36:
+        m = re.search(rb"^== level 36 verdict: (READY|APPLIED|PARTLY APPLIED|NOT READY):", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 36 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 36 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 36 result has no verdict"
+    if lv == 23:
+        m = re.search(rb"^== level 23 verdict: (READY|APPLIED|NOT FOUND|NOT READY|NOTHING READ)", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 23 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 23 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 23 result has no verdict"
+    if lv == 8:
+        has_stock_rec = re.search(rb"^stored record, its \d+ bytes: stock$", data, re.M) is not None
+        has_nonstock = (re.search(rb"^site 0x[0-9a-f]{8}\n  (?:changed|OTHER)$", data, re.M) is not None
+                        or re.search(rb"^stored record, its \d+ bytes: (?!stock)\w+$", data, re.M) is not None)
+        if has_nonstock:
+            return "NON_STOCK", "level 8 reports non-stock sites or record"
+        if has_stock_rec:
+            return "STOCK_RO", "level 8 read-only reports stock"
+        return "UNCERTAIN", "level 8 result is incomplete"
+    return "UNCERTAIN", "readcheck_result.txt level %d is not a stock verification" % lv
+
+
+def _switch_verified_msc_to_service(session, msc_handle, pre_identity):
+    """Switch a verified original MSC camera back to service mode, re-verifying identity afterwards."""
+    import ct1_stage2_service as service
+    from pmca.usb import MscDevice
+    from pmca.usb.driver.generic import libusb
+    from pmca.usb.sony import isSonyMscCamera
+
+    cand_id = service.read_usb_identity(msc_handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+    if not ok:
+        return None, cand_id, "MSC identity mismatch (%s: %s)" % (reason, msg)
+    inner = libusb.MscContext().openDevice(msc_handle)
+    if sys.platform == "darwin":
+        service.take_over_from_macos(session, inner)
+    elif sys.platform.startswith("linux") and c.OS_NAME != "Android":
+        service.take_over_from_linux(session, inner)
+    info = service.first_msc_contact(session, inner, MscDevice)
+    if not isSonyMscCamera(info):
+        return None, cand_id, "mass-storage device does not identify as a Sony camera"
+    service.phase_a(session, inner)
+    handle = service.wait_for_service_device(session, pre_identity=pre_identity)
+    if handle is None:
+        return None, cand_id, "original camera did not switch to service mode within timeout"
+    post_id = service.read_usb_identity(handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, post_id)
+    if not ok:
+        return None, post_id, "post-switch service identity mismatch (%s: %s)" % (reason, msg)
+    return libusb.VendorSpecificContext().openDevice(handle), post_id, None
+
+
+def _open_readonly_service_driver(session, pre_identity, list_devices=None, open_service=None, switch_to_service=None):
+    """Locate the original camera matching pre_identity on USB and open a service driver (or fail closed)."""
+    import ct1_stage2_service as service
+    list_fn = list_devices or service.libusb_devices
+    try:
+        msc, senser = list_fn()
+    except Exception as exc:
+        return None, None, "failed to list USB devices (%s: %s)" % (type(exc).__name__, exc)
+
+    if len(senser) > 1 or len(msc) + len(senser) > 1:
+        return None, None, "ambiguous USB bus (%d Sony MSC, %d Sony service)" % (len(msc), len(senser))
+    if len(msc) + len(senser) == 0:
+        return None, None, "original camera not present on USB"
+
+    if senser:
+        handle = senser[0]
+        cand_id = service.read_usb_identity(handle)
+        ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+        if not ok:
+            return None, cand_id, "attached service device mismatch (%s: %s)" % (reason, msg)
+        if open_service is not None:
+            return open_service(handle), cand_id, None
+        from pmca.usb.driver.generic import libusb
+        return libusb.VendorSpecificContext().openDevice(handle), cand_id, None
+
+    handle = msc[0]
+    cand_id = service.read_usb_identity(handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+    if not ok:
+        return None, cand_id, "attached MSC device mismatch (%s: %s)" % (reason, msg)
+    if switch_to_service is not None:
+        return switch_to_service(session, handle, pre_identity)
+    return _switch_verified_msc_to_service(session, handle, pre_identity)
+
+
+def verify_original_camera_stock_readonly(
+    session,
+    pre_identity,
+    *,
+    service_driver=None,
+    candidate_identity=None,
+    stock_check=None,
+    readonly_verdict=None,
+    list_devices=None,
+    open_service=None,
+    switch_to_service=None,
+):
+    """Strictly read-only (0 writes, 0 deletes) post-rejection verification of the original camera.
+
+    OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+    Always persists session.results['post_rejection_check'] with blocked=True.
+    """
+    import ct1_stage2_service as service
+    original_body = pre_identity.get("body_label") if isinstance(pre_identity, dict) else None
+
+    def finish(status, helper_absent, stock_confirmed, reason):
+        writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
+        deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
+        if writes_sent or deletes_sent:
+            status = "UNCERTAIN"
+            stock_confirmed = False
+            reason = "non-zero write/delete count observed (%d writes, %d deletes)" % (writes_sent, deletes_sent)
+        res = {
+            "blocked": True,
+            "status": status,
+            "original_body": original_body,
+            "helper_absent": helper_absent,
+            "stock_confirmed": bool(stock_confirmed),
+            "writes_sent": writes_sent,
+            "deletes_sent": deletes_sent,
+            "reason": reason,
+        }
+        session.results["post_rejection_check"] = res
+        session.log("post_rejection_check", **res)
+        return res
+
+    if not isinstance(pre_identity, dict) or not pre_identity.get("readable") or not pre_identity.get("serial_sha256") or not original_body:
+        return finish("UNCERTAIN", None, False, "pre-switch body identity is missing or unreadable")
+
+    if service_driver is not None:
+        cand_id = candidate_identity
+        if cand_id is None:
+            if getattr(service_driver, "usb_identity", None) is not None:
+                cand_id = service_driver.usb_identity
+            elif getattr(service_driver, "dev", None) is not None:
+                cand_id = service.read_usb_identity(service_driver.dev)
+        if cand_id is not None:
+            ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+            if not ok:
+                return finish("UNCERTAIN", None, False, "attached camera mismatch (%s: %s)" % (reason, msg))
+        inner = service_driver
+    else:
+        try:
+            inner, _cand, err = _open_readonly_service_driver(
+                session,
+                pre_identity,
+                list_devices=list_devices,
+                open_service=open_service,
+                switch_to_service=switch_to_service,
+            )
+        except Exception as exc:
+            return finish("UNCERTAIN", None, False, "camera lookup failed (%s: %s)" % (type(exc).__name__, exc))
+        if inner is None:
+            return finish("UNCERTAIN", None, False, err or "could not open original camera read-only")
+
+    state = {"helper_absent": None}
+
+    def inspect(camera):
+        want_di = (c.EXTRACTED / R.KNOWN_FILE).read_bytes()
+        there_di, data_di = R.read(camera, R.KNOWN_PATH)
+        if not there_di or data_di != want_di:
+            return finish("UNCERTAIN", None, False, "DeviceInfo.xml unreadable or mismatched")
+
+        there_vt, data_vt = R.read(camera, VERSION_PATH)
+        if not there_vt:
+            return finish("UNCERTAIN", None, False, "version.txt unreadable or missing")
+        build = data_vt.decode("ascii", "replace").strip()
+        if build not in EXPECTED_BUILDS:
+            return finish("UNCERTAIN", None, False, "version.txt %r is not an expected %s %s build" % (build, MODEL, FIRMWARE))
+
+        try:
+            there_lib, lib_bytes = R.read(camera, R.LIB_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", None, False, "libJit.so read probe failed (%s: %s)" % (type(exc).__name__, exc))
+        if there_lib:
+            state["helper_absent"] = False
+            return finish("HELPER_PRESENT", False, False, "/tmp/jiritsu/libJit.so is present on the service partition (%d bytes)" % len(lib_bytes))
+        state["helper_absent"] = True
+
+        try:
+            there_res, res_bytes = R.read(camera, R.RESULT_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", True, False, "readcheck_result.txt probe failed (%s: %s)" % (type(exc).__name__, exc))
+
+        if there_res:
+            r_status, r_detail = _classify_readcheck_result(res_bytes)
+            if r_status == "NON_STOCK":
+                return finish("NON_STOCK", True, False, r_detail)
+            if r_status != "STOCK_RO":
+                return finish("UNCERTAIN", True, False, r_detail)
+        else:
+            r_status, r_detail = "ABSENT", "readcheck_result.txt absent"
+
+        if stock_check is not None:
+            try:
+                verdict = stock_check(session, camera, pre_identity, {"result_status": r_status, "result_detail": r_detail})
+            except c.GuardRefusal as exc:
+                return finish("UNCERTAIN", True, False, "stock_check attempted disallowed packet (%s)" % exc)
+            except Exception as exc:
+                return finish("UNCERTAIN", True, False, "stock_check failed (%s: %s)" % (type(exc).__name__, exc))
+        else:
+            verdict = readonly_verdict
+
+        if not isinstance(verdict, dict):
+            return finish("UNCERTAIN", True, False, "missing or invalid zero-write stock verdict")
+        if verdict.get("body_label") != original_body:
+            return finish("UNCERTAIN", True, False, "stock verdict body_label does not match original camera")
+        if verdict.get("writes_sent", 0) != 0 or verdict.get("deletes_sent", 0) != 0:
+            return finish("UNCERTAIN", True, False, "stock verdict was not produced with 0 writes and 0 deletes")
+        v_status = str(verdict.get("status") or "").upper()
+        if v_status == "NON_STOCK" or verdict.get("non_stock") is True:
+            return finish("NON_STOCK", True, False, verdict.get("reason") or "camera memory reported non-stock")
+        if verdict.get("stock_confirmed") is True:
+            return finish("CONFIRMED_STOCK_NO_HELPER", True, True, verdict.get("reason") or "confirmed stock state and helper absent (0 writes, 0 deletes)")
+        return finish("UNCERTAIN", True, False, verdict.get("reason") or "inconclusive stock verdict")
+
+    try:
+        return readonly_service_session(session, inner, inspect)
+    except Exception as exc:
+        return finish("UNCERTAIN", state["helper_absent"], False, "read-only session failed (%s: %s)" % (type(exc).__name__, exc))
 
 
 def make_sim(lib, files=None, fault=None):

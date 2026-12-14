@@ -6,7 +6,7 @@ rem Sony A7C II (firmware 2.01): open gate BEYOND 5.7K for a camera set to PAL (
 rem FIELD TEST KIT (the 4K and 5.7K states have recorded on a contributor's A7C II). Writes TEMPORARY settings into the camera's memory. A cold boot (battery out for 10 seconds) returns it to stock.
 rem Asks whether the camera is set to NTSC (24p) or PAL (25p). Extra options are passed on, e.g.  --ntsc  --pal  --cycle  --dsq-menu  --replug  --dry-run  --selftest  --no-lcd32  --rate100  --no-meta
 cd /d "%~dp0"
-echo ==== A7C II open gate beyond 5.7k pal, kit %VERSION%: open_gate_apply_c2.py 40c62354a039 ====
+echo ==== A7C II open gate beyond 5.7k pal, kit %VERSION%: open_gate_apply_c2.py 81b4ed32a4f5 ====
 echo A7C II open gate test kit %VERSION% (build bd37771995275bc46bb0bc73f8932905) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
 echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
 if not exist ".venv\Scripts\python.exe" (

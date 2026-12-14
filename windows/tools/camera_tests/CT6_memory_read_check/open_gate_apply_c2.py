@@ -402,11 +402,17 @@ def one_session_apply(steps, shown, family, clear):
     rec = res.get("one_session") or {}
     for n, e in enumerate(rec.get("steps", []), 1):
         say("Step %d: %s." % (n, e.get("text")))
-    if rec.get("done") == len(steps):
+    post_check = res.get("post_rejection_check") or {}
+    if rec.get("done") == len(steps) and not res.get("one_session_stop") and not post_check.get("blocked"):
         return
     n = rec.get("stopped_at")
     say()
     say("STOPPED %s: %s." % ("at step %d" % n if n else "before the first step", res.get("one_session_stop") or "see the lines above"))
+    if post_check:
+        say("Post-rejection read-only check: status=%s, body=%s, helper_absent=%s, stock_confirmed=%s, writes=%s, deletes=%s, blocked=%s"
+            % (post_check.get("status"), post_check.get("original_body"), post_check.get("helper_absent"),
+               post_check.get("stock_confirmed"), post_check.get("writes_sent"), post_check.get("deletes_sent"),
+               post_check.get("blocked")))
     done = rec.get("done", 0)
     if n and DSQ_MENU is not None and steps[n - 1] == DSQ_MENU and done == n - 1:
         menu_hint(DSQ_MENU, n, res.get("one_session_stop") or "")
