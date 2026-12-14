@@ -131,6 +131,27 @@
     "--collect"
    ],
    "text": "READ-ONLY: read this camera's software (build stamp and the files the kit patches), compare it with Sony's 2.01 and keep what differs, to send back (nothing is written; --small skips the three big files)."
+  },
+  {
+   "name": "Check Aspect Markers (read-only)",
+   "args": [
+    "--aspect-markers-check"
+   ],
+   "text": "Read-only check of Backup_write clamp (aspect_bkclamp_c2_v1) and 16:9 Aspect Marker unlock (aspect16_c2_v1) in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Apply Aspect Markers (16 ratios)",
+   "args": [
+    "--aspect-markers-only"
+   ],
+   "text": "Unlock 16:9 Aspect Marker (val=8 -> 16/16 ratios; Variable Shutter already stock on A7C II 2.01). Level-37 clamp + unlock in appFw.so RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Aspect Markers",
+   "args": [
+    "--aspect-markers-putback"
+   ],
+   "text": "Put Aspect Markers and Backup_write clamp back to stock (level-38 aspect16_c2_v1 + aspect_bkclamp_c2_v1) in appFw.so RAM."
   }
  ],
  "choices": [
@@ -265,6 +286,14 @@
    "text": "One RAM-only coprocessor step (ibisroll_c2_v1, 5 words in cpapp-b.bin): disables Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. Independent of open-gate states. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II."
   },
   {
+   "name": "Unlock 16-ratio Aspect Markers",
+   "args": [
+    "--aspect-markers"
+   ],
+   "default": false,
+   "text": "Append Backup_write clamp + 16:9 Aspect Marker unlock (val=8 -> 16/16 ratios, level 37) in appFw.so RAM (Variable Shutter already stock on A7C II 2.01). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
    "name": "Replug between steps",
    "args": [
     "--replug"
@@ -276,6 +305,7 @@
  "extra": [
   "--big6",
   "--ibis-roll-lock",
+  "--aspect-markers",
   "--no-cycle",
   "--no-lcd32",
   "--no-meta",

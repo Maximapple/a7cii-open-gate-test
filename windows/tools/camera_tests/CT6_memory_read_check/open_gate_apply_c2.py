@@ -339,6 +339,8 @@ def outcome(folder, facts_key):
         return True, "done", sha
     if f.get("nothing_to_do"):
         return True, "already in place, nothing to do", sha
+    if facts_key == "level3638" and f.get("verdict") in ("READY", "APPLIED", "PARTLY APPLIED") and not f.get("problems"):
+        return True, "check " + f["verdict"].lower(), sha
     why = "; ".join((f.get("refused") or []) + (f.get("problems") or [])) or "see the lines above"
     return False, ("a step failed and was put back: " if f.get("undone") else "not done: ") + why, sha
 
@@ -680,11 +682,97 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+def aspect_markers_standalone(mode, argv):
+    """Standalone --aspect-markers-check / --aspect-markers-only / --aspect-markers-putback."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    replug = ("--replug" in argv) or (mode == "putback")
+    if mode == "check":
+        steps = [ASPECT_BKCLAMP_CHK, ASPECT_16_CHK]
+        title = "Sony A7C II (firmware %s) — Aspect Markers Check (read-only, OFFLINE-EMULATED ONLY)" % FIRMWARE
+    elif mode == "putback":
+        steps = [ASPECT_16_PB, ASPECT_BKCLAMP_PB]
+        title = "Sony A7C II (firmware %s) — Put Back Aspect Markers & Backup_write clamp" % FIRMWARE
+    else:
+        steps = [ASPECT_BKCLAMP, ASPECT_16]
+        title = "Sony A7C II (firmware %s) — Apply Full 16-Ratio Aspect Markers (OFFLINE-EMULATED ONLY)" % FIRMWARE
+    if "--dry-run" in argv or "--selftest" in argv:
+        return offline("--dry-run" if "--dry-run" in argv else "--selftest", steps, one=not replug)
+    say(title)
+    say("-" * 78)
+    say()
+    say("This %s appFw.so RAM (zero flash, NAND, Backup.bin, or sdboot-loader writes)." % (
+        "READS" if mode == "check" else "writes TEMPORARY bytes into"))
+    say("A cold boot (battery out for 10 seconds) returns the camera to stock.")
+    say()
+    for line in ASPECT_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if mode != "check" and input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            clear = got or clear
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s." % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            say()
+            say("Step %d: %s." % (n, text))
+    say()
+    say("=" * 78)
+    say("DONE: Aspect Markers %s." % ("check finished (read-only)" if mode == "check" else "PUT BACK" if mode == "putback" else "APPLIED (RAM only)"))
+    say("=" * 78)
+    say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
+
+
+ASPECT_BKCLAMP_CHK = step(36, "aspect_bkclamp_c2_v1", "check (read-only) Backup_write clamp for 0x02CF0323/0x02CF0324")
+ASPECT_16_CHK = step(36, "aspect16_c2_v1", "check (read-only) 16:9 Aspect Marker unlock (16/16 total)")
+ASPECT_BKCLAMP = step(37, "aspect_bkclamp_c2_v1", "apply Backup_write clamp at THREAD_PRE/WRAPPER (OFFLINE-EMULATED ONLY)")
+ASPECT_16 = step(37, "aspect16_c2_v1", "unlock 16:9 Aspect Marker val=8 -> 16/16 ratios (OFFLINE-EMULATED ONLY)")
+ASPECT_16_PB = step(38, "aspect16_c2_v1", "put back 16:9 Aspect Marker unlock (aspect16_c2_v1)")
+ASPECT_BKCLAMP_PB = step(38, "aspect_bkclamp_c2_v1", "put back Backup_write clamp (aspect_bkclamp_c2_v1)")
+ASPECT_NOTES = [
+    "Full 16-Ratio Movie Aspect Markers (aspect_bkclamp_c2_v1 + aspect16_c2_v1): unlocks 16:9 (val=8) for all 16/16 ratios in appFw.so RAM.",
+    "Variable Shutter (HIGH_RES_SS, BKID 0x02CF02E6/0x02CF02E7) is already 100% enabled in stock A7C II 2.01 firmware.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (100% volatile RAM-only; Backup_write clamp stops val=8 reaching Backup.bin).",
+]
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
+    asp_flags = [f for f in ("--aspect-markers-check", "--aspect-markers-only", "--aspect-markers-putback") if f in sys.argv[1:]]
+    if len(asp_flags) > 1:
+        raise SystemExit("Choose only one --aspect-markers-check / -only / -putback flag. Nothing was sent.")
+    if asp_flags:
+        mode = "check" if asp_flags[0].endswith("-check") else "putback" if asp_flags[0].endswith("-putback") else "apply"
+        return aspect_markers_standalone(mode, sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
         if "--big6-only" in sys.argv[1:] and "--big6-putback" in sys.argv[1:]:
             raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
@@ -729,6 +817,10 @@ def main():
     ap.add_argument("--ibis-roll-lock", action="store_true", help="4-Axis Anamorphic IBIS Roll Lock (ibisroll_c2_v1): 5 Thumb-2 words in cpapp-b.bin RAM to disable "
                                                                   "Roll IBIS compensation while keeping Pitch, Yaw, X, and Y active. OFFLINE-EMULATED ONLY — NOT YET RUN ON AN A7C II")
     ap.add_argument("--ibisroll-only", action="store_true", help="apply (or with --putback, put back) only the 4-Axis Anamorphic IBIS Roll Lock (1 step)")
+    ap.add_argument("--aspect-markers", action="store_true", help="append Full 16-Ratio Movie Aspect Markers + Backup_write clamp (16:9 val=8 unlock -> 16/16; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--aspect-markers-check", action="store_true", help="read-only check for Aspect Markers + Backup_write clamp (level 36)")
+    ap.add_argument("--aspect-markers-only", action="store_true", help="apply only Aspect Markers + Backup_write clamp (level 37)")
+    ap.add_argument("--aspect-markers-putback", action="store_true", help="put back Aspect Markers + Backup_write clamp (level 38)")
     ap.add_argument("--putback", action="store_true", help="put the state back step by step instead of a cold boot (the screen preview must be at 3:2); "
                                                            "one USB session per step, with a replug in between")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the "
@@ -807,6 +899,9 @@ def main():
     if args.ibis_roll_lock:
         steps = steps + [IBISROLL]
         st = dict(st, notes=st["notes"] + IBISROLL_NOTES)
+    if args.aspect_markers:
+        steps = steps + [ASPECT_BKCLAMP, ASPECT_16]
+        st = dict(st, notes=st["notes"] + ASPECT_NOTES)
     if args.dsq_menu:                                                     # 2026-11-29 (kit 0.8): the De-Squeeze Display menu, last
         if DSQ_MENU is None:
             raise SystemExit("This kit has no De-Squeeze Display menu step. Nothing was sent.")

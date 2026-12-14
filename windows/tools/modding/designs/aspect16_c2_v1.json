@@ -1,0 +1,139 @@
+{
+ "schema_version": 1,
+ "design": "aspect16_c2_v1",
+ "build": "a7c2_201",
+ "camera": "ILCE-7CM2 (A7C II), firmware 2.01",
+ "title": "Unlock 16:9 Aspect Marker (val=8; 16/16 total options) in appFw.so RAM; Variable Shutter already stock",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "stock_parity_note": "A7C II 2.01 defines all 16 Aspect Marker options (val=0..15) and enables 15/16 stock, hiding only val=8 (16:9). Variable Shutter (HIGH_RES_SS) is already 100% enabled in stock 2.01 firmware.",
+ "target_library": "appFw.so",
+ "patches": [
+  {
+   "id": "ASP-row8-c13",
+   "binary": "appFw.so",
+   "kind": "data.rel.ro",
+   "function": "opt_row[8].c13",
+   "file_off": "0x59d837e",
+   "va": "0x59e837e",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Aspect Marker row[8] (val=8, 16:9) c13 (+0x36): 0 -> 1"
+  },
+  {
+   "id": "ASP-row8-inh",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "inh_0x1bc5d10",
+   "file_off": "0x1bc5d2c",
+   "va": "0x1bc5d2c",
+   "len": 4,
+   "old": "14744039",
+   "new": "14644039",
+   "code": true,
+   "note": "row[8] inh: read [ASP_obj + #0x1d] -> [ASP_obj + #0x19] (4:3 live avail)"
+  },
+  {
+   "id": "ASP-haita-8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "haita_0x625_8",
+   "file_off": "0x4b2f9f8",
+   "va": "0x4b2f9f8",
+   "len": 1,
+   "old": "00",
+   "new": "01",
+   "code": true,
+   "note": "HAITA[0x625][8] (val=8, 16:9): 0 -> 1"
+  },
+  {
+   "id": "ASP-branch-16x9",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "asp_guard_0x26b060c",
+   "file_off": "0x26b060c",
+   "va": "0x26b060c",
+   "len": 4,
+   "old": "41030054",
+   "new": "1a000014",
+   "code": true,
+   "note": "cmp w21, #8; b.ne #0x26b0674 -> b #0x26b0674 (permit 16:9 val=8)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x59d836e",
+   "va": "0x59e836e",
+   "len": 16,
+   "expected": "00000000010000000000000000000000",
+   "note": "row[8] c13 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x59d8380",
+   "va": "0x59e8380",
+   "len": 16,
+   "expected": "00000000000000000000000000000000",
+   "note": "row[8] c13 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1bc5d1c",
+   "va": "0x1bc5d1c",
+   "len": 16,
+   "expected": "b3a30091e00313aae7034994928b3294",
+   "note": "row[8] inh pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1bc5d30",
+   "va": "0x1bc5d30",
+   "len": 16,
+   "expected": "e00313aae6024994e003142af35341a9",
+   "note": "row[8] inh post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4b2f9e8",
+   "va": "0x4b2f9e8",
+   "len": 16,
+   "expected": "01010101010000000101010101010101",
+   "note": "HAITA[0x625][8] pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4b2f9f9",
+   "va": "0x4b2f9f9",
+   "len": 16,
+   "expected": "01010101010101000000000000000001",
+   "note": "HAITA[0x625][8] post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26b05fc",
+   "va": "0x26b05fc",
+   "len": 16,
+   "expected": "150040b9e00313aab2581d94bf220071",
+   "note": "guard_0x26b060c pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x26b0610",
+   "va": "0x26b0610",
+   "len": 16,
+   "expected": "e00314aacf7cc397b52f40f950e10694",
+   "note": "guard_0x26b060c post-guard"
+  }
+ ]
+}

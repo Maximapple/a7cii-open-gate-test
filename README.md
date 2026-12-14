@@ -94,6 +94,13 @@ frame-rate tile may show no guide text (two guide texts are missing in this firm
 A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again. The
 Custom Key menu may then show that key as blank. To stop it, set the key to another function.
 
+### Full 16-Ratio Movie Aspect Markers (optional; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+
+Unlocks the stock-hidden `16:9` Aspect Marker (`val = 8`; 16/16 total ratios in `appFw.so` RAM) and installs a `Backup_write` safety clamp (`aspect_bkclamp_c2_v1`) so `val = 8` (and `>= 16`) clamp to `0` (`Off`) before reaching `Backup.bin`. Variable Shutter (`HIGH_RES_SS`) is already 100% enabled in stock A7C II 2.01 firmware.
+
+- `--aspect-markers-check` / `--aspect-markers-only` / `--aspect-markers-putback` (`aspect_markers_check` / `aspect_markers_apply` / `aspect_markers_putback` launchers), or `--aspect-markers` on open-gate apply (`--putback` puts both back in reverse order).
+- 100% volatile RAM-only (zero flash, NAND, `Backup.bin`, or `sdboot-loader` writes); a cold boot restores stock.
+
 ### One USB connection for the whole apply (since 2026-11-29)
 
 An apply now sends every step in **one USB connection**: no unplugging and replugging between steps. The steps are the same pinned

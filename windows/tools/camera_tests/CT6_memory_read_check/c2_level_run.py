@@ -163,9 +163,20 @@ PINS.update({
 PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
+    # aspect_bkclamp_c2_v1 / aspect16_c2_v1: Full 16-Ratio Movie Aspect Markers + Backup_write clamp (OFFLINE-EMULATED ONLY)
+    (36, "aspect_bkclamp_c2_v1"): "0fe8696531843ff41520964ee622942e29b38eaf38a2bea6a69b0622a0bf3b2b",
+    (37, "aspect_bkclamp_c2_v1"): "5548b7341c3ef2872089f1e0f632e61f26df37691bdc9ba5ccc9344dad8d9c38",
+    (38, "aspect_bkclamp_c2_v1"): "d5e2e29e31ff3c90d60077fc43eebacd942deec43fa424a5f5b8386f5ab2d9a7",
+    (36, "aspect16_c2_v1"): "52989a33baec370a02e3015ee99728d8441cf41cfd1364d929233423050d53d2",
+    (37, "aspect16_c2_v1"): "a88b3c6b3f5194effedf459f54189da4fe94150a222d2463bb987990c04e3390",
+    (38, "aspect16_c2_v1"): "db832eb78950d08955a2a36ee0c8530ff6567c9c5c8b29f120e568bed0d9ee22",
 })
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
-DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
+DESIGN_BUILD = {
+    "big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911",
+    "aspect_bkclamp_c2_v1": "a298a1a49000fa420dc9440ca0434508",
+    "aspect16_c2_v1": "34bd27d00ffe930f7e5f9fdb4a545eaf",
+}
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run
