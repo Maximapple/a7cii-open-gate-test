@@ -1324,6 +1324,199 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
         self._with_patched_usb(run)
 
+    def test_unresolved_recovery_blocks_restarts_until_cleared(self):
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_orig = "SYNTH_RESTART_ORIG_701"
+        s_other = "SYNTH_RESTART_OTHER_702"
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(2, 1)))
+        orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            libs = {ad_k: P.library_file(19, "ogfile57_c2_v1").read_bytes() for ad_k in ("ogfile57_c2_v1",)}
+            ad = osn.DesignAdapter(R, ct1, name="restart_guard_test")
+            orig_wait = app.wait_for_drive
+            orig_osn_sleep = osn.time.sleep
+            orig_app_sleep = app.time.sleep
+            try:
+                ro_sim, _ = self._make_ro_sim()
+                polls = [([orig_msc], []), ([], [other_svc]), ([], [orig_svc])]
+                svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [orig_svc])
+                app.wait_for_drive = lambda first=True: True
+                osn.time.sleep = lambda _s: None
+                app.time.sleep = lambda _s: None
+                libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+                libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: ro_sim})()
+
+                with tempfile.TemporaryDirectory() as tmp:
+                    ct1.PRIVATE_ROOT = Path(tmp)
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit) as cm:
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                    self.assertEqual(cm.exception.code, 1)
+                    lock_path = P.recovery_lock_path()
+                    self.assertTrue(lock_path.is_file(), "unresolved_recovery.json must be persisted")
+                    lock_data = json.loads(lock_path.read_text(encoding="utf8"))
+                    self.assertTrue(lock_data["blocked"])
+                    self.assertEqual(lock_data["status"], "UNCERTAIN")
+                    self.assertFalse(lock_data["stock_confirmed"])
+
+                    # Restart launcher & run_live & run_step: MUST refuse with 0 USB calls
+                    usb_calls = {"wait": 0, "connect": 0}
+                    app.wait_for_drive = lambda first=True: (usb_calls.__setitem__("wait", usb_calls["wait"] + 1) or True)
+
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        with self.assertRaises(SystemExit):
+                            app.one_session_apply(plan, "2.01", "NTSC", None)
+                        with self.assertRaises(SystemExit):
+                            app.run_step(1, 1, 19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc", "2.01", None)
+                        res = osn.run_live(
+                            plan,
+                            libs,
+                            osn.DesignAdapter(R, ct1, name="restart_guard_1"),
+                            "2.01",
+                            connect=lambda _s: usb_calls.__setitem__("connect", usb_calls["connect"] + 1),
+                            pnp_sleep=0,
+                        )
+                    self.assertIn("unresolved recovery", res["one_session_stop"])
+                    self.assertTrue(res["unresolved_recovery_blocked"]["blocked"])
+                    self.assertEqual(usb_calls["wait"], 0)
+                    self.assertEqual(usb_calls["connect"], 0)
+
+                    # Corrupt or malformed lock file must fail closed before USB
+                    for idx, bad_txt in enumerate(("{truncated", json.dumps({"blocked": False})), 2):
+                        lock_path.write_text(bad_txt, encoding="utf8")
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            with self.assertRaises(SystemExit):
+                                app.one_session_apply(plan, "2.01", "NTSC", None)
+                            res_bad = osn.run_live(
+                                plan,
+                                libs,
+                                osn.DesignAdapter(R, ct1, name=f"restart_guard_{idx}"),
+                                "2.01",
+                                connect=lambda _s: usb_calls.__setitem__("connect", usb_calls["connect"] + 1),
+                                pnp_sleep=0,
+                            )
+                        self.assertIn("unresolved recovery", res_bad["one_session_stop"])
+                    self.assertEqual(usb_calls["wait"], 0)
+                    self.assertEqual(usb_calls["connect"], 0)
+
+                    # Clearing via --ack-cold-boot-recovery removes lock cleanly
+                    orig_argv = list(sys.argv)
+                    try:
+                        self.assertIsNotNone(P.read_unresolved_recovery())
+                        sys.argv = ["open_gate_apply_c2.py", "--ack-cold-boot-recovery", "--putback"]
+                        app.wait_for_drive = lambda first=True: False
+                        import builtins
+                        orig_bi_input = builtins.input
+                        builtins.input = lambda _p="": "2.01"
+                        try:
+                            with contextlib.redirect_stdout(io.StringIO()):
+                                with self.assertRaises(SystemExit):
+                                    app.main()
+                        finally:
+                            builtins.input = orig_bi_input
+                    finally:
+                        sys.argv = orig_argv
+                    self.assertIsNone(P.read_unresolved_recovery())
+            finally:
+                app.wait_for_drive = orig_wait
+                osn.time.sleep = orig_osn_sleep
+                app.time.sleep = orig_app_sleep
+
+        self._with_patched_usb(run)
+
+    def test_normal_path_model_and_firmware_gate_stops_before_writes_and_cleanups(self):
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_orig = "SYNTH_GATE_BODY_901"
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            lib_bytes = P.library_file(19, "ogfile57_c2_v1").read_bytes()
+            libs = {"ogfile57_c2_v1": lib_bytes}
+            ad = osn.DesignAdapter(R, ct1, name="gate_test")
+            prior_res = b"readcheck 1 level 19\neuid 0\n== done\n"
+            prior_sha = hashlib.sha256(prior_res).hexdigest()
+
+            orig_wait = app.wait_for_drive
+            orig_osn_sleep = osn.time.sleep
+            orig_app_sleep = app.time.sleep
+            try:
+                app.wait_for_drive = lambda first=True: True
+                osn.time.sleep = lambda _s: None
+                app.time.sleep = lambda _s: None
+                libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
+
+                bad_cases = [
+                    ("wrong_version_build", {"/version.txt": b"30181_18.2026041801\n"}, "version.txt"),
+                    ("missing_version_txt", {"/version.txt": None}, "version.txt"),
+                    ("empty_version_txt", {"/version.txt": b"   \n"}, "version.txt"),
+                    ("wrong_device_info", {"/usr/share/pmbp/DeviceInfo.xml": b"<DeviceInfo>WRONG</DeviceInfo>"}, None),
+                    ("missing_device_info", {"/usr/share/pmbp/DeviceInfo.xml": None}, None),
+                ]
+
+                for label, overrides, expect_text in bad_cases:
+                    with self.subTest(case=label):
+                        base_files = {
+                            "/tmp/jiritsu/libJit.so": lib_bytes,
+                            "/tmp_wbshd/readcheck_result.txt": prior_res,
+                        }
+                        base_files.update(overrides)
+                        sim, _ = self._make_ro_sim(files=base_files)
+                        polls = [([msc_h], []), ([], [svc_h]), ([], [svc_h])]
+                        svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [svc_h])
+                        libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: sim})()
+
+                        # 1) Direct one_session.run_live path
+                        with tempfile.TemporaryDirectory() as tmp:
+                            ct1.PRIVATE_ROOT = Path(tmp)
+                            res = osn.run_live(plan, libs, ad, "2.01", first_clear=prior_sha, post_rejection_check=lambda _s, _p: None, pnp_sleep=0)
+                            self.assertTrue(res.get("known_answer_failed"))
+                            self.assertTrue(res.get("one_session_stop"))
+                            if expect_text:
+                                self.assertIn(expect_text, res["one_session_stop"])
+                        codes = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in sim.service_packets]
+                        self.assertNotIn(R.SET_FILE2, codes, f"{label}: unexpected SET_FILE2")
+                        self.assertNotIn(R.FILE_DELETE2, codes, f"{label}: unexpected FILE_DELETE2 cleanup before gate")
+                        self.assertEqual(sim.loads, 0)
+                        self.assertEqual(sim.fs.get("/tmp/jiritsu/libJit.so"), lib_bytes)
+                        self.assertEqual(sim.fs.get("/tmp_wbshd/readcheck_result.txt"), prior_res)
+
+                        # 2) Normal open_gate_apply_c2.one_session_apply launcher path
+                        sim2, _ = self._make_ro_sim(files=base_files)
+                        polls2 = [([msc_h], []), ([], [svc_h]), ([], [svc_h])]
+                        svc.libusb_devices = lambda: polls2.pop(0) if polls2 else ([], [svc_h])
+                        libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: sim2})()
+                        with tempfile.TemporaryDirectory() as tmp:
+                            ct1.PRIVATE_ROOT = Path(tmp)
+                            with contextlib.redirect_stdout(io.StringIO()):
+                                with self.assertRaises(SystemExit) as cm:
+                                    app.one_session_apply(plan, "2.01", "NTSC", prior_sha)
+                            self.assertEqual(cm.exception.code, 1)
+                        codes2 = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in sim2.service_packets]
+                        self.assertNotIn(R.SET_FILE2, codes2)
+                        self.assertNotIn(R.FILE_DELETE2, codes2)
+                        self.assertEqual(sim2.loads, 0)
+                        self.assertEqual(sim2.fs.get("/tmp/jiritsu/libJit.so"), lib_bytes)
+                        self.assertEqual(sim2.fs.get("/tmp_wbshd/readcheck_result.txt"), prior_res)
+            finally:
+                app.wait_for_drive = orig_wait
+                osn.time.sleep = orig_osn_sleep
+                app.time.sleep = orig_app_sleep
+
+        self._with_patched_usb(run)
+
 
 if __name__ == "__main__":
     unittest.main()

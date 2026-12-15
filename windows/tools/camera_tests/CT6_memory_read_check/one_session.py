@@ -364,7 +364,11 @@ def _run_post_rejection_check(session, R, ad, post_rejection_check, pre_identity
     check_fn = post_rejection_check or getattr(R, "post_rejection_check", None) or getattr(ad, "post_rejection_check", None)
     if check_fn is None:
         return None
-    return check_fn(session, pre_identity)
+    res = check_fn(session, pre_identity)
+    rec_fn = getattr(R, "record_unresolved_recovery", None)
+    if rec_fn is not None and isinstance(res, dict) and res.get("blocked") and not res.get("stock_confirmed"):
+        rec_fn(res, folder=str(session.dir) if getattr(session, "dir", None) else None)
+    return res
 
 
 def _is_usb_or_timeout_error(exc):
@@ -381,6 +385,17 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
     with c.Session(ad.name, write=session_write, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=firmware, plan=[ad.key(s) for s in plan],
                                libraries={ad.key(s): ad.pin(s) for s in plan}, **(record or {}))
+        check_fn = getattr(R, "check_unresolved_recovery", None)
+        lock = check_fn() if check_fn is not None else None
+        if lock:
+            msg = "blocked before USB by unresolved recovery (%s: %s); cold boot camera (battery out 10s) and pass --ack-cold-boot-recovery" % (
+                lock.get("status", "UNCERTAIN"),
+                lock.get("reason", "recovery state unverified"),
+            )
+            session.results["unresolved_recovery_blocked"] = lock
+            session.results["one_session_stop"] = msg
+            session.log("unresolved_recovery_blocked", **lock)
+            raise c.StopTest(msg)
         try:
             inner = (connect or service.connect)(session)
         except c.StopTest as exc:

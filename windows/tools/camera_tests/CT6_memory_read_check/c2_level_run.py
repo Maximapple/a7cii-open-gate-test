@@ -15,8 +15,11 @@ Each refuses to write unless every byte it will change, and its guards, hold the
 firmware it writes nothing. DeviceInfo.xml is byte-identical on the A7 IV 6.02 and the A7C II 2.01, so the known-answer read does
 not tell them apart; the libraries' own checks do.
 """
+import json
+import os
 import re
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -242,6 +245,8 @@ def install():
     if R.selftest is not selftest:
         _selftest, R.selftest = R.selftest, selftest
     R.post_rejection_check = verify_original_camera_stock_readonly
+    R.check_unresolved_recovery = read_unresolved_recovery
+    R.record_unresolved_recovery = record_unresolved_recovery
 
 
 _selftest = None
@@ -378,6 +383,66 @@ def _switch_verified_msc_to_service(session, msc_handle, pre_identity):
     return libusb.VendorSpecificContext().openDevice(handle), post_id, None
 
 
+def recovery_lock_path():
+    """Host-side path tracking an unresolved recovery stop across launcher restarts (host PC only)."""
+    return Path(c.PRIVATE_ROOT) / "unresolved_recovery.json"
+
+
+def record_unresolved_recovery(post_check, folder=None):
+    """Persist host-side lock when post_rejection_check blocks without verified stock state."""
+    if not isinstance(post_check, dict) or not post_check.get("blocked") or post_check.get("stock_confirmed"):
+        return None
+    path = recovery_lock_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "blocked": True,
+        "status": post_check.get("status", "UNCERTAIN"),
+        "reason": post_check.get("reason", "recovery state unverified"),
+        "original_body": post_check.get("original_body"),
+        "stock_evidence": post_check.get("stock_evidence"),
+        "stock_confirmed": False,
+        "folder": folder,
+        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf8")
+    os.replace(tmp, path)
+    return payload
+
+
+def read_unresolved_recovery():
+    """Return active unresolved recovery dict or None; fail closed if the host lock file is corrupt/unreadable."""
+    path = recovery_lock_path()
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf8"))
+    except Exception as exc:
+        return {
+            "blocked": True,
+            "status": "CORRUPT_RECOVERY_STATE",
+            "reason": "unresolved_recovery.json is unreadable or malformed (%s: %s)" % (type(exc).__name__, exc),
+            "stock_confirmed": False,
+        }
+    if not isinstance(data, dict) or not data.get("blocked"):
+        return {
+            "blocked": True,
+            "status": "CORRUPT_RECOVERY_STATE",
+            "reason": "unresolved_recovery.json has invalid or non-blocked schema",
+            "stock_confirmed": False,
+        }
+    return data
+
+
+def clear_unresolved_recovery():
+    """Remove host-side unresolved recovery lock after user acknowledges a camera cold boot."""
+    path = recovery_lock_path()
+    if path.exists():
+        path.unlink()
+        return True
+    return False
+
+
 def _open_readonly_service_driver(session, pre_identity, list_devices=None, open_service=None, switch_to_service=None):
     """Locate the original camera matching pre_identity on USB and open a service driver (or fail closed)."""
     import ct1_stage2_service as service
@@ -508,6 +573,8 @@ def verify_original_camera_stock_readonly(
         }
         session.results["post_rejection_check"] = res
         session.log("post_rejection_check", **res)
+        if res.get("blocked") and not res.get("stock_confirmed"):
+            record_unresolved_recovery(res, folder=str(session.dir) if getattr(session, "dir", None) else None)
         return res
 
     if not isinstance(pre_identity, dict) or not pre_identity.get("readable") or not pre_identity.get("serial_sha256") or not original_body:

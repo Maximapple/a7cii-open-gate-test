@@ -343,7 +343,21 @@ def outcome(folder, facts_key):
     return False, ("a step failed and was put back: " if f.get("undone") else "not done: ") + why, sha
 
 
+def _require_recovery_clear():
+    """Refuse before any USB touch if an earlier launcher run left an unresolved recovery lock."""
+    lock = P.read_unresolved_recovery()
+    if not lock:
+        return
+    say()
+    say("STOPPED before USB: unresolved recovery lock from an earlier run (%s: %s)."
+        % (lock.get("status", "UNCERTAIN"), lock.get("reason", "recovery state unverified")))
+    say(COLD_BOOT)
+    say("After the camera cold boots, clear this host lock by re-running with --ack-cold-boot-recovery. Nothing was sent.")
+    raise SystemExit(1)
+
+
 def run_step(n, total, level, design, sha, facts_key, what, firmware, clear):
+    _require_recovery_clear()
     say()
     say("=" * 78)
     say("Step %d of %d: level %d, %s: %s" % (n, total, level, design, what))
@@ -383,6 +397,7 @@ def one_session_modules():
 
 def one_session_apply(steps, shown, family, clear):
     """Every step in ONE USB session (one_session.py): one connection, no replug. Stops at the first step that is not done."""
+    _require_recovery_clear()
     try:
         ready = wait_for_drive(first=True)
     except KeyboardInterrupt:
@@ -689,6 +704,12 @@ def ibisroll_standalone(argv):
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
+    if "--ack-cold-boot-recovery" in sys.argv[1:] and "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
+        if P.clear_unresolved_recovery():
+            say("Cleared host unresolved-recovery lock after cold-boot acknowledgment.")
+        else:
+            say("No host unresolved-recovery lock present.")
+        sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--ack-cold-boot-recovery"]
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
@@ -743,6 +764,8 @@ def main():
     ap.add_argument("--pal", action="store_true", help="the camera's NTSC/PAL Selector is on PAL (25p, XAVC S 4K): step 2 is the design for drive mode 0x880")
     ap.add_argument("--dry-run", action="store_true", help="show what each step would send, on a simulated camera; nothing is sent")
     ap.add_argument("--selftest", action="store_true", help="run each step's self-test on a simulated camera; nothing is sent")
+    ap.add_argument("--ack-cold-boot-recovery", action="store_true",
+                    help="acknowledge a 10-second battery-out cold boot and clear any persisted unresolved-recovery lock")
     ap.add_argument("--remove-library", metavar="SHA256", help="a libJit.so left on the camera's service partition that is none of this kit's: delete it first, "
                                                                "only if its SHA-256 is this (a library of this kit is deleted without being named)")
     args = ap.parse_args()
