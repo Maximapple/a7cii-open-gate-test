@@ -1102,7 +1102,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
         self._with_patched_usb(run)
 
-    def test_normal_launcher_identity_rejection_uses_builtin_readonly_stock_check(self):
+    def test_normal_launcher_identity_rejection_keeps_stock_unverified(self):
         import one_session as osn
         import open_gate_apply_c2 as app
 
@@ -1129,11 +1129,11 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                 libusb.MscContext = lambda: type("_MC", (), {"openDevice": lambda _s, _h: object()})()
 
                 cases = [
-                    ("clean_stock", None, "CONFIRMED_STOCK_NO_HELPER", True, True, "service_fs_clean_no_result"),
-                    ("stock_ro_file", {"/tmp_wbshd/readcheck_result.txt": stock_ro_txt}, "CONFIRMED_STOCK_NO_HELPER", True, True, "readcheck_result_stock_ro"),
-                    ("jbusy_present", {"/tmp/jbusy": b"busy"}, "UNCERTAIN", False, False, "jbusy_present"),
+                    ("no_saved_result", None, True, "service_fs_clean_no_result"),
+                    ("saved_stock_result", {"/tmp_wbshd/readcheck_result.txt": stock_ro_txt}, True, "readcheck_result_stock_ro"),
+                    ("jbusy_present", {"/tmp/jbusy": b"busy"}, False, "jbusy_present"),
                 ]
-                for label, extra_files, exp_status, exp_busy_absent, exp_confirmed, exp_evidence in cases:
+                for label, extra_files, exp_busy_absent, exp_evidence in cases:
                     with self.subTest(case=label):
                         ro_sim, _ = self._make_ro_sim(files=extra_files)
                         polls = [([orig_msc], []), ([], [other_svc]), ([], [orig_svc])]
@@ -1151,10 +1151,10 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                             man = json.loads(manifests[0].read_text(encoding="utf8"))
                             self.assertEqual(man["status"], "stopped")
                             pr = man["results"]["post_rejection_check"]
-                            self.assertEqual(pr["status"], exp_status)
+                            self.assertEqual(pr["status"], "UNCERTAIN")
                             self.assertTrue(pr["helper_absent"])
                             self.assertEqual(pr["busy_absent"], exp_busy_absent)
-                            self.assertEqual(pr["stock_confirmed"], exp_confirmed)
+                            self.assertFalse(pr["stock_confirmed"])
                             self.assertEqual(pr["stock_evidence"], exp_evidence)
                             self.assertFalse(pr["live_ram_inspected"])
                             self.assertTrue(pr["blocked"])
@@ -1225,7 +1225,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                     self.assertFalse(man1["results"]["post_rejection_check"]["stock_confirmed"])
                     self.assertTrue(man1["results"]["post_rejection_check"]["blocked"])
 
-                # 2. wait_for_service_device timeout + original body reachable & clean on recovery -> CONFIRMED_STOCK_NO_HELPER, STILL blocked (SystemExit(1))
+                # 2. The original body is reachable after timeout. Clean service files leave stock unverified.
                 clean_sim, _ = self._make_ro_sim()
                 libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": lambda _s, _h: clean_sim})()
 
@@ -1246,10 +1246,11 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                     ct1.PRIVATE_ROOT = Path(tmp)
                     live2 = osn.run_live(plan, libs, ad, "2.01", pnp_sleep=0)
                 self.assertEqual(live2["switch_identity_rejected"]["reason"], "service_timeout")
-                self.assertEqual(live2["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+                self.assertEqual(live2["post_rejection_check"]["status"], "UNCERTAIN")
                 self.assertEqual(live2["post_rejection_check"]["original_body"], pre_id["body_label"])
                 self.assertTrue(live2["post_rejection_check"]["helper_absent"])
-                self.assertTrue(live2["post_rejection_check"]["stock_confirmed"])
+                self.assertFalse(live2["post_rejection_check"]["stock_confirmed"])
+                self.assertEqual(live2["post_rejection_check"]["stock_evidence"], "service_fs_clean_no_result")
                 self.assertTrue(live2["post_rejection_check"]["blocked"])
 
                 set_polls_recover()
@@ -1262,7 +1263,8 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                             app.one_session_apply(plan, "2.01", "NTSC", None)
                     self.assertEqual(cm2.exception.code, 1)
                     man2 = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
-                    self.assertEqual(man2["results"]["post_rejection_check"]["status"], "CONFIRMED_STOCK_NO_HELPER")
+                    self.assertEqual(man2["results"]["post_rejection_check"]["status"], "UNCERTAIN")
+                    self.assertFalse(man2["results"]["post_rejection_check"]["stock_confirmed"])
                     self.assertTrue(man2["results"]["post_rejection_check"]["blocked"])
 
                 # 3. Service-session USB timeout (TimeoutError before any write) + recovery camera cannot verify stock state -> UNCERTAIN, blocked=True

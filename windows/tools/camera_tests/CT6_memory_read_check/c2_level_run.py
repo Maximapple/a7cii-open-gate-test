@@ -414,12 +414,7 @@ def _open_readonly_service_driver(session, pre_identity, list_devices=None, open
 
 
 def default_readonly_stock_check(session, camera, pre_identity, result_info):
-    """Built-in zero-write verdict from verified session writes + service-partition files.
-
-    OFFLINE-EMULATED ONLY — zero-write service protocol cannot read arbitrary live process RAM
-    without uploading a helper, so stock confirmation rests on 0 session writes/deletes and
-    clean service-partition artifacts (libJit.so, jbusy, readcheck_result.txt).
-    """
+    """Report service-file evidence while keeping live stock state unverified."""
     writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
     deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
     done_steps = (session.results.get("one_session") or {}).get("done", 0)
@@ -440,26 +435,24 @@ def default_readonly_stock_check(session, camera, pre_identity, result_info):
     if r_status == "STOCK_RO":
         return {
             "body_label": pre_identity["body_label"],
-            "status": "CONFIRMED_STOCK_NO_HELPER",
-            "stock_confirmed": True,
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
             "stock_evidence": "readcheck_result_stock_ro",
             "live_ram_inspected": False,
             "writes_sent": 0,
             "deletes_sent": 0,
-            "reason": "confirmed original camera %s with helper/busy absent and read-only verdict (%s); live process RAM not directly inspected without a helper (0 writes, 0 deletes)"
-            % (pre_identity["body_label"], r_detail),
+            "reason": "Stock state unverified: the saved read-only result does not establish fresh live state.",
         }
     if r_status == "ABSENT":
         return {
             "body_label": pre_identity["body_label"],
-            "status": "CONFIRMED_STOCK_NO_HELPER",
-            "stock_confirmed": True,
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
             "stock_evidence": "service_fs_clean_no_result",
             "live_ram_inspected": False,
             "writes_sent": 0,
             "deletes_sent": 0,
-            "reason": "confirmed original camera %s with helper, jbusy, and readcheck_result.txt absent and 0 writes/deletes; live process RAM not directly inspected without a helper"
-            % pre_identity["body_label"],
+            "reason": "Stock state unverified: the service files are clear and no fresh stock result is available.",
         }
     return {
         "body_label": pre_identity["body_label"],
