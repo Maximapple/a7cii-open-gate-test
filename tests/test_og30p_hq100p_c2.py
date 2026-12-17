@@ -305,23 +305,57 @@ class TestOg30pHq100pC2(unittest.TestCase):
                         self.assertNotIn(bn[:-5], new_designs, f"design collision with {ref}: {bn}")
 
     def test_og30p_60hz_ntsc_0x880_record(self):
-        expected_ntsc = {
-            0xBC: (0xEF, 0xDD), 0xBD: (0x81, 0x1A),
-            0xE8: (0x60, 0xE4), 0xE9: (0x0A, 0xDC), 0xEA: (0x6B, 0x7E),
-            0xF4: (0x67, 0x7A), 0xF8: (0x67, 0x7A),
-            0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
-            0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
+        expected_retimed_h488 = {
+            0xBC: (0xEF, 0xFD), 0xBD: (0x81, 0xFA),
+            0xE8: (0x60, 0xC5), 0xE9: (0x0A, 0xC4), 0xEA: (0x6B, 0x7B),
+            0xF4: (0x67, 0xAF), 0xF8: (0x67, 0xAF),
+            0x154: (0x10, 0xD7), 0x155: (0x33, 0x91),
+            0x160: (0x90, 0xA8), 0x164: (0x90, 0xA8),
         }
         for name in ("ogsq880ntsc_c2_v1", "og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1"):
             htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
             roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rnew = [int(x, 16) for x in re.search(r"rec_new\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
-            self.assertEqual(len(roffs), 31)
+            self.assertEqual(len(roffs), 54, name)
             by_off = {o: (s, n) for o, s, n in zip(roffs, rstock, rnew)}
             self.assertNotEqual((by_off[0xBC][0], by_off[0xBD][0]), (0xC8, 0x80))
-            for off, want in expected_ntsc.items():
+            for off, want in expected_retimed_h488.items():
                 self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
+
+    def test_og30p_retimed_rows_are_exact_2997(self):
+        from fractions import Fraction
+        for name in ("ogsq880ntsc_c2_v1", "og4992n880_c2_v1", "og5248n880_c2_v1", "og5376x3520n880_c2_v1"):
+            d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
+            row = bytes.fromhex(next(p["new"] for p in d["patches"] if p["kind"] == "T"))
+            self.assertEqual(row[:12], row[12:], name)
+            hmax, vmax, one, den, num, zero = struct.unpack("<IIBBBB", row[:12])
+            self.assertEqual((one, zero), (1, 0), name)
+            self.assertEqual(Fraction(36_000_000) / ((hmax + Fraction(num, den)) * vmax), Fraction(30000, 1001), name)
+
+    def test_open_gate_apply_c2_30p_closing_text(self):
+        import contextlib
+        import io
+        from unittest import mock
+        import open_gate_apply_c2  # noqa: E402
+
+        for argv in (
+            ["open_gate_apply_c2.py", "--ntsc30p"],
+            ["open_gate_apply_c2.py", "--ntsc30p", "--size", "4992x3328"],
+            ["open_gate_apply_c2.py", "--ntsc30p", "--size", "5248x3456"],
+            ["open_gate_apply_c2.py", "--ntsc30p", "--size", "5376x3520"],
+        ):
+            buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", argv),
+                mock.patch.object(open_gate_apply_c2, "one_session_apply", return_value=None),
+                mock.patch("builtins.input", side_effect=["2.01", "YES"]),
+                contextlib.redirect_stdout(buf),
+            ):
+                open_gate_apply_c2.main()
+            out = buf.getvalue()
+            self.assertIn("30p (29.97p)", out, argv)
+            self.assertNotIn("at 24p", out, argv)
 
     def test_unicorn_sensor_and_cp_libraries(self):
         sys.path.insert(0, str(ROOT / "windows/tools/modding/c2"))
@@ -364,6 +398,8 @@ class TestOg30pHq100pC2(unittest.TestCase):
             out, st = _run_elf(P.library_file(5, name), cp_ram=ram)
             self.assertIn("DONE:", out, f"{name} L5 failed: {out}")
             self.assertGreater(st["dma_writes"], 0)
+            if name in ntsc_designs:
+                self.assertIn("all 15 sites hold the target bytes", out)
             out2, st2 = _run_elf(P.library_file(5, name), cp_ram=ram)
             self.assertIn("NOTHING TO DO:", out2)
             self.assertEqual(st2["dma_writes"], 0)
@@ -373,6 +409,9 @@ class TestOg30pHq100pC2(unittest.TestCase):
                 rec_addr = RECS_VA + idx_880 * REC_LEN
                 got_rec = bytes(ram[(rec_addr + o) & ~0xFFF][(rec_addr + o) & 0xFFF] for o in range(REC_LEN))
                 self.assertEqual(got_rec, rec880_ntsc_stock, f"{name} L6 did not restore full 368-byte 60 Hz stock record")
+                row_va = 0xDEA154 + 9 * 24
+                got_row = bytes(ram[(row_va + o) & ~0xFFF][(row_va + o) & 0xFFF] for o in range(24))
+                self.assertEqual(got_row, struct.pack("<6I", 500, 2400, 0x10201, 500, 2400, 0x10201), f"{name} L6 did not restore 0x880 timing row")
             # Foreign byte refusal
             d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
             a0 = int(d["patches"][0]["addr"], 16)

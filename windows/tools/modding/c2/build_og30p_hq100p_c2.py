@@ -470,31 +470,50 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
     _build_mp_header("ogfile2560_hs_s_30_c2_v1", av, lm, patches_2560, all_desc_2560,
                      libmpr_code_guards=base_2560_enc["libmpr_code_guards"])
 
+    row880_addr = 0xDEA154 + 9 * 24  # 0xDEA22C (cache line span 0xDEA200..0xDEA280, 128 B <= 4096 B)
+    row880_old = struct.pack("<6I", 500, 2400, 0x10201, 500, 2400, 0x10201)
+    assert cp[row880_addr - BASE:row880_addr - BASE + 24] == row880_old
+    assert ((row880_addr + 24 + 63) & ~63) - (row880_addr & ~63) == 128
+    h488_frac = struct.unpack("<I", bytes((1, 41, 12, 0)))[0]
+    assert h488_frac == 0x000C2901 and (488 * 41 + 12) * 2460 == 1_201_200 * 41
+    row880_new = struct.pack("<6I", 488, 2460, h488_frac, 488, 2460, h488_frac)
+    h488_rate_note = "col-5 stock HMAX=488 + 12/41, even VMAX=2460 (78 lines / 1.06 ms blanking, exact 30000/1001 fps)"
+    h488_timing_patch = {
+        "kind": "T",
+        "addr": f"0x{row880_addr:x}",
+        "old": row880_old.hex(),
+        "new": row880_new.hex(),
+        "note": f"60 Hz timing row of mode 0x880 ({h488_rate_note})",
+        "where": "file",
+    }
+
     # Dedicated 60 Hz (NTSC) 0x880 sensor design for 3840x2560 (ogsq880ntsc_c2_v1)
     base_sq_sensor = json.loads((DESIGNS / "ogsq880_c2_v1.json").read_text(encoding="utf8"))
+    sq_patches = [dict(p) for p in base_sq_sensor["patches"] if p.get("kind") != "T"] + [dict(h488_timing_patch)]
     pts_sq = [
         (int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"]))
-        for p in base_sq_sensor["patches"]
+        for p in sq_patches
     ]
+    assert len(pts_sq) == 14, len(pts_sq)
     r_stock_sq, r_new_sq, offs_sq = _emulate_record(
         cp, 0x880, pts_sq, pal=False, extra=base_sq_sensor.get("stored_record_extra")
     )
-    assert len(offs_sq) == 31 and offs_sq[0] == 0x6, (len(offs_sq), offs_sq[:8])
+    assert len(offs_sq) == 54 and offs_sq[0] == 0x6, (len(offs_sq), offs_sq[:8])
     d_sq_sens = {
         "design": "ogsq880ntsc_c2_v1",
         "based_on": "ogsq880_c2_v1",
         "build": "a7c2_201",
         "artifact_sha256": cp_sha,
-        "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+        "status": "OFFLINE-EMULATED ONLY - HMAX=488+12/41, VMAX=2460 exact 29.97p retiming, not yet tested on physical hardware",
         "mode_id": "0x880",
-        "patches": base_sq_sensor["patches"],
+        "patches": sq_patches,
     }
     (DESIGNS / "ogsq880ntsc_c2_v1.json").write_text(json.dumps(d_sq_sens, indent=1) + "\n", encoding="utf8")
     _write_sites_header(
         "ogsq880ntsc_c2_v1", cp, cp_sha,
         pts_sq,
         "0x880", r_stock_sq, r_new_sq, offs_sq,
-        "NTSC 29.97p 3840x2560 7K-readout mode 0x880 (60 Hz stored record)",
+        "NTSC 29.97p 3840x2560 7K-readout mode 0x880 (60 Hz stored record, HMAX=488+12/41 VMAX=2460)",
     )
 
     # 2) For each 4992x3328, 5248x3456, 5376x3520:
@@ -522,29 +541,35 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
                     np["new"] = bytes(iv_new).hex()
                     np["note"] = p["note"].replace("5760x3840", size)
                     c2_patches.append(np)
+            c2_patches.append(dict(h488_timing_patch))
             d_sens = {
                 "design": s_name,
                 "based_on": "og57n880_c2_v1",
                 "ported_from": f"{iv_prefix}n880ntsc_v1",
                 "build": "a7c2_201",
                 "artifact_sha256": cp_sha,
-                "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+                "status": "OFFLINE-EMULATED ONLY - HMAX=488+12/41, VMAX=2460 exact 29.97p retiming, not yet tested on physical hardware",
                 "mode_id": "0x880",
                 "patches": c2_patches,
             }
             (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
         else:
-            c2_patches = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))["patches"]
+            d_sens = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))
+            c2_patches = [p for p in d_sens["patches"] if p.get("kind") != "T"] + [dict(h488_timing_patch)]
+            d_sens["status"] = "OFFLINE-EMULATED ONLY - HMAX=488+12/41, VMAX=2460 exact 29.97p retiming, not yet tested on physical hardware"
+            d_sens["patches"] = c2_patches
+            (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
         c2_pts = [(int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])) for p in c2_patches]
+        assert len(c2_pts) == 14, (s_name, len(c2_pts))
         r_stock_w, r_new_w, offs_w = _emulate_record(
             cp, 0x880, c2_pts, pal=False, extra=base_57_sensor.get("stored_record_extra")
         )
-        assert len(offs_w) == 31 and offs_w[0] == 0x6, (s_name, len(offs_w), offs_w[:8])
+        assert len(offs_w) == 54 and offs_w[0] == 0x6, (s_name, len(offs_w), offs_w[:8])
         _write_sites_header(
             s_name, cp, cp_sha,
             c2_pts,
             "0x880", r_stock_w, r_new_w, offs_w,
-            f"Ported from PR36 {iv_prefix}n880ntsc_v1 ({size} NTSC 29.97p 0x880)",
+            f"Ported from PR36 {iv_prefix}n880ntsc_v1 ({size} NTSC 29.97p 0x880, HMAX=488+12/41 VMAX=2460)",
         )
 
         # 2b) Scaler / RAM words design (same 30.8 MB unit, size word updated)

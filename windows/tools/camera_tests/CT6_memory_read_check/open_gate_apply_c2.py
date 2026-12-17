@@ -238,9 +238,9 @@ NTSC30P_RATES = {"3840x2560": "294.6 MP/s (pixel aspect 1.000)", "4992x3328": "4
                  "5248x3456": "543.6 MP/s (pixel aspect 1.012)", "5376x3520": "567.1 MP/s (pixel aspect 1.018)"}
 ENC_2560_30 = step(19, "ogfile2560_hs_s_30_c2_v1", "the encoder side for 3840x2560 XAVC HS 4K and XAVC S 4K including 29.97p, MP4 headers 3840x2560")
 STATES["ntsc30p-3840x2560"] = {
-    "steps": [DMM, step(5, "ogsq880ntsc_c2_v1", "the full-height 7K picture in mode 0x880 for 3840x2560 at NTSC 29.97p"), OUT_2560, ENC_2560_30] + SCREEN, "formats": BOTH, "size": "3840x2560", "ntsc30p": True,
+    "steps": [DMM, step(5, "ogsq880ntsc_c2_v1", "the full-height 7K picture in mode 0x880 (HMAX=488+12/41, VMAX=2460) for 3840x2560 at NTSC 29.97p"), OUT_2560, ENC_2560_30] + SCREEN, "formats": BOTH, "size": "3840x2560", "ntsc30p": True,
     "title": "Open gate for the Sony A7C II: 3840x2560 at NTSC 29.97p (7K readout in mode 0x880; OFFLINE-EMULATED ONLY)",
-    "notes": ["NTSC 29.97p 7K-readout open gate (mode 0x880, 294.6 MP/s): XAVC HS 4K or XAVC S 4K 30p, MP4 headers saying 3840x2560.",
+    "notes": ["NTSC 29.97p 7K-readout open gate (mode 0x880 HMAX=488+12/41, VMAX=2460, 294.6 MP/s): XAVC HS 4K or XAVC S 4K 30p (29.97p), MP4 headers saying 3840x2560.",
               "OFFLINE-EMULATED ONLY — not yet tested on physical hardware."]}
 for _sz, _s, _cp, _enc in (
     ("4992x3328", "og4992n880_c2_v1", "og4992cp_c2_v1", "ogfile4992_30_c2_v1"),
@@ -249,12 +249,12 @@ for _sz, _s, _cp, _enc in (
 ):
     STATES["ntsc30p-" + _sz] = {
         "steps": [DMM,
-                  step(5, _s, f"the full-height 7K picture in mode 0x880 for {_sz} at NTSC 29.97p"),
+                  step(5, _s, f"the full-height 7K picture in mode 0x880 (HMAX=488+12/41, VMAX=2460) for {_sz} at NTSC 29.97p"),
                   step(16, _cp, f"four scaler units, 30.8 MB output buffer id 0x43f, output size {_sz}"),
                   step(19, _enc, f"the encoder side for {_sz} (300 Mbps, M=1, edit list 0, MP4 headers {_sz}, including 29.97p)")] + SCREEN,
         "formats": BOTH, "size": _sz, "ntsc30p": True,
         "title": f"Open gate for the Sony A7C II: {_sz} at NTSC 29.97p (7K readout in mode 0x880; OFFLINE-EMULATED ONLY)",
-        "notes": [f"NTSC 29.97p 7K-readout open gate ({NTSC30P_RATES[_sz]}): XAVC HS 4K or XAVC S 4K 30p (100M settings at 300 Mbps), MP4 headers {_sz}.",
+        "notes": [f"NTSC 29.97p 7K-readout open gate (mode 0x880 HMAX=488+12/41, VMAX=2460, {NTSC30P_RATES[_sz]}): XAVC HS 4K or XAVC S 4K 30p (29.97p) (100M settings at 300 Mbps), MP4 headers {_sz}.",
                   "OFFLINE-EMULATED ONLY — not yet tested on physical hardware."],
     }
 
