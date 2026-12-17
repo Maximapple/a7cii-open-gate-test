@@ -406,10 +406,12 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
                     "pre_identity": exc.pre_identity,
                     "post_identity": exc.post_identity,
                 }
-                pre_id = exc.pre_identity if exc.pre_identity is not None else (session.results.get("switch_identity") or {}).get("pre")
-                rec_check = _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
-                if rec_check is not None:
-                    exc.recovery_check = rec_check
+                sw = session.results.get("switch_identity") or {}
+                if sw.get("switched") is not False:
+                    pre_id = exc.pre_identity if exc.pre_identity is not None else sw.get("pre")
+                    rec_check = _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+                    if rec_check is not None:
+                        exc.recovery_check = rec_check
             raise
         except Exception as exc:
             if not _is_usb_or_timeout_error(exc):

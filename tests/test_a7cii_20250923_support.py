@@ -552,15 +552,31 @@ class A7CII20250923SupportTests(unittest.TestCase):
 
 
 class _FakeUsbDev:
-    def __init__(self, vid=0x054C, pid=0x0DA5, serial=None, bus=1, port_numbers=(2, 1), address=5, i_serial=0, serial_exc=None):
+    def __init__(
+        self,
+        vid=0x054C,
+        pid=0x0DA5,
+        serial=None,
+        bus=1,
+        port_numbers=(2, 1),
+        address=5,
+        i_serial=0,
+        serial_exc=None,
+        product=None,
+        i_product=0,
+        product_exc=None,
+    ):
         self.idVendor = vid
         self.idProduct = pid
         self._serial = serial
         self._serial_exc = serial_exc
+        self._product = product
+        self._product_exc = product_exc
         self.bus = bus
         self.port_numbers = port_numbers
         self.address = address
         self.iSerialNumber = i_serial
+        self.iProduct = i_product
         self.backend = type("_FakeBackend", (), {})()
 
     @property
@@ -568,6 +584,12 @@ class _FakeUsbDev:
         if self._serial_exc is not None:
             raise self._serial_exc
         return self._serial
+
+    @property
+    def product(self):
+        if self._product_exc is not None:
+            raise self._product_exc
+        return self._product
 
 
 class _FakeHandle:
@@ -643,6 +665,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
             "msc_ctx": libusb.MscContext,
             "vs_ctx": libusb.VendorSpecificContext,
             "private_root": ct1.PRIVATE_ROOT,
+            "expected_model": service.EXPECTED_MODEL,
         }
         try:
             service.take_over_from_macos = lambda session, inner: None
@@ -664,6 +687,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
             libusb.MscContext = orig["msc_ctx"]
             libusb.VendorSpecificContext = orig["vs_ctx"]
             ct1.PRIVATE_ROOT = orig["private_root"]
+            service.EXPECTED_MODEL = orig["expected_model"]
             self._restore_usb_stub(saved_usb)
 
     def _make_ro_sim(self, files=None, fault=None):
@@ -686,7 +710,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
             raw_serial = "SYNTHSERIAL009988"
             expected_sha = hashlib.sha256(raw_serial.encode("utf-8")).hexdigest()
-            dev = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=2, port_numbers=(4, 1), address=99)
+            dev = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=2, port_numbers=(4, 1), address=99, product="ILCE-7CM2")
             ident = service.read_usb_identity(_FakeHandle(dev))
             self.assertTrue(ident["readable"])
             self.assertEqual(ident["serial_sha256"], expected_sha)
@@ -694,17 +718,40 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
             self.assertEqual(ident["serial_masked"], "***88")
             self.assertEqual(ident["bus"], 2)
             self.assertEqual(ident["port_numbers"], (4, 1))
+            self.assertEqual(ident["product"], "ILCE-7CM2")
+            self.assertTrue(ident["product_readable"])
+            self.assertIsNone(ident["product_error"])
             self.assertNotIn("address", ident)
             self.assertNotIn(raw_serial, json.dumps(ident))
 
             orig_get_string = usb.util.get_string
             try:
-                usb.util.get_string = lambda _d, _idx: raw_serial
-                dev_fb = _FakeUsbDev(vid=0x054C, pid=0x0336, serial=None, serial_exc=ValueError("langid"), i_serial=3)
+                usb.util.get_string = lambda _d, idx: raw_serial if idx == 3 else "ILCE-7CM2"
+                dev_fb = _FakeUsbDev(
+                    vid=0x054C,
+                    pid=0x0336,
+                    serial=None,
+                    serial_exc=ValueError("langid"),
+                    i_serial=3,
+                    product=None,
+                    product_exc=ValueError("langid"),
+                    i_product=2,
+                )
                 ident_fb = service.read_usb_identity(dev_fb)
                 self.assertTrue(ident_fb["readable"])
                 self.assertEqual(ident_fb["serial_sha256"], expected_sha)
                 self.assertIsNone(ident_fb["error"])
+                self.assertEqual(ident_fb["product"], "ILCE-7CM2")
+                self.assertTrue(ident_fb["product_readable"])
+                self.assertIsNone(ident_fb["product_error"])
+                self.assertNotIn(raw_serial, json.dumps(ident_fb))
+
+                dev_bad_prod = _FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, product_exc=OSError("io error"))
+                ident_bad_prod = service.read_usb_identity(dev_bad_prod)
+                self.assertIsNone(ident_bad_prod["product"])
+                self.assertFalse(ident_bad_prod["product_readable"])
+                self.assertIn("OSError", ident_bad_prod["product_error"])
+                self.assertNotIn(raw_serial, json.dumps(ident_bad_prod))
             finally:
                 usb.util.get_string = orig_get_string
         finally:
@@ -720,9 +767,9 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         def run(service, R, libusb):
             P.install()
             ct1.use_pmca()
-            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(3, 2), address=11))
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(3, 2), address=11, product="ILCE-7CM2"))
             # USB address changes across USB reset (11 -> 27), physical (bus, port_numbers) stays (1, (3, 2))
-            svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=1, port_numbers=(3, 2), address=27))
+            svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=1, port_numbers=(3, 2), address=27, product="ILCE-7CM2"))
             polls = [([msc_h], []), ([], [svc_h])]
 
             service.libusb_devices = lambda: polls.pop(0) if polls else ([], [svc_h])
@@ -803,7 +850,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
     def test_rejected_switch_mismatched_body_zero_writes_zero_deletes(self):
         s_a = "SYNTHSERIAL_BODY_A_111"
         s_b = "SYNTHSERIAL_BODY_B_222"
-        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 1)))
         res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_h])], "serial_mismatch")
         raw_blob = json.dumps(res)
@@ -816,7 +863,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         res_pre = self._run_rejected_connect_case([([msc_bad], [])], "unreadable_pre_switch")
         self.assertFalse(res_pre["switch_identity"]["pre"]["readable"])
 
-        msc_ok = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        msc_ok = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         svc_bad = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial="", serial_exc=RuntimeError("no string"), bus=1, port_numbers=(2, 1)))
         res_post = self._run_rejected_connect_case([([msc_ok], []), ([], [svc_bad])], "unreadable_post_switch")
         self.assertFalse(res_post["switch_identity"]["post"]["readable"])
@@ -824,7 +871,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
     def test_rejected_switch_ambiguous_bus(self):
         s_a = "SYNTHSERIAL_AMB_A"
         s_b = "SYNTHSERIAL_AMB_B"
-        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         svc_1 = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1)))
         svc_2 = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 2)))
         res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_1, svc_2])], "ambiguous")
@@ -837,7 +884,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
     def test_rejected_switch_topology_mismatch(self):
         s_a = "SYNTHSERIAL_TOPO_444"
-        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1)))
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 3)))
         res = self._run_rejected_connect_case([([msc_h], []), ([], [svc_h])], "topology_mismatch")
         self.assertEqual(res["switch_identity"]["pre"]["port_numbers"], (2, 1))
@@ -850,7 +897,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
         s_orig = "SYNTHSERIAL_ORIG_555"
         s_other = "SYNTHSERIAL_OTHER_666"
-        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(1, 2)))
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(1, 2), product="ILCE-7CM2"))
         other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(1, 2)))
         orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(1, 2)))
         pre_id = service.read_usb_identity(orig_msc)
@@ -1066,7 +1113,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         def run(svc, R, libusb):
             P.install()
             ct1.use_pmca()
-            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(2, 1)))
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=raw_serial, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
             svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=raw_serial, bus=1, port_numbers=(2, 1)))
             pre_id = service.read_usb_identity(msc_h)
 
@@ -1108,7 +1155,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
         s_orig = "SYNTH_ORIG_LAUNCHER_101"
         s_other = "SYNTH_OTHER_LAUNCHER_202"
-        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(2, 1)))
         orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
         stock_ro_txt = b"readcheck 1 level 18\neuid 0\n== level 18 verdict: READY: all sites stock\n"
@@ -1180,7 +1227,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         def run(svc, R, libusb):
             P.install()
             ct1.use_pmca()
-            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+            msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
             svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
             pre_id = service.read_usb_identity(msc_h)
             ad = osn.DesignAdapter(R, ct1, name="timeout_test")
@@ -1330,7 +1377,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
 
         s_orig = "SYNTH_RESTART_ORIG_701"
         s_other = "SYNTH_RESTART_OTHER_702"
-        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        orig_msc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         other_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_other, bus=1, port_numbers=(2, 1)))
         orig_svc = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
 
@@ -1436,7 +1483,7 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
         import open_gate_apply_c2 as app
 
         s_orig = "SYNTH_GATE_BODY_901"
-        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1)))
+        msc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_orig, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
         svc_h = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_orig, bus=1, port_numbers=(2, 1)))
 
         def run(svc, R, libusb):
@@ -1514,6 +1561,200 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                 app.wait_for_drive = orig_wait
                 osn.time.sleep = orig_osn_sleep
                 app.time.sleep = orig_app_sleep
+
+        self._with_patched_usb(run)
+
+    def test_normal_launcher_exact_model_gate_and_same_body_handoff(self):
+        import one_session as osn
+        import open_gate_apply_c2 as app
+
+        s_a = "SYNTH_MODEL_GATE_A_1001"
+        s_b = "SYNTH_MODEL_GATE_B_2002"
+        done_body = (
+            b"readcheck 1 level 19\neuid 0\n"
+            b"== level 19: apply the main-processor sites of ogfile57_c2_v1\n"
+            b"checks passed: every guard is as in the file, every site holds the stock bytes\n"
+            b"DONE: every site holds the target bytes (apply)\n"
+        )
+        done_result = done_body + b"== done, bytes written before this line: %d\n" % (len(done_body) + 41)
+
+        def run(svc, R, libusb):
+            P.install()
+            ct1.use_pmca()
+            plan = [(19, "ogfile57_c2_v1", P.PINS[(19, "ogfile57_c2_v1")], "level1920", "enc")]
+            lib_bytes = P.library_file(19, "ogfile57_c2_v1").read_bytes()
+            leftover_lib = P.library_file(13, "dmmwb4688_c2_v1").read_bytes()
+            libs = {"ogfile57_c2_v1": lib_bytes}
+            ad = osn.DesignAdapter(R, ct1, name="model_gate_test")
+            prior_res = b"readcheck 1 level 19\neuid 0\n== done\n"
+            prior_sha = hashlib.sha256(prior_res).hexdigest()
+
+            orig_wait = app.wait_for_drive
+            orig_osn_sleep = osn.time.sleep
+            orig_app_sleep = app.time.sleep
+            orig_run_helper = R.run_helper
+            try:
+                app.wait_for_drive = lambda first=True: True
+                osn.time.sleep = lambda _s: None
+                app.time.sleep = lambda _s: None
+
+                def run_both(
+                    label,
+                    make_polls,
+                    expect_ok,
+                    expect_reason=None,
+                    pre_switch=False,
+                    expect_source=None,
+                    expect_matched=None,
+                    expect_bound=None,
+                ):
+                    for mode in ("run_live", "one_session_apply"):
+                        with self.subTest(case=label, mode=mode):
+                            sim, _ = self._make_ro_sim(files={
+                                "/tmp/jiritsu/libJit.so": leftover_lib,
+                                "/tmp_wbshd/readcheck_result.txt": prior_res,
+                                "/version.txt": b"32014_05.2025101101\n",
+                            })
+                            counters = {"msc_open": 0, "vs_open": 0, "phase_a": 0}
+                            polls = make_polls()
+                            svc.libusb_devices = lambda: polls.pop(0) if polls else ([], [])
+                            svc.phase_a = lambda _s, _i: counters.__setitem__("phase_a", counters["phase_a"] + 1)
+                            libusb.MscContext = lambda: type(
+                                "_MC",
+                                (),
+                                {"openDevice": lambda _s, _h: (counters.__setitem__("msc_open", counters["msc_open"] + 1), object())[1]},
+                            )()
+
+                            def open_vs(_s, _h):
+                                counters["vs_open"] += 1
+                                R.run_helper = lambda _data: (done_result, "emulated")
+                                return sim
+
+                            libusb.VendorSpecificContext = lambda: type("_VC", (), {"openDevice": open_vs})()
+                            R.run_helper = lambda _data: (R.canned_result(), "canned")
+
+                            with tempfile.TemporaryDirectory() as tmp:
+                                ct1.PRIVATE_ROOT = Path(tmp)
+                                if mode == "run_live":
+                                    res = osn.run_live(plan, libs, ad, "2.01", first_clear=prior_sha, pnp_sleep=0)
+                                    man_data = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
+                                else:
+                                    buf = io.StringIO()
+                                    if expect_ok:
+                                        with contextlib.redirect_stdout(buf):
+                                            app.one_session_apply(plan, "2.01", "NTSC", prior_sha)
+                                    else:
+                                        with contextlib.redirect_stdout(buf):
+                                            with self.assertRaises(SystemExit) as cm:
+                                                app.one_session_apply(plan, "2.01", "NTSC", prior_sha)
+                                        self.assertEqual(cm.exception.code, 1)
+                                    man_data = json.loads(sorted(Path(tmp).glob("CT6_*/manifest.json"))[0].read_text(encoding="utf8"))
+                                    res = man_data["results"]
+
+                                raw_man = json.dumps(man_data)
+                                self.assertNotIn(s_a, raw_man)
+                                self.assertNotIn(s_b, raw_man)
+                                codes = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in sim.service_packets]
+
+                                if expect_ok:
+                                    self.assertEqual(man_data["status"], "completed")
+                                    self.assertEqual(res["one_session"]["done"], 1)
+                                    self.assertEqual(res["model_verification"]["expected_model"], "ILCE-7CM2")
+                                    self.assertEqual(
+                                        res["model_verification"]["matched"],
+                                        True if expect_matched is None else expect_matched,
+                                    )
+                                    if expect_bound is not None:
+                                        self.assertEqual(res["model_verification"].get("service_body_bound"), expect_bound)
+                                    self.assertEqual(res["model_verification"]["source"], expect_source or "usb_iproduct_msc")
+                                    self.assertEqual(
+                                        res["verified_service_model"],
+                                        {"model": "ILCE-7CM2", "build": "32014_05.2025101101", "source": "version.txt"},
+                                    )
+                                    self.assertEqual(sim.loads, 1)
+                                    self.assertEqual(codes.count(R.SET_FILE2), 1)
+                                    self.assertFalse(P.recovery_lock_path().exists())
+                                else:
+                                    self.assertEqual(man_data["status"], "stopped")
+                                    self.assertEqual(res["switch_identity_rejected"]["reason"], expect_reason)
+                                    self.assertEqual(codes.count(R.SET_FILE2), 0)
+                                    self.assertEqual(codes.count(R.FILE_DELETE2), 0)
+                                    self.assertEqual(sim.loads, 0)
+                                    self.assertEqual(sim.fs.get("/tmp/jiritsu/libJit.so"), leftover_lib)
+                                    self.assertEqual(sim.fs.get("/tmp_wbshd/readcheck_result.txt"), prior_res)
+                                    if pre_switch:
+                                        self.assertEqual(counters["phase_a"], 0)
+                                        self.assertEqual(counters["msc_open"], 0)
+                                        self.assertEqual(counters["vs_open"], 0)
+                                        self.assertFalse(res["switch_identity"]["switched"])
+                                        self.assertIsNone(res.get("post_rejection_check"))
+                                        self.assertFalse(P.recovery_lock_path().exists())
+
+                # 1. Matching-model control (MSC -> service same body)
+                msc_good = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
+                svc_good = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
+                run_both(
+                    "matching_model_control",
+                    lambda: [([msc_good], []), ([], [svc_good])],
+                    expect_ok=True,
+                    expect_source="usb_iproduct_msc",
+                    expect_matched=True,
+                    expect_bound=True,
+                )
+
+                # 2. Pre-switch model gate refusals (0 phase_a, 0 openDevice, 0 SET_FILE2, 0 FILE_DELETE2, 0 loads, no recovery lock)
+                msc_other = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7M4"))
+                run_both("different_model_a7iv", lambda: [([msc_other], [])], expect_ok=False, expect_reason="model_mismatch", pre_switch=True)
+
+                for gen_name in ("DSC", "Sony DSC", "Camcorder"):
+                    msc_gen = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product=gen_name))
+                    run_both(f"generic_model_{gen_name}", lambda h=msc_gen: [([h], [])], expect_ok=False, expect_reason="generic_model", pre_switch=True)
+
+                for miss_val in ("", None):
+                    msc_miss = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product=miss_val))
+                    run_both(f"missing_model_{miss_val!r}", lambda h=msc_miss: [([h], [])], expect_ok=False, expect_reason="missing_model", pre_switch=True)
+
+                msc_unread = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_a, bus=1, port_numbers=(2, 1), product_exc=OSError("usb string failed")))
+                run_both("unreadable_model", lambda: [([msc_unread], [])], expect_ok=False, expect_reason="unreadable_model", pre_switch=True)
+
+                # 3. Ambiguous & mismatched handoff cases
+                msc_b = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0DA5, serial=s_b, bus=1, port_numbers=(2, 2), product="ILCE-7CM2"))
+                run_both("ambiguous_two_msc_pre_switch", lambda: [([msc_good, msc_b], [])], expect_ok=False, expect_reason="ambiguous", pre_switch=True)
+
+                svc_b = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 2), product="ILCE-7CM2"))
+                run_both("ambiguous_two_service_post_switch", lambda: [([msc_good], []), ([], [svc_good, svc_b])], expect_ok=False, expect_reason="ambiguous", pre_switch=False)
+
+                svc_diff_serial = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_b, bus=1, port_numbers=(2, 1), product="ILCE-7CM2"))
+                run_both("post_switch_serial_mismatch", lambda: [([msc_good], []), ([], [svc_diff_serial])], expect_ok=False, expect_reason="serial_mismatch", pre_switch=False)
+
+                svc_diff_port = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 4), product="ILCE-7CM2"))
+                run_both("post_switch_topology_mismatch", lambda: [([msc_good], []), ([], [svc_diff_port])], expect_ok=False, expect_reason="topology_mismatch", pre_switch=False)
+
+                # 4. Direct service attach: non-generic mismatch refused before opening session; matching or generic defers/proceeds cleanly
+                svc_other = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7M4"))
+                run_both("direct_service_model_mismatch", lambda: [([], [svc_other])], expect_ok=False, expect_reason="model_mismatch", pre_switch=True)
+
+                run_both(
+                    "direct_service_matching_model",
+                    lambda: [([], [svc_good])],
+                    expect_ok=True,
+                    expect_source="usb_iproduct_service",
+                    expect_matched=True,
+                )
+
+                svc_gen = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="DSC"))
+                run_both(
+                    "direct_service_generic_falls_back_to_version_txt",
+                    lambda: [([], [svc_gen])],
+                    expect_ok=True,
+                    expect_source="pending_service_version_txt",
+                    expect_matched=False,
+                )
+            finally:
+                app.wait_for_drive = orig_wait
+                osn.time.sleep = orig_osn_sleep
+                app.time.sleep = orig_app_sleep
+                R.run_helper = orig_run_helper
 
         self._with_patched_usb(run)
 

@@ -227,6 +227,8 @@ def known_libs():
 def install():
     """Point the A7 IV runner at the A7C II: its designs and pins, its firmware version, a canned helper on the simulated camera."""
     global _selftest, _known_answer, _make_sim
+    import ct1_stage2_service as S
+    S.EXPECTED_MODEL = MODEL
     R.DESIGN_LIBS = {}                               # only the A7C II's: an A7 IV design name is refused by --design
     for (level, design), sha in PINS.items():
         R.DESIGN_LIBS.setdefault(design, {})[level] = ("../helper_c2/" + library_file(level, design).name, sha)
@@ -274,6 +276,7 @@ def known_answer(session, camera):
             % (build, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
         )
     root_results["known_answer_failed"] = False
+    root_results["verified_service_model"] = {"model": MODEL, "build": build, "source": "version.txt"}
     session.say("Known-answer read: version.txt equals %s (%s %s)" % (build, MODEL, FIRMWARE))
 
 

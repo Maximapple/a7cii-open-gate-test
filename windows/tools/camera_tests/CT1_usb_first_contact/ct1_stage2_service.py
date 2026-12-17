@@ -30,6 +30,16 @@ import ct1_common as c
 import ct1_compare
 
 SENSER_PIDS = (0x02A9, 0x0336)
+EXPECTED_MODEL = None
+GENERIC_USB_MODELS = frozenset({
+    "dsc",
+    "camcorder",
+    "sony",
+    "sony dsc",
+    "usb composite device",
+    "usb mass storage",
+    "mass storage",
+})
 
 
 class SwitchIdentityRejected(c.StopTest):
@@ -44,7 +54,7 @@ class SwitchIdentityRejected(c.StopTest):
 
 
 def read_usb_identity(dev):
-    """Read redacted USB device identity (SHA-256 of serial + physical port path; never stores raw serial or USB address).
+    """Read redacted USB device identity (SHA-256 of serial + physical port path + USB iProduct; never stores raw serial or USB address).
 
     OFFLINE-EMULATED ONLY — USB identity binding has not yet been tested on physical hardware.
     """
@@ -65,6 +75,31 @@ def read_usb_identity(dev):
             port_numbers = None
     else:
         port_numbers = None
+
+    product = None
+    product_error = None
+    product_readable = True
+    try:
+        product = getattr(usb_dev, "product", None)
+    except Exception as exc:
+        product_error = "%s: %s" % (type(exc).__name__, exc)
+        product_readable = False
+
+    product_cleaned = product.strip("\x00 \t\r\n") if isinstance(product, str) else ""
+    if not product_cleaned:
+        p_idx = getattr(usb_dev, "iProduct", 0)
+        if p_idx:
+            try:
+                import usb.util
+                product = usb.util.get_string(usb_dev, p_idx)
+                product_error = None
+                product_readable = True
+                product_cleaned = product.strip("\x00 \t\r\n") if isinstance(product, str) else ""
+            except Exception as exc:
+                product_error = "%s: %s" % (type(exc).__name__, exc)
+                product_readable = False
+                product_cleaned = ""
+    product_out = product_cleaned or None
 
     serial = None
     error = None
@@ -96,6 +131,9 @@ def read_usb_identity(dev):
             "port_numbers": port_numbers,
             "vid": vid,
             "pid": pid,
+            "product": product_out,
+            "product_readable": product_readable,
+            "product_error": product_error,
             "error": error or "missing or unreadable USB serial number",
         }
 
@@ -109,8 +147,52 @@ def read_usb_identity(dev):
         "port_numbers": port_numbers,
         "vid": vid,
         "pid": pid,
+        "product": product_out,
+        "product_readable": product_readable,
+        "product_error": product_error,
         "error": None,
     }
+
+
+def _format_usb_id(ident):
+    vid = ident.get("vid") if isinstance(ident, dict) else None
+    pid = ident.get("pid") if isinstance(ident, dict) else None
+    if vid is not None and pid is not None:
+        return "%04x:%04x" % (vid, pid)
+    return None
+
+
+def verify_usb_model(identity, expected_model):
+    """Verify USB iProduct descriptor matches expected_model exactly (rejecting generic, missing, unreadable, or other models)."""
+    ident = identity if isinstance(identity, dict) else {}
+    if not ident.get("product_readable") and ident.get("product_error"):
+        return (
+            False,
+            "unreadable_model",
+            "USB product descriptor (iProduct) is unreadable (%s)" % ident.get("product_error"),
+        )
+    product = ident.get("product")
+    if isinstance(product, str):
+        product = product.strip("\x00 \t\r\n")
+    if not product:
+        return (
+            False,
+            "missing_model",
+            "USB product descriptor (iProduct) is missing or empty; expected %s" % expected_model,
+        )
+    if product.lower() in GENERIC_USB_MODELS:
+        return (
+            False,
+            "generic_model",
+            "USB product descriptor %r is generic; exact model %s is required" % (product, expected_model),
+        )
+    if product != expected_model:
+        return (
+            False,
+            "model_mismatch",
+            "USB product descriptor is %r, expected %r" % (product, expected_model),
+        )
+    return True, "matched", "USB product descriptor matches %s" % expected_model
 
 
 def verify_switch_identity(pre_id, post_id):
@@ -306,8 +388,9 @@ def live(session, probes):
         c.print_pnp(session, "after the stop request")
 
 
-def connect(session):
-    """Find the camera, switch it to service mode if needed, verify pre/post physical identity, return the service driver."""
+def connect(session, expected_model=None):
+    """Find the camera, verify model & identity, switch to service mode if needed, verify pre/post physical identity, return the service driver."""
+    want_model = expected_model if expected_model is not None else EXPECTED_MODEL
     c.use_pmca()
     c.print_pnp(session, "start")
     msc, senser = libusb_devices()
@@ -343,7 +426,7 @@ def connect(session):
     if msc:
         pre_id = read_usb_identity(msc[0])
         session.results["switch_identity"] = {
-            "switched": True,
+            "switched": False,
             "matched": False,
             "reason": None,
             "pre": pre_id,
@@ -357,6 +440,47 @@ def connect(session):
                 "Refused before UMS -> service switch: pre-switch USB serial is unreadable (%s). "
                 "Nothing was sent." % (pre_id.get("error") or "missing serial"),
                 pre_identity=pre_id,
+            )
+        if want_model:
+            model_ok, model_reason, model_msg = verify_usb_model(pre_id, want_model)
+            usb_id = _format_usb_id(pre_id)
+            session.results["model_verification"] = {
+                "expected_model": want_model,
+                "observed_model": pre_id.get("product"),
+                "source": "usb_iproduct_msc",
+                "matched": model_ok,
+                "reason": model_reason,
+                "body_label": pre_id.get("body_label"),
+                "serial_masked": pre_id.get("serial_masked"),
+                "usb_id": usb_id,
+                "service_body_bound": False,
+            }
+            if not model_ok:
+                session.results["switch_identity"]["reason"] = model_reason
+                session.log(
+                    "model_verification_rejected",
+                    expected_model=want_model,
+                    observed_model=pre_id.get("product"),
+                    source="usb_iproduct_msc",
+                    reason=model_reason,
+                    body_label=pre_id.get("body_label"),
+                    serial_masked=pre_id.get("serial_masked"),
+                    usb_id=usb_id,
+                    pre=pre_id,
+                )
+                raise SwitchIdentityRejected(
+                    model_reason,
+                    "Refused before UMS -> service switch (%s): %s. Nothing was sent." % (model_reason, model_msg),
+                    pre_identity=pre_id,
+                )
+            session.log(
+                "model_verification_passed",
+                expected_model=want_model,
+                observed_model=pre_id.get("product"),
+                source="usb_iproduct_msc",
+                body_label=pre_id.get("body_label"),
+                serial_masked=pre_id.get("serial_masked"),
+                usb_id=usb_id,
             )
         from pmca.usb import MscDevice
         from pmca.usb.driver.generic import libusb
@@ -374,6 +498,7 @@ def connect(session):
                     % (info.manufacturer, info.model, session.results["msc_usb_id"]))
         if not isSonyMscCamera(info):
             raise c.StopTest("the mass-storage device does not identify as a Sony camera")
+        session.results["switch_identity"]["switched"] = True
         phase_a(session, inner)
         session.say("Waiting for the camera to switch")
         session.say("  (The A7C II shows its USB connection prompt when it switches: choose Mass Storage there.)")
@@ -421,6 +546,8 @@ def connect(session):
                 pre_identity=pre_id,
                 post_identity=post_id,
             )
+        if want_model and isinstance(session.results.get("model_verification"), dict):
+            session.results["model_verification"]["service_body_bound"] = True
         session.log("switch_identity_bound", body_label=post_id["body_label"], serial_masked=post_id["serial_masked"])
         session.say("Verified same physical camera across switch: %s (%s)" % (post_id["body_label"], post_id["serial_masked"]))
     else:
@@ -429,13 +556,13 @@ def connect(session):
             session.results["switch_identity"] = {
                 "switched": False,
                 "matched": False,
-                "reason": "unreadable_post_switch",
+                "reason": "unreadable_service_serial",
                 "pre": None,
                 "post": post_id,
             }
-            session.log("switch_identity_rejected", reason="unreadable_post_switch", pre=None, post=post_id)
+            session.log("switch_identity_rejected", reason="unreadable_service_serial", pre=None, post=post_id)
             raise SwitchIdentityRejected(
-                "unreadable_post_switch",
+                "unreadable_service_serial",
                 "Refused before opening service session: service USB serial is unreadable (%s). "
                 "Nothing was written or deleted." % (post_id.get("error") or "missing serial"),
                 pre_identity=None,
@@ -448,6 +575,61 @@ def connect(session):
             "pre": None,
             "post": post_id,
         }
+        if want_model:
+            model_ok, model_reason, model_msg = verify_usb_model(post_id, want_model)
+            usb_id = _format_usb_id(post_id)
+            if post_id.get("product_readable") and model_reason == "model_mismatch":
+                session.results["model_verification"] = {
+                    "expected_model": want_model,
+                    "observed_model": post_id.get("product"),
+                    "source": "usb_iproduct_service",
+                    "matched": False,
+                    "reason": "model_mismatch",
+                    "body_label": post_id.get("body_label"),
+                    "serial_masked": post_id.get("serial_masked"),
+                    "usb_id": usb_id,
+                }
+                session.results["switch_identity"]["matched"] = False
+                session.results["switch_identity"]["reason"] = "model_mismatch"
+                session.log(
+                    "model_verification_rejected",
+                    expected_model=want_model,
+                    observed_model=post_id.get("product"),
+                    source="usb_iproduct_service",
+                    reason="model_mismatch",
+                    body_label=post_id.get("body_label"),
+                    serial_masked=post_id.get("serial_masked"),
+                    usb_id=usb_id,
+                    post=post_id,
+                )
+                raise SwitchIdentityRejected(
+                    "model_mismatch",
+                    "Refused before opening service session (model_mismatch): %s. Nothing was written or deleted." % model_msg,
+                    pre_identity=None,
+                    post_identity=post_id,
+                )
+            if post_id.get("product") == want_model:
+                session.results["model_verification"] = {
+                    "expected_model": want_model,
+                    "observed_model": post_id.get("product"),
+                    "source": "usb_iproduct_service",
+                    "matched": True,
+                    "reason": "matched",
+                    "body_label": post_id.get("body_label"),
+                    "serial_masked": post_id.get("serial_masked"),
+                    "usb_id": usb_id,
+                }
+            else:
+                session.results["model_verification"] = {
+                    "expected_model": want_model,
+                    "observed_model": post_id.get("product"),
+                    "source": "pending_service_version_txt",
+                    "matched": False,
+                    "reason": model_reason,
+                    "body_label": post_id.get("body_label"),
+                    "serial_masked": post_id.get("serial_masked"),
+                    "usb_id": usb_id,
+                }
     from pmca.usb.driver.generic import libusb
     session.results["service_interface_class"] = 255         # it was listed by interface class 255
     session.say("Found a camera in service mode")
