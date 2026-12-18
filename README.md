@@ -203,6 +203,25 @@ Ported from the A7 IV and FX2 kits. **None of this has run on an A7C II**; each 
 
 `--si`, `--si-hevc` and `--hevc25` are one choice. Put backs: add `--putback` with the same options. **30p is not set up.** Please report what ran, with the camera_private folders.
 
+## In-camera playback of 10-bit 5.7K clips (OFFLINE-EMULATED ONLY)
+
+**Status:** **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+Ported from `@yanispap`'s [`ArcaneLantern/fx2-open-gate-test#37`](https://github.com/ArcaneLantern/fx2-open-gate-test/pull/37). The hardware run reported in `#37` (a 300-frame 5760 × 3840 10-bit 23.98p clip playing to its end without error) was on **FX2 1.01 only** — it has not been run on an A7C II.
+
+Volatile RAM-only helpers (`<= 26 KB` each). A 10-second battery pull restores stock.
+
+| Step | Put back | Target (A7C II `2.01`) | Change | Helper SHA-256 (size) |
+|---|---|---|---|---|
+| `ogfile57r300m1_c2_v4` (prerequisite) | `K20` (level 20) | `libmpr.so` + `av-cam.bin` | Existing 5.7K encoder step (required so the player opens 5760-wide clips; `ogfile57_c2_v1` lacks the `L4-mp4size` guards) | already in kit |
+| `PL19` (`play57_c2_v1`) | `PL20` | `libmpr.so` `0x10ca0c` | `mov w0, #7680` -> `mov w0, #5760` in `ConvertLibSizeAndFrameRateToMprStreamProperty` (caller `0x1133d4`): gives 5760-wide clips the 8K stream type | `8e4a87a3...` (19,992 B) / `2f2746e5...` (20,000 B) |
+| `PL29` (`play57end_c2_v1`) | `PL30` | `av-cam.bin` `0xfd9b8`, `0xfd9bc`, `0xfd9c4` | Allows one missed display turn for a 4320-line clip label (`limit + height / 4096`) before raising underflow | `fd573a24...` (25,352 B) / `483ee1a0...` (25,352 B) |
+
+- **Launchers:** `macos/playback_5760x3840.command`, `windows/playback_5760x3840.cmd`, `linux/playback_5760x3840.sh` (`--play57`), and putbacks `playback_putback_5760x3840.*` (`--play57-putback`: runs `PL30` -> `PL20` -> `K20`).
+- **STILL only, and a 10-second battery pull before any recording.** `ogfile57r300m1_c2_v4` is loaded without its sensor, buffer, and size steps.
+- **Keep off the card:** 8-bit 5.7K clips, clips made with `--no-meta` (header 3840 × 2160), and 5760 × 4224 clips.
+- **Never use "Recover Image DB"** on a card with 5.7K clips.
+- **Credits:** Ported from `@yanispap` (`ArcaneLantern/fx2-open-gate-test#37`). Athiril found the cause of the FX3's 3:2 playback limit, and Seibeltron made the working FX3 fix. The desktop window and Android app do not offer this yet.
+
 ## Licence and credit
 
 Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern

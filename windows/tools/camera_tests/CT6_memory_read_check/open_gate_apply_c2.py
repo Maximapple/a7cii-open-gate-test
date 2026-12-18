@@ -88,7 +88,7 @@ KEY = "C2"
 
 def step(level, design, what):
     facts = {5: "level56", 6: "level56", 13: "level1314", 14: "level1314", 16: "level1617", 17: "level1617", 19: "level1920", 20: "level1920",
-             36: "level3638", 37: "level3638", 38: "level3638"}[level]
+             29: "level2930", 30: "level2930", 36: "level3638", 37: "level3638", 38: "level3638"}[level]
     return (level, design, P.PINS[(level, design)], facts, what)
 
 
@@ -680,9 +680,87 @@ def ibisroll_standalone(argv):
     say("Unplug USB. A cold boot (battery out for 10 seconds) also restores stock.")
 
 
+# play57_c2_v1 / play57end_c2_v1 (ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37):
+# in-camera playback of 10-bit 5760x3840 clips on top of ogfile57r300m1_c2_v4 (ENC_57_META).
+# OFFLINE-EMULATED ONLY — not yet tested on physical A7C II hardware (upstream FX2 1.01 result is FX2-only).
+PL19 = step(19, "play57_c2_v1", "playback word play57_c2_v1 (libmpr.so 0x10ca0c: 5760-wide clips get the 8K stream type, on top of ogfile57r300m1_c2_v4)")
+PL29 = step(29, "play57end_c2_v1", "end-of-clip step play57end_c2_v1 (av-cam.bin 0xfd9b8/0xfd9bc/0xfd9c4: allow one missed picture slot for 4320-line label, on top of ogfile57r300m1_c2_v4 and PL19)")
+PLAY57_NOTES = [
+    "In-camera playback of 10-bit 5760x3840 clips (ENC_57_META + PL19 + PL29; put back PL30 -> PL20 -> K20).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical A7C II hardware.",
+    "Ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37 (FX2 1.01 result is FX2-only).",
+    "STILL ONLY: do NOT enter MOVIE and do NOT record while applied. Finish with a 10-second battery pull.",
+    "Start from a 10-second battery pull on STILL (not in playback). NEVER use Recover Image DB on a card with 5.7K clips.",
+    "Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.",
+]
+
+
+def play57_standalone(putback, argv):
+    """Standalone apply (--play57) or putback (--play57-putback) of 5.7K in-camera playback (ported from @yanispap's fx2#37).
+    Ignores unrelated open-gate choices; respects --dry-run, --selftest, --replug, --remove-library."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = "--replug" in argv
+    steps = putback_steps([ENC_57_META, PL19, PL29]) if putback else [ENC_57_META, PL19, PL29]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    title = ("Put back 5.7K in-camera playback (PL30 -> PL20 -> K20) on the Sony A7C II" if putback
+             else "5.7K in-camera playback (ogfile57r300m1_c2_v4 + PL19 + PL29) for the Sony A7C II")
+    say(title)
+    say("-" * 78)
+    say()
+    for line in PLAY57_NOTES:
+        say("  - " + line)
+    say()
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    clear = last_result_sha()
+    if not replug:
+        one_session_apply(steps, shown, "ALL", clear)
+    else:
+        for n, (level, design, sha, facts_key, what) in enumerate(steps, 1):
+            try:
+                ready = wait_for_drive(first=(n == 1))
+            except KeyboardInterrupt:
+                ready = False
+            if not ready:
+                say()
+                say("STOPPED before step %d: the camera did not show as a USB drive." % n)
+                say(COLD_BOOT)
+                raise SystemExit(1)
+            ok, text, got = run_step(n, len(steps), level, design, sha, facts_key, what, shown, clear)
+            if got:
+                clear = got
+            if not ok:
+                say()
+                say("STOPPED at step %d: %s" % (n, text))
+                say(COLD_BOOT)
+                raise SystemExit(1)
+    say()
+    say("=" * 78)
+    say("DONE: 5.7K playback PUT BACK (PL30, PL20, K20). Battery out 10s to be sure." if putback
+        else "DONE: 5.7K playback APPLIED (RAM only, STILL ONLY). Unplug USB; do NOT record; battery out 10s when finished.")
+    say("=" * 78)
+
+
 def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
+    if "--play57" in sys.argv[1:] or "--play57-putback" in sys.argv[1:]:
+        if "--play57" in sys.argv[1:] and "--play57-putback" in sys.argv[1:]:
+            raise SystemExit("--play57 and --play57-putback do not go together. Nothing was sent.")
+        return play57_standalone("--play57-putback" in sys.argv[1:], sys.argv[1:])
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:

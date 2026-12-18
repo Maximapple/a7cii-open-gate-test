@@ -163,6 +163,14 @@ PINS.update({
 PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
+    # play57_c2_v1 / play57end_c2_v1 (ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37):
+    # in-camera playback of 10-bit 5760x3840 clips on top of ogfile57r300m1_c2_v4 (PL19/PL20: libmpr.so 0x10ca0c;
+    # PL29/PL30: av-cam.bin 0xfd9b8/0xfd9bc/0xfd9c4). Put back PL30 -> PL20 -> K20.
+    # OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL A7C II HARDWARE (upstream FX2 1.01 result is FX2-only).
+    (19, "play57_c2_v1"): "8e4a87a346fce70e5a8724de54ab35658de1919d8f057064cb8656e36cd8044e",
+    (20, "play57_c2_v1"): "2f2746e56afc82fb054d10fe4a9c0f1d6281f77c73f129ef712447abfa133e19",
+    (29, "play57end_c2_v1"): "fd573a24c0bce9a300ff3ab23c55ce091b3cca8f4e4ed2360b901bd1e7cb6674",
+    (30, "play57end_c2_v1"): "483ee1a043af8e6ad7419465809216a34b163b2549ade97ba7f30a320cae0e4a",
 })
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}

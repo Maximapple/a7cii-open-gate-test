@@ -1458,6 +1458,20 @@ def check_result(data):
                               "undo_incomplete": b"UNDO INCOMPLETE" in part,
                               "refused": [m.decode() for m in re.findall(rb"^(!! .*; nothing is written)$", part, re.M)],
                               "problems": [m.decode() for m in re.findall(rb"^(!! .*)$", part, re.M)]}
+    if LEVEL in (29, 30):
+        head = re.search(rb"^== level (?:29|30): (apply|put back) the av-cam\.bin code and data sites of (\S+)$", data, re.M)
+        part = data[head.start():] if head else b""
+        count = lambda tag, text: len(re.findall(rb"^" + tag + rb" site 0x[0-9a-f]+: " + text + rb"$", part, re.M))
+        facts["level2930"] = {"verb": head.group(1).decode() if head else None, "design": head.group(2).decode() if head else None,
+                              "checks_passed": b"\nchecks passed:" in part or b" is as the step " in part,
+                              "as_expected": {"code": count(b"code", b"as expected"), "data": count(b"data", b"as expected")},
+                              "already": {"code": count(b"code", b"already holds the target bytes"), "data": count(b"data", b"already holds the target bytes")},
+                              "written": {"code": count(b"code", b"written and read back"), "data": count(b"data", b"written and read back")},
+                              "done": b"\nDONE: every site holds the target bytes (" in part, "nothing_to_do": b"\nNOTHING TO DO: " in part,
+                              "undone": b"\nNOT DONE: a step failed; every site this run touched was put back\n" in part,
+                              "undo_incomplete": b"UNDO INCOMPLETE" in part,
+                              "refused": [m.decode() for m in re.findall(rb"^(!! .*; nothing is written)$", part, re.M)],
+                              "problems": [m.decode() for m in re.findall(rb"^(!! .*)$", part, re.M)]}
     if LEVEL in (19, 20):
         head = re.search(rb"^== level (?:19|20): (apply|put back) the main-processor sites of (\S+)$", data, re.M)
         part = data[head.start():] if head else b""
@@ -1783,6 +1797,15 @@ def body_run(session, camera, lib):
             session.say(("  not stock: " if LEVEL == 36 else "  not stock before the writes: ") + line)
         if f["problems"]:
             session.say("  reported: " + "; ".join(f["problems"][:8]))
+        if f["undo_incomplete"]:
+            session.say("!! THE UNDO DID NOT COMPLETE: MAIN-PROCESSOR MEMORY MAY BE PARTLY CHANGED. Cold boot the camera now (battery out for 10 seconds) before anything else.")
+    if LEVEL in (29, 30):
+        f = facts["level2930"]
+        state = ("DONE: every site holds the target bytes" if f["done"] else "nothing to do: every site already held the target bytes" if f["nothing_to_do"]
+                 else "NOT DONE, and everything touched was put back" if f["undone"] else "REFUSED before any write" if f["refused"] else "NOT DONE")
+        session.say("  level %d (%s, %s): %s" % (LEVEL, f["design"], f["verb"], state))
+        for p in f["problems"]:
+            session.say("  " + p)
         if f["undo_incomplete"]:
             session.say("!! THE UNDO DID NOT COMPLETE: MAIN-PROCESSOR MEMORY MAY BE PARTLY CHANGED. Cold boot the camera now (battery out for 10 seconds) before anything else.")
     if LEVEL in (19, 20):
@@ -2513,7 +2536,7 @@ def main():
     parser.add_argument("--remove-only", action="store_true")
     parser.add_argument("--clear-result", metavar="SHA256", help="before the run, delete the helper's result file from the RAM disk, only if its SHA-256 is this (a result already saved here)")
     parser.add_argument("--clear-only", action="store_true", help="with --clear-result: only delete that file; send no library")
-    parser.add_argument("--level", type=int, choices=sorted(set(LIBS) | {13, 14, 16, 17, 18, 19, 20, 23, 24, 25, 31, 32, 36, 37, 38, 40}), default=1, help="which pinned build to use (default 1)")
+    parser.add_argument("--level", type=int, choices=sorted(set(LIBS) | {13, 14, 16, 17, 18, 19, 20, 23, 24, 25, 29, 30, 31, 32, 36, 37, 38, 40}), default=1, help="which pinned build to use (default 1)")
     parser.add_argument("--design", choices=["og4k_data_v1"] + sorted(DESIGN_LIBS), default="og4k_data_v1",
                         help="for levels 5, 6 and 8: whose site table (default og4k_data_v1); for levels 13 and 14: dmmwb4080_v1 or dmmwb4688_v1; "
                              "for levels 16 and 17: outsz2560_v1, og2560e4_v1, og57cp_v1, og57cp_v2, og57cp_v3, dmmslot8_v1, dmmslot8_v2 or lcdfill_v1; for level 18: ogfile2560_hs_v1, ogfile2560_s_v1, ogfile2560_hs_s_v1, ogfile2560_hs_s_v2, ogfile57_v1, ogfile57r300_v1, ogfile57r300m1_v1, ogfile57r300m1_v2, ogfile57r300m1_v3, ogfile57r300m1_v4, ogfilesi2560_v1, ogfilesi57_v1, ogfilesih57_v1, ogfilesih57p1_v1, ogfilesih57p2_v1, ogfilesih57p3_v1 or ogfilesih2560p1_v1; "
