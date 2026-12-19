@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: ogfilesih2560_c2_v1 (A7C II 2.01)
+s29: libJit_c2_s29.so 20968 B sha256=a111ebae1f557350434455867e974ed416134c60909902ca8103cf98e96e9500
+s30: libJit_c2_s30.so 20976 B sha256=b8658b77dcbf40c53c39a8cac8cb3795e0818067f7927868563a376508343fd9
+PASS track-switch jt: row 9 0x21f40c -> 0x21f3e4 (matches row 7 hvc1 4:2:2 10-bit)
+PASS apply: 4B lm + 82B av writes (30 data sites: 2 libmpr.so + 28 av-cam.bin, 0 code sites)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (2 lm + av restored writes)
+PASS 1-bit flip refusals: 43/43 (0 writes)
