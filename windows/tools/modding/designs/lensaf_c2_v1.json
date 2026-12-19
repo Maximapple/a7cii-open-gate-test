@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "design": "lensaf_c2_v1",
+ "build": "a7c2_201",
+ "camera": "ILCE-7CM2, firmware 2.01",
+ "title": "Third-party E-mount lens model-ID filter bypass (cp_Mount_IsModelIdFiltered returns 0; volatile DMA RAM only)",
+ "kind": "ram_words",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+ "persistent_writes": false,
+ "reference": "xcsilent/a7iv-video-extensions@ad4f4d63 (feature=lens-af)",
+ "sites": [
+  {
+   "ram_address": "0xa99030",
+   "file_off": "0x991030",
+   "len": 4,
+   "old": "b1100078",
+   "new": "b1100020",
+   "note": "0xa99030 (getter 0xa9902a+6): keep movt halfword b110, replace ldrb r0, [r0] (0078) -> movs r0, #0 (0020) before bx lr (7047); single atomic aligned 4-byte write with zero cache-line crossing"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa99022",
+   "file_off": "0x991022",
+   "len": 8,
+   "bytes": "00e0012008707047",
+   "note": "8B guard: classifier tail before getter entry (cl_off=34)"
+  },
+  {
+   "ram_address": "0xa9902a",
+   "file_off": "0x99102a",
+   "len": 6,
+   "bytes": "4af61d50c0f2",
+   "note": "6B guard: getter entry (movw + movt halfword 1) (cl_off=42)"
+  },
+  {
+   "ram_address": "0xa99034",
+   "file_off": "0x991034",
+   "len": 8,
+   "bytes": "7047014611f8012f",
+   "note": "8B guard: getter bx lr + following code (cl_off=52)"
+  },
+  {
+   "ram_address": "0xa98fe8",
+   "file_off": "0x990fe8",
+   "len": 8,
+   "bytes": "4af61d510022c0f2",
+   "note": "8B guard: classifier entry (movw/movs/movt) (cl_off=40)"
+  }
+ ],
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "patch_mode": "ldrb_at_plus6",
+  "classifier_va": "0xa98fe8",
+  "getter_va": "0xa9902a",
+  "flag_va": "0x1b1ad1d",
+  "config_va": "0x1211317",
+  "getter_callers": 12,
+  "classifier_callers": 2
+ }
+}

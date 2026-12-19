@@ -159,3 +159,9 @@ It is READ-ONLY: no library is sent, nothing is written or deleted. It reads the
 kit patches or relies on (about 150 MB in all, so it can take a few minutes; `--small` leaves out the three big ones), compares each
 with Sony's 2.01, and keeps the files that differ in the newest `camera_private` folder, with `collect_report.txt`. Zip that folder
 (on the phone: Export logs) and send it: with those files the kit can be built for that camera's software too.
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_c2_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7CM2 2.01, site `0xa99030` (getter `0xa9902a+6`), `b1100078` -> `b1100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a7cii/lensaf/README.md`](contrib/a7cii/lensaf/README.md).
