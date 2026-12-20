@@ -1,0 +1,83 @@
+{
+  "design": "lutck_c2_v1",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_code_slots": true,
+  "still_flags_zero": true,
+  "artifact": "appFw.so (PT_LOAD[0] RX flag bytes only; zero flash/backup writes)",
+  "appfw_sha256": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b",
+  "model_col": 18,
+  "ncols": 19,
+  "display_lut_switch_menu_id": "0x575",
+  "select_lut_menu_id": "0x1e4",
+  "overlaps_native_3dlut": false,
+  "hw_caveat": "Unverified on physical hardware whether stock User-LUT bodies use legacy menu IDs or a separate LUT key path.",
+  "words": [
+    {
+      "va": "0x3e5dc48",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3e5dc4c",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3eadca0",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3eadca4",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3eadca8",
+      "stock": "00000000",
+      "patched": "01010000"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_c2_lutck_apply.so",
+      "bytes": 5912,
+      "sha256": "06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a"
+    },
+    "putback": {
+      "file": "libJit_c2_lutck_putback.so",
+      "bytes": 5888,
+      "sha256": "ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90"
+    }
+  },
+  "sites": [
+    {
+      "va": "0x3e5dc48",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3e5dc4c",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3eadca0",
+      "stock": "00000000",
+      "patched": "00000101"
+    },
+    {
+      "va": "0x3eadca4",
+      "stock": "00000000",
+      "patched": "00000001"
+    },
+    {
+      "va": "0x3eadca8",
+      "stock": "00000000",
+      "patched": "01010000"
+    }
+  ]
+}

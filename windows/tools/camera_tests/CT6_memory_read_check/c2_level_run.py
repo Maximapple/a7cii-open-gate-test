@@ -172,6 +172,8 @@ PINS.update({
     (17, "awbprio88_c2_v1"): "89e8a64c374ebb43445a941398d63ff5c5d1264122601a8522f345fec7450ad3",
     (16, "lensaf_c2_v1"): "018e68a5d39d02199392f551555aec53b85f35d357be1fa9e057a151254483ba",
     (17, "lensaf_c2_v1"): "91b957bd8b30963e213b7d1b81d428073bddb1af93dc6b2ba0374039e8ff5855",
+    (16, "lutck_c2_v1"): "06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a",
+    (17, "lutck_c2_v1"): "ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90",
 })
 
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook

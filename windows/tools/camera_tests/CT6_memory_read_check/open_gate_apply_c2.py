@@ -668,6 +668,7 @@ IBISROLL_NOTES = [
 AWBPRIO97 = step(16, "awbprio97_c2_v1", "FX2-style AWB priority erlla-97 (-1/0/97, volatile CP RX only; OFFLINE-EMULATED ONLY)")
 AWBPRIO88 = step(16, "awbprio88_c2_v1", "FX2-style AWB priority fx2-stock-88 (-1/0/88, exact FX2 1.01 BK4 factory; OFFLINE-EMULATED ONLY)")
 LENSCOMPAT = step(16, "lensaf_c2_v1", "third-party lens AF filter bypass (4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)")
+LUTCK = step(16, "lutck_c2_v1", "LUT Custom Keys unlock (0x575/0x1e4, 8 flag bytes in appFw.so, Still=0; OFFLINE-EMULATED ONLY)")
 
 
 def _cp_standalone(argv, stp, label, notes):
@@ -1006,6 +1007,7 @@ def main():
         ("--awbprio-only", AWBPRIO97, "FX2-style AWB priority (erlla-97: -1/0/97)", ["OFFLINE-EMULATED ONLY. Volatile CP RX LDRB.W overrides; zero BK4/backup writes. FX2 1.01 stock is -1/0/88."]),
         ("--awbprio-88-only", AWBPRIO88, "FX2-style AWB priority (fx2-stock-88: -1/0/88)", ["OFFLINE-EMULATED ONLY. Exact ILME-FX2 1.01 BK4 factory values; zero BK4/backup writes."]),
         ("--lenscompat-only", LENSCOMPAT, "third-party lens AF filter bypass (lensaf_c2_v1)", ["OFFLINE-EMULATED ONLY. 4B volatile CP RAM bypass; no guarantee of faster AF/fps."]),
+        ("--lut-custom-keys-only", LUTCK, "LUT Custom Keys unlock (lutck_c2_v1: 0x575/0x1e4)", ["OFFLINE-EMULATED ONLY. 8 flag bytes in appFw.so PT_LOAD[0] RX (zero code slots, Still=0). Caveat: unverified on HW whether stock User-LUT bodies use these IDs or a separate LUT key path."]),
     ):
         if flag in sys.argv[1:]:
             return _cp_standalone(sys.argv[1:], stp, lbl, notes)
