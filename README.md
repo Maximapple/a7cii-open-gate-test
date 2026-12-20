@@ -222,3 +222,9 @@ Contributors keep the copyright in their own contributions (see NOTICE). Not aff
 The Linux port is **gsaintmartin**'s; the dead/hot-pixel fix and other fixes are **Maximapple**'s; the macOS launchers and
 USB takeover come from **leogenot**'s work on the A7 IV kit. Sony-PMCA-RE (MIT, ma1co) is vendored in `windows/tools/third_party`.
 See NOTICE for every contribution and third-party licence.
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_c2_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7CM2 2.01, site `0xa99030` (getter `0xa9902a+6`), `b1100078` -> `b1100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a7cii/lensaf/README.md`](contrib/a7cii/lensaf/README.md).
