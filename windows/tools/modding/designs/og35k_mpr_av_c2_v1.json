@@ -1,0 +1,682 @@
+{
+ "design": "og35k_mpr_av_c2_v1",
+ "build": "a7cii_201",
+ "title": "3.5K Open Gate (3456x2304 & 1728x1152 Proxy) main-processor encoder/muxer (av-cam.bin + libmpr.so 2025101101)",
+ "kind": "main_processor",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "phys_base": "0x401000000",
+ "guards": [
+  {
+   "binary": "av-cam.bin",
+   "va": "0x0",
+   "expected": "58000001c0ffffff4f52494c05000000",
+   "note": "AV-CAM.BIN ORIL header magic"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x39180c",
+   "expected": "8604000074040000770400007a040000",
+   "note": "AV DMM Row 2 valid pool IDs"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21ae38",
+   "expected": "e00313aae10314aa82020094003f0036",
+   "note": "sub_213BDC CreateCh call before skipped debug dump at 0x213C64"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21b884",
+   "expected": "08128052a90b00d029312291fa26a89b562b40b9",
+   "note": "sub_214664 desc ptr & tbl_id load before 0x2146B4"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21b958",
+   "expected": "491b42390821cb1a4a1f4239",
+   "note": "sub_214664 CreateCh height shift before 0x214780"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21b9e4",
+   "expected": "e00313aae103162a981c0094",
+   "note": "sub_214664 BL sub_21ba6c before 0x21480C"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x222974",
+   "expected": "f44f09a9fd7b0aa9f30301aaf40300aa",
+   "note": "sub_21b780 prologue before 0x21B7A4"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x222a74",
+   "expected": "e3979f1a6f12407910128052",
+   "note": "sub_21b780 width/stride setup before 0x21B8A0"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0xfd8b8",
+   "expected": "08050011e901a05209739172480300b9",
+   "note": "sfmc_dec_output_video m_pic_info_==0 underflow counter before 0x0F7010"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0xfd9b4",
+   "expected": "08050011e901a05209739172c80200b9",
+   "note": "sfmc_dec_output_video send_pin_num==0 underflow counter before 0x0F710C"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x2305e4",
+   "expected": "08b59952086868b8e9031c322801084b",
+   "note": "vld_done_queue room check prologue before 0x229450"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x23c5b8",
+   "expected": "bfc22171e0030054",
+   "note": "get_aspect_ratio: cmp w21, #0x870; b.eq #0x235494"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x23c67c",
+   "expected": "081c00121f19007161020054",
+   "note": "get_aspect_ratio: unsupported fallthrough before 0x2354E4"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0xbfe2cc",
+   "expected": "0102000002000000030007",
+   "note": "ImolaCreateCh(Dec) entry[0] middle fields"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21ba08",
+   "expected": "a8fbff97c0010037",
+   "note": "Original allocator call and success branch"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21bb78",
+   "expected": "f3031f2ae003132af37b46a9f55345a9f75b44a9f96343a9fa1340f9ffc30191c0035fd6",
+   "note": "Existing false-return epilogue"
+  },
+  {
+   "binary": "av-cam.bin",
+   "va": "0x21c050",
+   "expected": "ffc300d1f55301a9f37b02a9f30300aa",
+   "note": "Native partial-allocation release function"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x60",
+   "expected": "34452e0000000000",
+   "note": "LOAD[0].p_filesz == 0x2e4534 (2025101101; fails closed on 2025092301 0x2e3eb4)"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x88",
+   "expected": "a8532f0000000000",
+   "note": "LOAD[1].p_vaddr == 0x2f53a8"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0xa0",
+   "expected": "183e160000000000",
+   "note": "LOAD[1].p_memsz == 0x163e18"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x2cdb80",
+   "expected": "01000000000f7008",
+   "note": "g_videoParamComb[5] stays stock 3840x2160"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x2cdbb0",
+   "expected": "01000000000f7008",
+   "note": "g_videoParamComb[7] stays stock 3840x2160"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0xd2cb8",
+   "expected": "609a0139",
+   "note": "Invariant instruction before paired width/height hooks"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0xd2f98",
+   "expected": "609a0139",
+   "note": "Invariant instruction before paired width/height hooks"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0xd69b0",
+   "expected": "600e01b9000380d20007009b",
+   "note": "SetMediaProfileClipInfoParam before 0x0d6874"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0xd6b5c",
+   "expected": "15a4fe97fa02158b80008052",
+   "note": "SetMediaProfileClipInfoParam proxy snprintf before 0x0d6a20"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x21f258",
+   "expected": "e503022a04018052",
+   "note": "MP4 header case 0xB (AVC Proxy 720p) before 0x222b6c"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x21f2d4",
+   "expected": "07e0815228668c52",
+   "note": "MP4 header 4K width/fourcc anchor"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x21f3d0",
+   "expected": "e503022a44018052",
+   "note": "MP4 header case 6 (HEVC Proxy 1080p) before 0x222ce4"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x21ef9c",
+   "expected": "1fc02171c0030054",
+   "note": "hevc_level_chk anchor"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x241ef0",
+   "expected": "3fc0217100030054",
+   "note": "hevc_pb_key: cmp w1, #0x870; b.eq #0x2458e4"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x22165c",
+   "expected": "01e08152010ea1721f00016b",
+   "note": "libXavcMp4 packed W/H validator"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x181198",
+   "expected": "e1179f1a0000010ac0035fd6",
+   "note": "CompareResolution shared epilogue"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x1172d8",
+   "expected": "61120191801e41b99899fd97",
+   "note": "sub_117DA8 after 0x1181D8 NRT VideoLayout hook"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x2d8150",
+   "expected": "52454354004f544845525300",
+   "note": "rodata anchor before 0x2DDACC aspectRatio 512:389 slot"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x9ca18",
+   "expected": "c688ff97ba0600f9790700f9c4ffff17",
+   "note": "pre-aging cave guard"
+  },
+  {
+   "binary": "libmpr.so",
+   "va": "0x2e469c",
+   "expected": "00000000000000000000000000000000",
+   "note": "post-tail cave guard"
+  }
+ ],
+ "patches": [
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x21b898",
+   "old": "f8100090",
+   "new": "21000014",
+   "note": "Skip sub_214664 debug dump (anchor)"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x21ae48",
+   "old": "aa7a019465ae50b9f41000b094a63491010d8052e2031f32e407003207438052e3031f2ae60314aae81000b008393c91e80300f9ad7a01949c7a019465ae50b9e8e34139010d8052e2031f32e3070032e407003227438052e60314aae80b00b9e81000b008b53c91e80300f99f7a01948e7a019465ae50b9e8e74139010d8052e2031f32e3070032e407003247438052e60314aae80b00b9e81000b008493d91e80300f9917a0194807a019475ae50b9e8eb4139f60300aae003082a26300094e80300aa010d8052e2031f32e3070032e407003267438052e00316aae503152ae60314aae91000b029dd3d91e92300a97e7a01946d7a019465ae50b9e8ef4139",
+   "new": "f5430291ba01001471164079651a40b93f022471c1010054ff013671a1030054bf380071610300549f05007128030054df050071e10200547f050071a8020054110e81520fe08152120000143f02127101010054ff011b71c1010054bf54007181010054118780520ff08052090000143f020c71e1000054ff011271a1000054bf50007161000054115a80520fa08052eb1e0014880a40b909b081520920a1721f01096b4001005409d880520990a0721f01096bc0030054099080520960a0721f01096b0006005446000014693a40912a0140f96a0800b42b4100910c0280d24d39c1a86d3981a88c0500f1a1ffff542b410091680500b90c3d00536c3500b9",
+   "note": "3.5K Main + 3:2 Proxy lookup & private StartTbl copy (0x213C64 cave) [+0x0]"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x21af48",
+   "old": "010d8052e2031f32e3070032e407003287438052e60314aae80b00b9e81000b008613e91e80300f9707a01945f7a019465ae50b9e8f34139010d8052e2031f32e3070032e4070032a7438052e60314aae80b00b9e81000b008f53e91e80300f9627a0194517a019475ae50b9e8f74139f60300aae003082a00300094e80300aa010d8052e2031f32e3070032e4070032c7438052e00316aae503152ae60314aae91000b029893f91e92300a94f7a01943e7a019465ae50b9e8fb4139010d8052e2031f32e3070032e4070032e7438052e60314aae80b00b9e81000b0080d0091e80300f9417a0194",
+   "new": "6c1501790d7d10536d3900b96d1901790c9080526cad00794d0b40b90d0600358e1380526e7902392d000014693a40912a0140f96a0500b42b4100910c0280d24d39c1a86d3981a88c0500f1a1ffff542b410091680500b90c3d00536c3500b96c1501790d7d10536d3900b96d1901796cad40794c0300340c4880526cad007917000014693a4091292100d12a0140f98a0200b42b6100910c0280d24d39c1a86d3981a88c0500f1a1ffff542b610091680500b90c3d00536c3500b96c1d01790d7d10536d3900b96d2101796cad40796c0000340c3080526cad00792b0100f9088e9c5272020014",
+   "note": "3.5K Main + 3:2 Proxy lookup & private StartTbl copy (0x213C64 cave) [+0x100]"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x222984",
+   "old": "db5b019494ae50b9681a40b9f50300aae003082ad15d0194682640b9f60300aae003082ac45d0194682240b9f70300aae003082ad25d0194683a40b9f80300aae003082ad95d01947b1e40b97c1240797d164079687a40b9f90300aae003082a285e0194687e40b9fa0300aae003082a",
+   "new": "740080523000001488160079ac0a40b908b081520820a1729f01086b2001005408d880520890a0729f01086ba0000054089080520860a0729f01086b410000548c0a00b9e8e3ff17610e432965124079bf003671c100005465164079bf0024716100005443000035830780522a000014",
+   "note": "3.5K Main + 3:2 Proxy CreateCh & dual-core helpers in skipped logging"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x21a9ec",
+   "old": "c17b019465ae50b98812407989164079e61000b0c6a43491010d8052e2031f32e3031f32f53300b9e4070032e92b00b9c7338052e82300b9f86701a9e81000b008313791",
+   "new": "14000014bf022471e0000054bf022871a0000054bf02127160000054bf020c71e1000054683e0053a906150b3f05086b61000054200080522b870014b27b019418870014",
+   "note": "Playback 3:2 aspect helper (3456x2304/3840x2560/1728x1152/1152x768)"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "data",
+   "va": "0x39181c",
+   "old": "00000000730400007604000079040000",
+   "new": "8604000074040000770400007a040000",
+   "note": "DMM Row 3 valid pool IDs {0x486,0x474,0x477,0x47a}"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "data",
+   "va": "0xfd8c8",
+   "old": "896a69b8",
+   "new": "89078052",
+   "note": "sfmc_dec_output_video m_pic_info_==0 threshold: mov w9,#60"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "data",
+   "va": "0xfd9c4",
+   "old": "896a69b8",
+   "new": "89078052",
+   "note": "sfmc_dec_output_video send_pin_num==0 threshold: mov w9,#60"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "data",
+   "va": "0x2305f4",
+   "old": "1f410071",
+   "new": "1f210071",
+   "note": "vld_done_queue cap: cmp w8, #8"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "cave",
+   "va": "0x21b0e4",
+   "old": "010d8052e2031f32e3070032e407003267448052e60314aae80b00b9e81000b0085d0291e80300f9097a0194f879019465ae50b9e8174239010d8052e2031f32e3070032e407003287448052e60314aae80b00b9e81000b008f10291e80300f9fb790194ea79019465ae50b9e81b4239010d8052e2031f32e3070032e4070032a7448052e60314aae80b00b9e81000b008850391e80300f9ed790194dc79019465ae50b9",
+   "new": "e8fe41d3280200b58892407908013651a8000035889640790801245108010034090000148892407908013c51c800003588964079080128516800003509020010020000148900001088028052e826089b2beaff17001070080102000002000000030007080100000000107008010200000200000003000703010000000010000a010200000200000003000706010000000010000a01020000020000000300070301000000",
+   "note": "Select stock or Open Gate decoder preset by clip dimensions"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x2159dc",
+   "old": "e826089b",
+   "new": "c2150014",
+   "note": "ImolaCreateCh(Dec) clip-specific preset"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x21b964",
+   "old": "88160079",
+   "new": "0a1c0014",
+   "note": "3.5K Main + 3:2 Proxy CreateCh hook"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x21b9f0",
+   "old": "088e9c52",
+   "new": "3bfdff17",
+   "note": "3.5K Main + 3:2 Proxy StartTbl hook"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x222a80",
+   "old": "71164079",
+   "new": "f4e0ff17",
+   "note": "3.5K Main + 3:2 Proxy lookup hook"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x222a94",
+   "old": "610e4329",
+   "new": "ceffff17",
+   "note": "3.5K dual-core policy hook"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x23c688",
+   "old": "9af40094",
+   "new": "da78ff17",
+   "note": "Accept 3:2 Main & Proxy playback aspect"
+  },
+  {
+   "binary": "av-cam.bin",
+   "kind": "hook",
+   "va": "0x21ba10",
+   "old": "b877019465ae50b9e6100090",
+   "new": "e00313aa8f01009458000014",
+   "note": "Fail-closed CreateCh allocator release on failure"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x9ca28",
+   "old": "fd7baba9fd030091f96b04a9f903002a00130090fa0301aa011300b0f55b02a9161300b0f76303a900ec47f99711009021ec45f9f75a1f91fb7305a9b8c30291f35301a9bb1302911f0000b920008052d66a41f915008052bff30439bff70439bffb0439bfff0439200000b9bf8700b9a03701b9a03b01b9bf4301b9bf4701b9e4031baae30316aae20317aae1031aaae003192a0186ff971f040031c01400541f90017120140054cc0200541fc40071c00f00546c0100541fc00071a00e0054f35341a920008052f55b42a9f76343a9f96b44a9fb7345a9fd7bd5a8c0035fd61f880171a00c00541f8c0171a1feff54001300902100805200a046f94f000014",
+   "new": "600b4079e11d00b0210042b9a101003421031f323f1c00716100005400b08152c0035fd63f1b00716100005400d88052c0035fd63f2f00714100005400908052c0035fd6600f4079e11d00b0210042b9a101003421031f323f1c00716100005400208152c0035fd63f1b00716100005400908052c0035fd63f2f00714100005400608052c0035fd6010c40790008407902031f325f1c0071c1000054e21d00b0420042b9620000340120815200b08152c0035fd6410b4079e21d00b0420042b9020100341f1b00716100005401d88052c0035fd61f2f00714100005401908052c0035fd6400f4079e21d00b0420042b9020100341f1b00716100005400908052",
+   "note": "P1 aging cave +0x0"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x9cb28",
+   "old": "1fb40171200800546c0100541fa40171601000541fb0017141fdff540013009000dc47f9000040f9b486ff97a03701b9d4ffff171fc00171400c00541fd0017101fcff5405130090bc230291130080d214008052bf3301b9a5dc47f9a30040f9e403132a6600138b606873381fac0071810200546202144b61c0348be0031caaa51b06a9427c4093a33b00f9b37b00b974060011ad89ff97a13341b920040011a17f00b9a03301b9e0031caa9386ff97a4074f29a51b46a9a33b40f9005b21b8c000403973060091000500359f00146b0b0500548200144bb323029161c0348be00313aa427c40939889ff97b43341b980060011a03301b9e00313aa7f86ff97",
+   "new": "c0035fd61f2f00714100005400608052c0035fd6e81d00b0080142b9880000340620815207b08152e2090614060e8152df090614bf040071e1000054e81d00b0080142b9880000340690805207d88052d809061406878052170a0614e81d00b0080142b9880000340660805207908052b4090614065a8052b1090614607e0079e21d00b0420042b982020034812241b922001f325f1c00718100005401b081520120a1720a0000143f1800718100005401d880520190a072050000143f2c0071c1000054019080520160a072613e00b961008052612a00b9c0035fd600b081523f0024710003005400e081523f002871a00200543fc021716002005400008052",
+   "note": "P1 aging cave +0x100"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x9cc28",
+   "old": "005b34b89fffff1700130090020280d200dc47f9130040f98011009000a41f91e10313aa2598ff97c0000035001300b02100805200cc46f90100003991ffff1780110090e10313aa00c01f91020280d2",
+   "new": "c0035fd600f080523fe01071c001005400d880523f0012716001005400008052c0035fd600a080523f400b71c0000054009080523f000c716000005400008052c0035fd67f00006be0179f1ac0035fd6",
+   "note": "P1 aging cave +0x200"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x2e4538",
+   "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "new": "01e081520140a1721f00016b40899e5401b081520120a1721f00016bc0889e5401d880520190a0721f00016b60839e54019080520160a0721f00016be0829e5401c08352011ca2721f00016b40879e54c0035fd63f00247120ceae543f002871e0cdae545076fd171f00367100caae5401c083524a76fd171f00367140189e541f001b7100189e541f001e7199f0fc171f00127180179e541f00147195f0fc173f00367160f59e543f001b7120f59e543f001e7196f7fc173f001271a0f49e543f00147192f7fc171f003671a0e79e541f001b7180e59e5403c0835226f7fc171f00367140ec9e5403c0835211f7fc177f001271a0c69e547f00147101f6fc17",
+   "note": "P2 mapped tail cave +0x0"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x2e4638",
+   "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "new": "a80b00b02940022a090502b93f801671c5a0f8173f003671410000541da1f8173f001b714100005446a1f8173f001e71d9a0f8173f00127141000054c9a0f8173f001471c6a0f8171f002471804b9d541f002871404b9d541f00127120499d5446eafc17",
+   "note": "P2 mapped tail cave +0x100"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "cave",
+   "va": "0x21eff4",
+   "old": "201040b90184415121002a71c003005400f84151",
+   "new": "202040b91f804c7100030054a80200540d000014",
+   "note": "hevc_level_chk 2304/2560 branch (50p->L5.1, >50p->L5.2, <50p->L5.0)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "data",
+   "va": "0x2d815c",
+   "old": "3531323a33383900",
+   "new": "333a320000000000",
+   "note": "NRT aspectRatio enum 3 (\"512:389\" -> \"3:2\")"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd2cbc",
+   "old": "600b4079",
+   "new": "5b27ff97",
+   "note": "enc_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd2cc4",
+   "old": "600f4079",
+   "new": "6a27ff97",
+   "note": "enc_h"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd2f9c",
+   "old": "600b4079",
+   "new": "a326ff97",
+   "note": "enc_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd2fa4",
+   "old": "600f4079",
+   "new": "b226ff97",
+   "note": "enc_h"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd69bc",
+   "old": "010c4079",
+   "new": "3d18ff97",
+   "note": "clip_hw"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd6b68",
+   "old": "410b4079",
+   "new": "dd17ff97",
+   "note": "clip_proxy_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd6b78",
+   "old": "400f4079",
+   "new": "e517ff97",
+   "note": "clip_proxy_h"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x1172d4",
+   "old": "607e0079",
+   "new": "3416fe97",
+   "note": "nrt_layout"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0xd69c0",
+   "old": "00084079",
+   "new": "1f2003d5",
+   "note": "clip_hw_nop"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x21f2d0",
+   "old": "060e8152",
+   "new": "1bf6f917",
+   "note": "MP4 case 5/7 flag adapter"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x21f3d8",
+   "old": "06878052",
+   "new": "e1f5f917",
+   "note": "MP4 case 6 (HEVC Proxy) 3:2 flag adapter"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x21f260",
+   "old": "065a8052",
+   "new": "49f6f917",
+   "note": "MP4 case 0xB (AVC Proxy) 3:2 flag adapter"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x181184",
+   "old": "001c8252",
+   "new": "a06efc17",
+   "note": "resolution"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x1811a4",
+   "old": "3fc02171",
+   "new": "986efc17",
+   "note": "resolution"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x1811b4",
+   "old": "3fe01071",
+   "new": "9e6efc17",
+   "note": "res_1080"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x1811d4",
+   "old": "3f400b71",
+   "new": "9e6efc17",
+   "note": "res_720"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x22168c",
+   "old": "01c08352",
+   "new": "ab0b0314",
+   "note": "packed"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x241ed0",
+   "old": "01c08352",
+   "new": "b4890214",
+   "note": "key_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x241ef8",
+   "old": "021c8252",
+   "new": "a5890214",
+   "note": "key"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x220858",
+   "old": "1f001e71",
+   "new": "560f0314",
+   "note": "mp4_track_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x220844",
+   "old": "1f001471",
+   "new": "610f0314",
+   "note": "mp4_track_w_lo"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x22246c",
+   "old": "3f001e71",
+   "new": "5b080314",
+   "note": "mp4_pasp_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x222458",
+   "old": "3f001471",
+   "new": "66080314",
+   "note": "mp4_pasp_w_lo"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x2222a8",
+   "old": "03c08352",
+   "new": "d6080314",
+   "note": "mp4_prof_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x222264",
+   "old": "03c08352",
+   "new": "ed080314",
+   "note": "mp4_prof_w_422"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x221e34",
+   "old": "7f001471",
+   "new": "fd090314",
+   "note": "mp4_prof_w_avc"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x10c958",
+   "old": "3f801671",
+   "new": "385f0714",
+   "note": "reader_entry"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x10c9c8",
+   "old": "3f001e71",
+   "new": "215f0714",
+   "note": "reader_w"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x10c990",
+   "old": "3f001471",
+   "new": "375f0714",
+   "note": "reader_w_lo"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "hook",
+   "va": "0x21efa4",
+   "old": "021c8252",
+   "new": "b7150314",
+   "note": "level"
+  }
+ ],
+ "summary": {
+  "av_patches": 17,
+  "libmpr_patches": 37,
+  "libmpr_flag_va": "0x459200",
+  "libmpr_pbwh_va": "0x459204",
+  "relocated_caves": {
+   "P1": "0x9ca28..0x9cc78",
+   "P2": "0x2e4538..0x2e469c"
+  },
+  "nvram_writes": 0,
+  "goes_with": [
+   "ff4k60_58k50_a7cii_cave_v1",
+   "ff4k60_58k50_a7cii_commit_v1",
+   "extfmt_c2_v1"
+  ]
+ }
+}

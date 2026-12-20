@@ -186,8 +186,29 @@ PINS.update({
     (37, "bkclamp3_c2_v1"): "1929eeceb69ba4b4146eb336e91b40f09efdb073ed5284d08b730dedb8dffb5a",
     (38, "bkclamp3_c2_v1"): "a7478be4b3de7016b802130c766b1855efb69b4a50d8a3fc25d609a79d29b15b",
 })
+# ff4k60_58k50_a7cii (Wave 3.3, contrib/a7cii/ff4k60_58k50; OFFLINE-EMULATED ONLY):
+# Uncropped FF 4K 60p/50p (0x5002) + 3.5K 60p/50p OG + 3.5K HD (0xA6/A7/A8) + 5.8K PAL 50p (0x0882, 0xA9/AA).
+# Four atomic RAM-only steps:
+#   1) ff4k60_58k50_a7cii_cave_v1   (levels 16/17): 19 dead UART shell RX cave chunks + 16 B .bss.bound in cpapp-b.bin
+#   2) ff4k60_58k50_a7cii_commit_v1 (levels 16/17): 62 Thumb-2 hook/branch words in cpapp-b.bin (zero BKID 0x00030072 NVRAM writes)
+#   3) og35k_mpr_av_c2_v1           (levels 19/20): 17 av-cam.bin + 37 libmpr.so reloc/3456px words (requires 2025101101)
+#   4) extfmt_c2_v1                 (levels 36/37/38): Extended Format UI in appFw.so (no sidecar flash writes)
+PINS.update({
+    (16, "ff4k60_58k50_a7cii_cave_v1"): "7d23cafa956bc2f0852ac0c1138bda397082105c2656b6fecf80d1fee1b1acbd",
+    (17, "ff4k60_58k50_a7cii_cave_v1"): "c22019ebbaf7663ba3f9a45508b02c14e124f853b22178f760c5ca993d7dce06",
+    (16, "ff4k60_58k50_a7cii_commit_v1"): "33e330669c4e99c517b353f796e54084014d1342303b25c3bf1a6cab56f5af61",
+    (17, "ff4k60_58k50_a7cii_commit_v1"): "222bb3656a65012b0320496838c04145dd5572f246ca1420be240859420c2958",
+    (19, "og35k_mpr_av_c2_v1"): "6822428a02083d1122b314c57d0180b48e0caa02a64d835f1aa765f0c32bbcc0",
+    (20, "og35k_mpr_av_c2_v1"): "f0a3a227d16ec70ad423a9b9c4877c895c77112a881742a586241e79f1351a63",
+    (36, "extfmt_c2_v1"): "6ecfe22d73042661d141acbaf948772fcac92758e3d7f0591ba7c0661c3cafb0",
+    (37, "extfmt_c2_v1"): "ddba609759c12bd6e4af56adbb53421f6ee6b87b9bb07c432fc1c3cb4058dd05",
+    (38, "extfmt_c2_v1"): "eadf546d670c89b7e0b693f1e4f2e2f999423536557a2a7d1a2f2768b526e094",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
-DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
+DESIGN_BUILD = {
+    "big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911",
+    "extfmt_c2_v1": "a4fc82242818cc7f7a8d972c61c7b3ec",
+}
 C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run

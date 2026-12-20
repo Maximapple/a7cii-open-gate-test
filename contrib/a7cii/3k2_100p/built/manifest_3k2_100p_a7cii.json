@@ -1,0 +1,34 @@
+{
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "body": "a7cii",
+  "model": "ILCE-7CM2",
+  "fw": "2.01",
+  "cpapp_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "thumb_bin": {
+    "file": "k32_100p_calc_a7cii.bin",
+    "size_bytes": 3888,
+    "sha256": "dea94769fe5721142bffe165b13933d3362743904301e736d28f64d101714695",
+    "base_va": "0x2200000",
+    "symbols": {
+      "k32_compute_timing": "0x2200001",
+      "k32_compute_rx_and_window": "0x2200569",
+      "k32_build_reg_matrix": "0x22007d9",
+      "k32_check_encoder_guard": "0x22008f9",
+      "k32_runner_entry": "0x2200b15"
+    }
+  },
+  "aarch64_so": {
+    "file": "libJit_c2_3k2_100p_dryrun_v1.so",
+    "size_bytes": 5736,
+    "sha256": "fbceea9be3ccd8f193ab61624a82a3ca15b4f9f3143382bb0ffbf4338fa31b69",
+    "needed": [],
+    "symbols": {
+      "k32_compute_timing": "0x1059c",
+      "k32_compute_rx_and_window": "0x10918",
+      "k32_build_reg_matrix": "0x10ac8",
+      "k32_check_encoder_guard": "0x10c28",
+      "k32_runner_entry": "0x10db4"
+    }
+  }
+}
