@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "design": "waveform2_a7cii_tramp_v1",
+  "opt_in": true,
+  "default_all_apply": false,
+  "target": "Sony ILCE-7CM2 (A7C II) firmware 2.01",
+  "status": "OFFLINE-EMULATED ONLY (opt-in) \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "flash_writes": 0,
+  "uxc_edits": 0,
+  "setting_writes": 0,
+  "guards_verified": {
+    "cp_guards": true,
+    "ap_guards": true,
+    "cp_sha256_prefix": "f5a477588698ef96",
+    "ap_sha256_prefix": "2ea02f7ecbc5bb91",
+    "cp_tramp_zero": true
+  },
+  "disjoint_caves_verified": {
+    "cp": [
+      "hdmi32_pro_c2_v1:0xc2f410..0xc2f600",
+      "desqueeze_af_c2:0xc2f620..0xc2f920",
+      "ddxbase_c2_v1:0xc2ff40..0xc30000",
+      "desqueeze_af_act:0x12852c..0x128618",
+      "desqueeze_af_trk:0x129924..0x129a0a",
+      "hdmi32_pro_w_guards:0xc2f400..0xc2f508",
+      "desqueeze_af_w_guards:0xc2f610..0xc2f788",
+      "legacy_wfm2_stub:0xc2fa00..0xc2fa78",
+      "ddxbase_w_guards:0xc2ff30..0xc2ffec"
+    ],
+    "ap": [
+      "cineei2_c2_v1_end:0x51a6000..0x51a6d00"
+    ]
+  },
+  "cp": {
+    "bin": "wfm2_cp_ram.bin",
+    "size_bytes": 2868,
+    "sha256": "878c470a99e098326204be49ca8fb855fd1be7081f72cd8879ad95c6279c116c",
+    "load_va": "0xd02000",
+    "max_bytes": 4096,
+    "rw_state_va": "0x118800",
+    "rw_state_hi": "0x119800",
+    "unlock_flag_va": "0x118ff0",
+    "tramp_bin": "wfm2_cp_tramp.bin",
+    "tramp_va": "0xc2fb00",
+    "tramp_end_va": "0xc2fc98",
+    "tramp_limit_va": "0xc2ff00",
+    "tramp_max_bytes": 1024,
+    "tramp_size_bytes": 408,
+    "tramp_headroom_bytes": 616,
+    "tramp_sha256": "c46579e4be3969d9f3aec1800c5c1ae875b0019ba9132ea9bef1f8fae357bdd8",
+    "mmu_ctx_va": "0x1a93d44",
+    "mmu_map_va": "0x61a81c",
+    "hooks": [
+      {
+        "name": "opd_publish",
+        "va": "0x30398c",
+        "type": "BL",
+        "old_hex": "85f8e847",
+        "new_hex": "2cf1b8d8",
+        "tramp_target_va": "0xc2fb01",
+        "payload_target_va": "0xd02001"
+      },
+      {
+        "name": "vsync_arm",
+        "va": "0xbc7544",
+        "type": "B.W",
+        "old_hex": "45ea0104",
+        "new_hex": "68f0f4ba",
+        "tramp_target_va": "0xc2fb31",
+        "payload_target_va": "0xd02015"
+      },
+      {
+        "name": "vdf_div",
+        "va": "0x6d242a",
+        "type": "BL",
+        "old_hex": "99f8cd01",
+        "new_hex": "5df19bf3",
+        "tramp_target_va": "0xc2fb65",
+        "payload_target_va": "0xd02031"
+      },
+      {
+        "name": "notify",
+        "va": "0x1b8106",
+        "type": "B.W",
+        "old_hex": "0bf10a01",
+        "new_hex": "77f25f9d",
+        "tramp_target_va": "0xc2fbc9",
+        "payload_target_va": "0xd0203d"
+      },
+      {
+        "name": "orient_rx",
+        "va": "0x4b3ac6",
+        "type": "B.W",
+        "old_hex": "25f07040",
+        "new_hex": "7cf365b0",
+        "tramp_target_va": "0xc2fb95",
+        "payload_target_va": "0xd0204d"
+      }
+    ],
+    "tramp_symbols": {
+      "wfm2_cp_gate_opd_publish": "0xc2fb01",
+      "wfm2_cp_gate_orient_rx": "0xc2fb95",
+      "wfm2_cp_gate_vdf_div": "0xc2fb65",
+      "wfm2_cp_gate_vsync_arm": "0xc2fb31",
+      "wfm2_cp_tramp_notify": "0xc2fbc9"
+    }
+  },
+  "ap": {
+    "bin": "wfm2_ap_ram.bin",
+    "size_bytes": 12440,
+    "bss_bytes": 2752,
+    "total_memsz": 15192,
+    "sha256": "e3cc59419128cffeaf6e49907954920c6d3683ee7f95d7da14e5f05dbca308d3",
+    "env_offset": "0x3000",
+    "relay_base_va": "0x51a6d80",
+    "relay_size_bytes": 80,
+    "hooks": [
+      {
+        "name": "on_notify",
+        "va": "0x34f384c",
+        "type": "BL",
+        "old_hex": "e5a68597",
+        "new_hex": "4dcd7294",
+        "relay_va": "0x51a6d80",
+        "vec_offset": "0x0",
+        "symbol_offset": "0x24"
+      },
+      {
+        "name": "setup",
+        "va": "0x17e93ec",
+        "type": "B",
+        "old_hex": "fd7bbba9",
+        "new_hex": "69f6e614",
+        "relay_va": "0x51a6d90",
+        "vec_offset": "0x4",
+        "symbol_offset": "0x2200"
+      },
+      {
+        "name": "update",
+        "va": "0x17e94c4",
+        "type": "B",
+        "old_hex": "010841f9",
+        "new_hex": "37f6e614",
+        "relay_va": "0x51a6da0",
+        "vec_offset": "0x8",
+        "symbol_offset": "0x2238"
+      },
+      {
+        "name": "lcd_disp",
+        "va": "0x20e39d0",
+        "type": "B",
+        "old_hex": "600e4039",
+        "new_hex": "f80cc314",
+        "relay_va": "0x51a6db0",
+        "vec_offset": "0xc",
+        "symbol_offset": "0x2180"
+      },
+      {
+        "name": "evf_disp",
+        "va": "0x20f4604",
+        "type": "B",
+        "old_hex": "010c018b",
+        "new_hex": "efc9c214",
+        "relay_va": "0x51a6dc0",
+        "vec_offset": "0x10",
+        "symbol_offset": "0x21c0"
+      }
+    ]
+  },
+  "helpers": {
+    "libJit_a7cii_wfm2_tramp_apply.so": {
+      "size_bytes": 24160,
+      "sha256": "be3107a0175527ee6439e8e4562c3b9df7bb2d94441b185c7c21933d048c9259"
+    },
+    "libJit_a7cii_wfm2_tramp_putback.so": {
+      "size_bytes": 7200,
+      "sha256": "6333e6ba9ec86b5da355982186fb17c23e1141d1513e5121cec9f116ebb77461"
+    }
+  }
+}
