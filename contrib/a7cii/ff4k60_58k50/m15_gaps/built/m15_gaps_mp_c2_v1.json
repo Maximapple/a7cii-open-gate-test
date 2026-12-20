@@ -1,0 +1,206 @@
+{
+  "design": "m15_gaps_mp_c2_v1",
+  "build": "a7c2_201",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "caves": {
+    "libmpr_aging_tail": "0x9cc78..0x9ce04 (396/692 B)",
+    "av_cam_skipped_log": "0x21b188..0x21b278 (240/256 B)"
+  },
+  "guards": [
+    {
+      "binary": "libmpr.so",
+      "va": "0x9cc68",
+      "expected": "80110090e10313aa00c01f91020280d2",
+      "note": "pre-lm-cave guard"
+    },
+    {
+      "binary": "libmpr.so",
+      "va": "0x2cdbc8",
+      "expected": "010000008007380401000000010000000100000000000000",
+      "note": "stock g_videoParamComb[8]"
+    },
+    {
+      "binary": "av-cam.bin",
+      "va": "0x21b178",
+      "expected": "e80300f9ed790194dc79019465ae50b9",
+      "note": "pre-av-cave guard"
+    },
+    {
+      "binary": "av-cam.bin",
+      "va": "0x21b288",
+      "expected": "9a79019465ae50b9e82f4239010d8052",
+      "note": "post-av-cave guard"
+    }
+  ],
+  "patches": [
+    {
+      "binary": "libmpr.so",
+      "kind": "cave",
+      "va": "0x9cc78",
+      "old": "1a98ff9760f1ff35001300b000cc46f91f00003987ffff1735008052bcffff171500805283ffff170013009000dc47f9000040f95d86ff97a03b01b97dffff170013009000dc47f9000040f95786ff97a04301b977ffff170013009000dc47f9000040f95186ff97a04701b971ffff1700130090020280d200dc47f9130040f98011009000e01f91e10313aaf797ff97a000003520008052bfff0439a0fb043964ffff1780110090e10313aa00f01f91020280d2ed97ff97c0ebff3520008052a0fb0439a0ff04395affff1720008052a0f7043957ffff1720008052a0f3043954ffff1775ecff34001300b0fb0300aa193845f9210340f9810700b5001b80d2",
+      "new": "7f2200716100005453008052dfd5001413487338ddd500147f080071610100545f100071c00000545f140071e1000054c0058052800000b9c0035fd680058052800000b9c0035fd6a011009000c036918101805228ef0114607a40791f001e7141030054617e40793fe01071e1020054690a40b96a1640b95f110071600100545f150071210200543f050071a00000543f090071a1010054b41380529fbf0614941380529dbf06143f050071a00000543f090071a10000547413805297bf06145413805295bf06149ebf0614090040b92a6902515f0d007108020054ea0000345f050071e00000545f090071e0000054e1030070060000144101001004000014",
+      "note": "H13..H16 cave +0x0"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "cave",
+      "va": "0x9cd78",
+      "old": "ba88ff97f30300aaf50300aa00130090000446f900400091a08600f8000180d27f0600f97ffe01a97ffe02a97ffe03a97ffe04a9a00600f9000880d2ab88ff97b40640f9f80300aa003c80d2940600d1780600f9a588ff970180079194fe41d3600602a994f27dd3600604a91a03148b010080d27a1a00f97a2a00f9a00a00f9a01a00f9006b34f820008052",
+      "new": "c10100300200001461020030e00313aa949306942c980614017d00a9f2970614484556435f313932305f313038305f4d313050404c344d5400484556435f313932305f313038305f4d343232313050404c34485400484556435f313932305f313038305f4d313050404c34314d5400484556435f313932305f313038305f4d343232313050404c3431485400",
+      "note": "H13..H16 cave +0x100"
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "cave",
+      "va": "0x21b188",
+      "old": "e81f4239010d8052e2031f32e3070032e4070032c7448052e60314aae80b00b9e81000b008190491e80300f9df790194ce79019475ae50b9e8234239f60300aae003082a9c2f0094e80300aa010d8052e2031f32e3070032e4070032e7448052e00316aae503152ae60314aae91000b029ad0491e92300a9cc790194bb79019475ae50b9e8274239f60300aae003082a892f0094e80300aa010d8052e2031f32e3070032e407003207458052e00316aae503152ae60314aae91000b029310591e92300a9b9790194a879019465ae50b9e82b4239010d8052e2031f32e3070032e407003227458052e60314aae80b00b9",
+      "new": "090040b90ade81523f010a6b01030054080440b90a0e81521f010a6b810200542a0040b92b0440b95f011471810000547f410b71c00000540d0000145f011e71610100547fe11071210100540d1040b9ad0000340c0c40b98c09cd1a9ff100716800005420008052c0035fd67827ff1769fe45790ade81523f010a6ba10000540a0e81521f010a6b4100005409e08152c0c7fe1762ca42b95f20127101010054899a40b93f011e71a8000054899e40b93fe1107148000054e290805280c8fe17e89a40b969ca42b93f211271010100541f011e71c8000054e99e40b93fe1107168000054e990805269ca02b980cbfe17",
+      "note": "SRC0 Hook A..D cave"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd2284",
+      "old": "021e84d2",
+      "new": "023e84d2",
+      "note": "M1_GetVideoCodec"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd2334",
+      "old": "e21f85d2",
+      "new": "e23f85d2",
+      "note": "M2_GetGopStructure"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd24a8",
+      "old": "e0df85d2",
+      "new": "e0ff85d2",
+      "note": "M3_GetVideoAspect"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd256c",
+      "old": "80d186d2",
+      "new": "80f186d2",
+      "note": "M4_GetColorFormat"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd2630",
+      "old": "80df86d2",
+      "new": "80ff86d2",
+      "note": "M5_GetVideoBitDepth"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd2934",
+      "old": "81d186d2",
+      "new": "81f186d2",
+      "note": "M6_GetChromaFormat"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0xd2a00",
+      "old": "80df86d2",
+      "new": "80ff86d2",
+      "note": "M7_GetVideoBitLen"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "mask",
+      "va": "0x1170c4",
+      "old": "021684d2",
+      "new": "023684d2",
+      "note": "M8_NrtHevcHighTier"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "hook",
+      "va": "0xd23fc",
+      "old": "13487338",
+      "new": "1f2aff17",
+      "note": "H13_comb8_res"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "hook",
+      "va": "0x118960",
+      "old": "c00d0090",
+      "new": "cc10fe17",
+      "note": "H14_mpf_pql_hevc"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "hook",
+      "va": "0x24cbb4",
+      "old": "607a4079",
+      "new": "4740f917",
+      "note": "H15_vct_enum"
+    },
+    {
+      "binary": "libmpr.so",
+      "kind": "hook",
+      "va": "0x242d58",
+      "old": "017d00a9",
+      "new": "fb67f917",
+      "note": "H16_vct_str"
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "hook",
+      "va": "0x1e4fd0",
+      "old": "090040b9",
+      "new": "6ed80014",
+      "note": "SRC0_A_can_rc_resize"
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "hook",
+      "va": "0x1cd114",
+      "old": "69fe4579",
+      "new": "39380114",
+      "note": "SRC0_B_rc_aspect_size"
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "hook",
+      "va": "0x1cd440",
+      "old": "62ca42b9",
+      "new": "77370114",
+      "note": "SRC0_C_rc_alloc_0x487"
+    },
+    {
+      "binary": "av-cam.bin",
+      "kind": "hook",
+      "va": "0x1ce070",
+      "old": "e89a40b9",
+      "new": "76340114",
+      "note": "SRC0_D_rc_comp_0x487"
+    }
+  ],
+  "libraries": {
+    "apply": {
+      "file": "libJit_c2_m15_gaps_mp_apply.so",
+      "size_bytes": 18968,
+      "sha256": "5f05455f7ce3952dd23023d0c95bc654fc7b9e0d7bd290bb133a5d5297ca1657",
+      "dt_needed": []
+    },
+    "putback": {
+      "file": "libJit_c2_m15_gaps_mp_putback.so",
+      "size_bytes": 18952,
+      "sha256": "a408dc1fdb8c5b6a87cba7c97590a04aa9eb0d256fb8aa8ce12abebdfa808e25",
+      "dt_needed": []
+    }
+  }
+}

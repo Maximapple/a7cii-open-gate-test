@@ -1,0 +1,48 @@
+{
+  "design": "m15_t47_cp_c2_v1",
+  "build": "a7c2_201",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "fps_exact": 47.952047952047955,
+  "secondary_t47_rows_untouched": [
+    "0xdea3dc"
+  ],
+  "guards": [
+    {
+      "ram_address": "0xdea384",
+      "bytes": "01f10400640100002e0d000001f10400"
+    },
+    {
+      "ram_address": "0xdea3ac",
+      "bytes": "f4010000b004000001020100f4010000"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0xdea394",
+      "old": "650100006810000001020100650100006810000001020100",
+      "new": "77010000a40f00000000000077010000a40f000000000000",
+      "note": "0x5002 47.952p H=375 V=4004 en=0 anti-SHR-dark-band"
+    }
+  ],
+  "libraries": {
+    "apply": {
+      "file": "libJit_c2_m15_t47_cp_apply.so",
+      "size_bytes": 11888,
+      "sha256": "b48e5b85c3dc2f294ec313fb4e77c9ad07441dfb988ad47faeed15ea9362d268",
+      "dt_needed": [
+        "libsencore.so"
+      ]
+    },
+    "putback": {
+      "file": "libJit_c2_m15_t47_cp_putback.so",
+      "size_bytes": 11888,
+      "sha256": "5b76e6ed3fe049a8de487596ab9ffd722c26747f6ff16fc4f4eaafeb0fa71650",
+      "dt_needed": [
+        "libsencore.so"
+      ]
+    }
+  }
+}
