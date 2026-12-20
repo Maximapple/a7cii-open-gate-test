@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "design": "waveform2_a7cii_v1",
+  "target": "Sony ILCE-7CM2 (A7C II) firmware 2.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "flash_writes": 0,
+  "uxc_edits": 0,
+  "setting_writes": 0,
+  "guards_verified": {
+    "cp_guards": true,
+    "ap_guards": true,
+    "cp_sha256_prefix": "f5a477588698ef96",
+    "ap_sha256_prefix": "2ea02f7ecbc5bb91"
+  },
+  "disjoint_caves_verified": {
+    "cp": [
+      "hdmi32_pro_c2_v1:0xc2f410..0xc2f600",
+      "desqueeze_af_c2:0xc2f620..0xc2f920",
+      "ddxbase_c2_v1:0xc2ff40..0xc30000",
+      "desqueeze_af_act:0x12852c..0x128618",
+      "desqueeze_af_trk:0x129924..0x129a0a"
+    ],
+    "ap": [
+      "cineei2_c2_v1_end:0x51a6000..0x51a6d00"
+    ]
+  },
+  "toolchain": {
+    "zig": "python-zig"
+  },
+  "cp": {
+    "bin": "wfm2_cp_ram.bin",
+    "size_bytes": 2868,
+    "sha256": "878c470a99e098326204be49ca8fb855fd1be7081f72cd8879ad95c6279c116c",
+    "load_va": "0xd02000",
+    "max_bytes": 4096,
+    "rw_state_va": "0x118800",
+    "rw_state_hi": "0x119800",
+    "mmu_stub_bin": "wfm2_cp_mmu_stub.bin",
+    "mmu_stub_va": "0xc2fa00",
+    "mmu_stub_size_bytes": 96,
+    "mmu_stub_sha256": "20b43fa6ed93bb73f8d0dbf46e076e6451d5fc4fc9d66d9b3663b352c21e0c43",
+    "mmu_ctx_va": "0x1a93d44",
+    "mmu_map_va": "0x61a81c",
+    "gfw_aspect_va": "0x165a800",
+    "gfw_exec_mode_va": "0x165b474",
+    "hooks": [
+      {
+        "name": "opd_publish",
+        "va": "0x30398c",
+        "type": "BL",
+        "old_hex": "85f8e847",
+        "new_hex": "fef138db",
+        "target_va": "0xd02001"
+      },
+      {
+        "name": "vsync_arm",
+        "va": "0xbc7544",
+        "type": "B.W",
+        "old_hex": "45ea0104",
+        "new_hex": "3af166bd",
+        "target_va": "0xd02015"
+      },
+      {
+        "name": "vdf_div",
+        "va": "0x6d242a",
+        "type": "BL",
+        "old_hex": "99f8cd01",
+        "new_hex": "2ff201f6",
+        "target_va": "0xd02031"
+      },
+      {
+        "name": "notify",
+        "va": "0x1b8106",
+        "type": "B.W",
+        "old_hex": "0bf10a01",
+        "new_hex": "49f3999f",
+        "target_va": "0xd0203d"
+      },
+      {
+        "name": "orient_rx",
+        "va": "0x4b3ac6",
+        "type": "B.W",
+        "old_hex": "25f07040",
+        "new_hex": "4ef0c19a",
+        "target_va": "0xd0204d"
+      }
+    ],
+    "symbols": {
+      "wfm2_cp_notify_hook": "0xd0203d",
+      "wfm2_cp_on_opd_publish": "0xd020ed",
+      "wfm2_cp_on_opd_publish.k_aspect_den": "0xd02a4c",
+      "wfm2_cp_on_opd_publish.k_aspect_num": "0xd02a44",
+      "wfm2_cp_on_orient_msg": "0xd0207d",
+      "wfm2_cp_opd_publish_hook": "0xd02001",
+      "wfm2_cp_orient_rx_hook": "0xd0204d",
+      "wfm2_cp_override_vsync_arm": "0xd028fb",
+      "wfm2_cp_pack_notify": "0xd02919",
+      "wfm2_cp_ram.c": "0x0",
+      "wfm2_cp_vdf_div_hook": "0xd02031",
+      "wfm2_cp_vsync_arm_hook": "0xd02015"
+    }
+  },
+  "ap": {
+    "bin": "wfm2_ap_ram.bin",
+    "size_bytes": 12440,
+    "bss_bytes": 2752,
+    "text_bytes": 8816,
+    "rodata_bytes": 121,
+    "total_memsz": 15192,
+    "sha256": "e3cc59419128cffeaf6e49907954920c6d3683ee7f95d7da14e5f05dbca308d3",
+    "env_offset": "0x3000",
+    "state_offset": "0x30a0",
+    "relay_base_va": "0x51a6d80",
+    "relay_size_bytes": 80,
+    "appfw_offsets": {
+      "plt_memcpy": "0x165d3e0",
+      "plt_init_sprite": "0x165e2b0",
+      "plt_vec2_init": "0x165e480",
+      "plt_set_rect_pos": "0x165e500",
+      "plt_set_rect_size": "0x165f6c0",
+      "plt_ccolor_init": "0x165def0",
+      "plt_set_rect_color": "0x165dc50",
+      "plt_osal_alloc": "0x1660060",
+      "plt_osal_send": "0x165ead0",
+      "plt_osal_free": "0x1660350",
+      "plt_osal_set_src": "0x165d600",
+      "native_setup_cont": "0x17e93f0",
+      "native_update_cont": "0x17e94c8",
+      "lcd_epilogue": "0x20e39b0",
+      "evf_epilogue": "0x20f45b0",
+      "direction_ptr": "0x7f612c8",
+      "mapping_ptr": "0x7e670d8"
+    },
+    "hooks": [
+      {
+        "name": "on_notify",
+        "va": "0x34f384c",
+        "type": "BL",
+        "old_hex": "e5a68597",
+        "new_hex": "4dcd7294",
+        "relay_va": "0x51a6d80",
+        "vec_offset": "0x0",
+        "symbol_offset": "0x24"
+      },
+      {
+        "name": "setup",
+        "va": "0x17e93ec",
+        "type": "B",
+        "old_hex": "fd7bbba9",
+        "new_hex": "69f6e614",
+        "relay_va": "0x51a6d90",
+        "vec_offset": "0x4",
+        "symbol_offset": "0x2200"
+      },
+      {
+        "name": "update",
+        "va": "0x17e94c4",
+        "type": "B",
+        "old_hex": "010841f9",
+        "new_hex": "37f6e614",
+        "relay_va": "0x51a6da0",
+        "vec_offset": "0x8",
+        "symbol_offset": "0x2238"
+      },
+      {
+        "name": "lcd_disp",
+        "va": "0x20e39d0",
+        "type": "B",
+        "old_hex": "600e4039",
+        "new_hex": "f80cc314",
+        "relay_va": "0x51a6db0",
+        "vec_offset": "0xc",
+        "symbol_offset": "0x2180"
+      },
+      {
+        "name": "evf_disp",
+        "va": "0x20f4604",
+        "type": "B",
+        "old_hex": "010c018b",
+        "new_hex": "efc9c214",
+        "relay_va": "0x51a6dc0",
+        "vec_offset": "0x10",
+        "symbol_offset": "0x21c0"
+      }
+    ],
+    "symbols": {
+      "wfm2_ap_get_env": "0x18",
+      "wfm2_ap_on_notify": "0x24",
+      "wfm2_ap_ram.c": "0x0",
+      "wfm2_ap_setup_dispatch": "0x198",
+      "wfm2_ap_setup_entry": "0x2200",
+      "wfm2_ap_setup_liveview": "0x30c",
+      "wfm2_ap_update_dispatch": "0x744",
+      "wfm2_ap_update_entry": "0x2238",
+      "wfm2_compute_plot_geom": "0x1c60",
+      "wfm2_configure_static": "0x15fc",
+      "wfm2_configure_static.k_guide_cols": "0x22d0",
+      "wfm2_decode_col_stream": "0x20b0",
+      "wfm2_draw_digit_3x5": "0x1ef8",
+      "wfm2_draw_ire_labels": "0x1e0c",
+      "wfm2_emit_rect": "0x1d44",
+      "wfm2_emit_span": "0x2128",
+      "wfm2_ensure_palette": "0x13cc",
+      "wfm2_entry_vec": "0x0",
+      "wfm2_evf_hist_disp_hook": "0x21c0",
+      "wfm2_lcd_hist_disp_hook": "0x2180",
+      "wfm2_native_setup_trampoline": "0x2224",
+      "wfm2_native_update_trampoline": "0x225c",
+      "wfm2_restore_stock_if_needed": "0x1d8",
+      "wfm2_sync_orient_if_needed": "0x1454"
+    }
+  },
+  "helpers": {
+    "libJit_a7cii_wfm2_apply.so": {
+      "size_bytes": 23344,
+      "sha256": "c3961452d43cd20d2c80675a85ca383b8cc0994cf11b5288fd0cc5e9ea31e6bc"
+    },
+    "libJit_a7cii_wfm2_putback.so": {
+      "size_bytes": 6624,
+      "sha256": "e290a8f1b4437e96c6d6a322705ad144b2e35715a006a3675f037c280974c40e"
+    }
+  }
+}
