@@ -190,6 +190,8 @@ PINS.update({
     (17, "dsqprot_c2_v1"): "f37d31fc3e719456e7202f22f8a7777ace550b9ad74b1fb440a224ba0ca63daa",
     (16, "vnroff_c2_v1"): "24381c635ff506d4e5c037dada63302ef43861bce69ec3777693e40eba2b153b",
     (17, "vnroff_c2_v1"): "320d4a6ec99bf277cea602960f73e3e707750d2a307b0cb303e702d015ff78dc",
+    (16, "og_rt300_c2_v1"): "9e53fdf5eafe017add48ec7d816c97c20798d816328e51ca9f6e44cd4bb254ee",
+    (17, "og_rt300_c2_v1"): "c873418b026cd59ea345875422eb41c9b6313dde357077fefdc2a8be4f4100e8",
 })
 
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook

@@ -695,6 +695,7 @@ LCDDCAL = step(16, "lcddcal_c2_v1", "LCD-only r4==0 warm-d65 VPH P1 cal (132 B s
 VERTDISP = step(16, "vertdisp_c2_v1", "Vertical Display RAM toggle (PID 0x02cf1906, BSS 0x7e732b8: 1->0, 0 UXC symlinks; OFFLINE-EMULATED ONLY)")
 DSQPROT = step(16, "dsqprot_c2_v1", "De-Squeeze photo-mode aspect protection (Family A, 36 B, 0 caves; OFFLINE-EMULATED ONLY)")
 VNROFF = step(16, "vnroff_c2_v1", "Video NR Off (Temporal CamNrv + Spatial CAMNRS/IsCamNrsDisabled, Gen-2, 3x1 B; OFFLINE-EMULATED ONLY)")
+OG_RT300 = step(16, "og_rt300_c2_v1", "MovieRemain::CalcRecordableTime 300 Mbps fix (11 Open Gate profiles; libmpr.so 100 B cave; never pair w/ --rate100; OFFLINE-EMULATED ONLY)")
 
 
 def _cp_standalone(argv, stp, label, notes):
@@ -1045,6 +1046,7 @@ def main():
         ("--vertical-display-only", VERTDISP, "Vertical Display RAM toggle (vertdisp_c2_v1: PID 0x02cf1906)", ["OFFLINE-EMULATED ONLY. Volatile appFw.so BSS 0x7e732b8 (1->0) with RX getter guard; 0 /usr remount, 0 UXC symlinks."]),
         ("--desqueeze-photo-protect-only", DSQPROT, "De-Squeeze photo-mode aspect protection (dsqprot_c2_v1)", ["OFFLINE-EMULATED ONLY. Family A in-place VDF DSQ_CALC patch (36 B, 0 caves) in cpapp-b.bin."]),
         ("--video-nr-off-only", VNROFF, "Video NR Off (vnroff_c2_v1: Temporal + Spatial)", ["OFFLINE-EMULATED ONLY. Gen-2 3x1 B flips in cpapp-b.bin (0 caves, 0 overlap with existing a7cii designs)."]),
+        ("--og-remaintime-300m-only", OG_RT300, "remaining-time 300 Mbps fix (og_rt300_c2_v1; never pair w/ --rate100)", ["OFFLINE-EMULATED ONLY. Scoped libmpr.so patch (100 B cave @ 0x2e4700..0x2e4764, clear of og35k_mpr_av_c2_v1 @ 0x2e4538..0x2e469c, + 1 bl hook @ 0x12b150, DT_NEEDED=[]). Never pair with --rate100."]),
     ):
         if flag in sys.argv[1:]:
             return _cp_standalone(sys.argv[1:], stp, lbl, notes)
