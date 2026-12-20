@@ -665,6 +665,39 @@ IBISROLL_NOTES = [
 ]
 
 
+AWBPRIO97 = step(16, "awbprio97_c2_v1", "FX2-style AWB priority erlla-97 (-1/0/97, volatile CP RX only; OFFLINE-EMULATED ONLY)")
+AWBPRIO88 = step(16, "awbprio88_c2_v1", "FX2-style AWB priority fx2-stock-88 (-1/0/88, exact FX2 1.01 BK4 factory; OFFLINE-EMULATED ONLY)")
+LENSCOMPAT = step(16, "lensaf_c2_v1", "third-party lens AF filter bypass (4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)")
+
+
+def _cp_standalone(argv, stp, label, notes):
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes 64 hex digits. Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([stp]) if putback else [stp]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    say(("Put back %s on the Sony A7C II" if putback else "%s for the Sony A7C II") % label)
+    say("-" * 78)
+    for line in notes:
+        say("  - " + line)
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    one_session_apply(steps, shown, "ALL", last_result_sha())
+
+
 def ibisroll_standalone(argv):
     """Standalone apply (--ibisroll-only) or putback (--ibisroll-only --putback) of ibisroll_c2_v1.
     Ignores unrelated open-gate choices; respects --putback, --dry-run, --selftest, --replug, --remove-library."""
@@ -969,6 +1002,13 @@ def main():
         return big6_standalone("--big6-putback" in sys.argv[1:], sys.argv[1:])
     if "--ddx-fix-only" in sys.argv[1:]:
         return ddx_fix_standalone(sys.argv[1:])
+    for flag, stp, lbl, notes in (
+        ("--awbprio-only", AWBPRIO97, "FX2-style AWB priority (erlla-97: -1/0/97)", ["OFFLINE-EMULATED ONLY. Volatile CP RX LDRB.W overrides; zero BK4/backup writes. FX2 1.01 stock is -1/0/88."]),
+        ("--awbprio-88-only", AWBPRIO88, "FX2-style AWB priority (fx2-stock-88: -1/0/88)", ["OFFLINE-EMULATED ONLY. Exact ILME-FX2 1.01 BK4 factory values; zero BK4/backup writes."]),
+        ("--lenscompat-only", LENSCOMPAT, "third-party lens AF filter bypass (lensaf_c2_v1)", ["OFFLINE-EMULATED ONLY. 4B volatile CP RAM bypass; no guarantee of faster AF/fps."]),
+    ):
+        if flag in sys.argv[1:]:
+            return _cp_standalone(sys.argv[1:], stp, lbl, notes)
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
     if "--shutterangle3-only" in sys.argv[1:]:

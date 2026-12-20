@@ -164,6 +164,16 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# FX2-style AWB priority & third-party lens AF filter bypass (cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY).
+PINS.update({
+    (16, "awbprio97_c2_v1"): "895aa48e362f5e55904d06d497c190454c31f91e18dca3b5e787dc03e73141f1",
+    (17, "awbprio97_c2_v1"): "940611e6ac6f8d37e8a744af8f751fc55341af04d13c079b16810b4ea38689b4",
+    (16, "awbprio88_c2_v1"): "f7dc79e0423e7e8f8c23acccd255dd0d2f051a14883b903593a59761ba7aa787",
+    (17, "awbprio88_c2_v1"): "89e8a64c374ebb43445a941398d63ff5c5d1264122601a8522f345fec7450ad3",
+    (16, "lensaf_c2_v1"): "018e68a5d39d02199392f551555aec53b85f35d357be1fa9e057a151254483ba",
+    (17, "lensaf_c2_v1"): "91b957bd8b30963e213b7d1b81d428073bddb1af93dc6b2ba0374039e8ff5855",
+})
+
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook
 # in appFw.so RAM (RX cave 0x01648000, RW .bss state 0x09880000). Built from helper/readcheck.c (levels 36 check, 37 apply, 38 putback).
 # OFFLINE-EMULATED ONLY — not yet tested on physical hardware.

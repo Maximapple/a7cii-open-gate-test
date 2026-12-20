@@ -1,0 +1,54 @@
+{
+  "design": "awbprio97_c2_v1",
+  "build": "a7c2_201",
+  "camera": "ILCE-7CM2, firmware 2.01",
+  "preset": "erlla-97",
+  "ambience": -1,
+  "standard": 0,
+  "white": 97,
+  "title": "FX2-style AWB priority (erlla-97: -1/0/97, volatile CP RX override, zero backup writes)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428"
+  },
+  "volatile_ram_only": true,
+  "in_backup_block": false,
+  "guards": [
+    {
+      "addr": "0x257748",
+      "bytes": "bbf1020f"
+    },
+    {
+      "addr": "0x257754",
+      "bytes": "323906e0"
+    },
+    {
+      "addr": "0x25775c",
+      "bytes": "96f8"
+    },
+    {
+      "addr": "0x257762",
+      "bytes": "00210023"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0x25774c",
+      "len": 4,
+      "old": "09d196f8",
+      "new": "09d14ff0"
+    },
+    {
+      "ram_address": "0x257750",
+      "len": 4,
+      "old": "301996f8",
+      "new": "610196f8"
+    },
+    {
+      "ram_address": "0x257758",
+      "len": 4,
+      "old": "96f83119",
+      "new": "4ff0ff01"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}
