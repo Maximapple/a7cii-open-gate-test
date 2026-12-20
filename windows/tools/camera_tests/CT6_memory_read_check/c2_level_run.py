@@ -180,6 +180,16 @@ PINS.update({
     (17, "lensaf_c2_v1"): "91b957bd8b30963e213b7d1b81d428073bddb1af93dc6b2ba0374039e8ff5855",
     (16, "lutck_c2_v1"): "06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a",
     (17, "lutck_c2_v1"): "ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90",
+    (16, "histlvl_c2_v1"): "77f568622827924bf23656cdad03e38c822dd2b9d9558ab7606ddacf30881b95",
+    (17, "histlvl_c2_v1"): "e62a7cbaf30799de02c216f6e8e7f0075b7e8ce4d0a074e594b9290ef17f640c",
+    (16, "lcddcal_c2_v1"): "1039dae03e73997b348ab6c51fd6f15a1a43f823ad2b22acfbc4c2f93653e8c6",
+    (17, "lcddcal_c2_v1"): "a4e6252e1fdbff60cdac7ca52c2b0a7161d39b40da395860bedef5dbe0c3ff04",
+    (16, "vertdisp_c2_v1"): "9c950ae2b06930ec836faf65c3d705211e2fb37a7cdcdb00ac7201e4895d166a",
+    (17, "vertdisp_c2_v1"): "85bd7a9f5d31114954f1635a9376fd479bf655e3758cdbc6a277461fc31a1295",
+    (16, "dsqprot_c2_v1"): "8a21c23ad34bf43774de59ee88c08ac4bc8d0adc186ae63a6d0784840721b60b",
+    (17, "dsqprot_c2_v1"): "f37d31fc3e719456e7202f22f8a7777ace550b9ad74b1fb440a224ba0ca63daa",
+    (16, "vnroff_c2_v1"): "24381c635ff506d4e5c037dada63302ef43861bce69ec3777693e40eba2b153b",
+    (17, "vnroff_c2_v1"): "320d4a6ec99bf277cea602960f73e3e707750d2a307b0cb303e702d015ff78dc",
 })
 
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook

@@ -1,0 +1,30 @@
+{
+  "design": "vertdisp_c2_v1",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "artifact": "appFw.so",
+  "artifact_sha256": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "RAM-only toggle for PID 0x02cf1906 Vertical Display (appFw.so BSS 0x7e732b8: 1->0, RX getter guard 0x286caa0; 0 UXC symlinks, 0 /usr remount). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000",
+      "rw": false
+    },
+    {
+      "addr": "0x286caa0",
+      "bytes": "20af0290006013910088409100803791c0035fd620af0290006013910088409100a03791c0035fd6",
+      "rw": false
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x7e732b8",
+      "old": "01000000",
+      "new": "00000000",
+      "rw": true
+    }
+  ]
+}

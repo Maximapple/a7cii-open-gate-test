@@ -1,0 +1,32 @@
+{
+  "design": "dsqprot_c2_v1",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "f5a477588698ef965748903b8959a39ce4f59ffd4aee4d4234ef1670f56a1428",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Family A in-place VDF DSQ_CALC photo-mode aspect protection (36 B, 0 caves, cpapp-b.bin). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x6ce35c",
+      "bytes": "022815d0012808d1022e15d0052e04d140f2a329"
+    },
+    {
+      "addr": "0x6ce376",
+      "bytes": "0020a8f80000a8f80200200ca8f80440"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x6ce35c",
+      "old": "022815d0012808d1022e15d0052e04d140f2a329",
+      "new": "022e01d0052e08d1022811d0012804d112e000bf"
+    },
+    {
+      "addr": "0x6ce376",
+      "old": "0020a8f80000a8f80200200ca8f80440",
+      "new": "21463346bde8000bbde8f0402af7cdb6"
+    }
+  ]
+}

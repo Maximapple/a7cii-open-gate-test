@@ -1,0 +1,41 @@
+{
+  "design": "histlvl_c2_v1",
+  "model": "ILCE-7CM2",
+  "firmware": "2.01",
+  "artifact": "appFw.so",
+  "artifact_sha256": "2ea02f7ecbc5bb917316fe8ef4ce5ffd87eb66efaae78ba2ce11420552df539b",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Electronic level on EVF/LCD Histogram DISP screens (2 raw .rodata bytes in appFw.so, 0 caves, 0 hooks). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000",
+      "rw": false
+    },
+    {
+      "addr": "0x41388ee",
+      "bytes": "0000010001",
+      "rw": false
+    },
+    {
+      "addr": "0x413f068",
+      "bytes": "0000010001010101",
+      "rw": false
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x41388f1",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    },
+    {
+      "addr": "0x413f06b",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    }
+  ]
+}
