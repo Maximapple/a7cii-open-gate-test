@@ -696,6 +696,41 @@ VERTDISP = step(16, "vertdisp_c2_v1", "Vertical Display RAM toggle (PID 0x02cf19
 DSQPROT = step(16, "dsqprot_c2_v1", "De-Squeeze photo-mode aspect protection (Family A, 36 B, 0 caves; OFFLINE-EMULATED ONLY)")
 VNROFF = step(16, "vnroff_c2_v1", "Video NR Off (Temporal CamNrv + Spatial CAMNRS/IsCamNrsDisabled, Gen-2, 3x1 B; OFFLINE-EMULATED ONLY)")
 OG_RT300 = step(16, "og_rt300_c2_v1", "MovieRemain::CalcRecordableTime 300 Mbps fix (11 Open Gate profiles; libmpr.so 100 B cave; never pair w/ --rate100; OFFLINE-EMULATED ONLY)")
+HFR_CP = step(16, "hfr_cp_c2_v1", "HFR fallback CP (210/288 B cave @ 0xc2f8c0; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY)")
+HFR_MPR = step(16, "hfr_mpr_c2_v1", "HFR fallback libmpr.so (400/400 B cave @ 0x6e2e0; DT_NEEDED=[]; OFFLINE-EMULATED ONLY)")
+HFR_NOTES = [
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Two RAM-only steps: hfr_cp_c2_v1 (CP cave @ 0xc2f8c0, 210/288 B) + hfr_mpr_c2_v1 (libmpr.so cave @ 0x6e2e0, 400/400 B, DT_NEEDED=[]).",
+    "Conflicts with maximapple.xml3x2. Putback runs MPR first, then CP.",
+]
+
+
+def hfr_fallback_standalone(argv):
+    """Standalone apply (--hfr-fallback-only) or putback (--hfr-fallback-only --putback) of hfr_cp_c2_v1 + hfr_mpr_c2_v1."""
+    global REMOVE_LIBRARY
+    if "--remove-library" in argv:
+        i = argv.index("--remove-library")
+        val = argv[i + 1] if i + 1 < len(argv) else ""
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", val):
+            raise SystemExit("--remove-library takes 64 hex digits. Nothing was sent.")
+        REMOVE_LIBRARY = val.lower()
+    putback = "--putback" in argv
+    dry = "--dry-run" in argv
+    self_t = "--selftest" in argv
+    replug = ("--replug" in argv) or putback
+    steps = putback_steps([HFR_CP, HFR_MPR]) if putback else [HFR_CP, HFR_MPR]
+    if dry or self_t:
+        return offline("--dry-run" if dry else "--selftest", steps, one=not replug)
+    say(("Put back HFR fallback on the Sony A7C II" if putback else "HFR fallback for the Sony A7C II (OFFLINE-EMULATED ONLY)"))
+    say("-" * 78)
+    for line in HFR_NOTES:
+        say("  - " + line)
+    check_libraries(steps)
+    shown = input("Type the firmware version the camera shows (Menu > Setup > Version): ").strip()
+    if shown != FIRMWARE:
+        raise SystemExit("This is only for A7C II firmware %s. Nothing was sent." % FIRMWARE)
+    if input("Type YES to write these temporary settings to the camera: ").strip() != "YES":
+        raise SystemExit("Not confirmed. Nothing was sent.")
+    one_session_apply(steps, shown, "ALL", last_result_sha())
 
 
 def _cp_standalone(argv, stp, label, notes):
@@ -1050,6 +1085,8 @@ def main():
     ):
         if flag in sys.argv[1:]:
             return _cp_standalone(sys.argv[1:], stp, lbl, notes)
+    if "--hfr-fallback-only" in sys.argv[1:]:
+        return hfr_fallback_standalone(sys.argv[1:])
     if "--ibisroll-only" in sys.argv[1:]:
         return ibisroll_standalone(sys.argv[1:])
     if "--shutterangle3-only" in sys.argv[1:]:

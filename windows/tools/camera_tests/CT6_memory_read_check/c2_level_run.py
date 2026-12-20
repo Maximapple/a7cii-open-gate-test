@@ -192,6 +192,11 @@ PINS.update({
     (17, "vnroff_c2_v1"): "320d4a6ec99bf277cea602960f73e3e707750d2a307b0cb303e702d015ff78dc",
     (16, "og_rt300_c2_v1"): "9e53fdf5eafe017add48ec7d816c97c20798d816328e51ca9f6e44cd4bb254ee",
     (17, "og_rt300_c2_v1"): "c873418b026cd59ea345875422eb41c9b6313dde357077fefdc2a8be4f4100e8",
+    # Wave 28C: hfr-fallback (CP cave 0xc2f8c0 210/288 B + libmpr.so cave 0x6e2e0 400/400 B, DT_NEEDED=[]; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY).
+    (16, "hfr_cp_c2_v1"): "068c9f71e6bf021728289dc906169aed5ad215ae41ef65f1c8c93f76d42e557d",
+    (17, "hfr_cp_c2_v1"): "0b07897cf5a70d0db0aa005cb448a8db6ddac12562f48ea3938bce6ebf1380b0",
+    (16, "hfr_mpr_c2_v1"): "3b6b936fd83f6467bdeb8a2c5a2ebe97900e53d93b12fed499e5bb54528a36e6",
+    (17, "hfr_mpr_c2_v1"): "7d112e6958a383aca2064b3f0d433671e8b0e0b49be32bd90462ade443e29d27",
 })
 
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook
