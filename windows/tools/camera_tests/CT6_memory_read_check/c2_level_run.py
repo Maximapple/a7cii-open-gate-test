@@ -169,9 +169,9 @@ DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 # --- loader steps: begin (helper_c2/sdboot/update_runner.py writes this block)
 # A7C II 2.01 start-up loader (c2boot_v1, offline-emulated only; NEVER installed on hardware).
 LOADER_PINS = {
-    (101, "c2boot_w1"): "ab7383a91ed919cdbf64e9c900b71a87f8d8bae92e4295e851af170f0d467316",  # RAM only: bring c2boot_helper (37408 bytes) to /tmp_wbshd/c2boot
+    (101, "c2boot_w1"): "5de32a36a02fa8b7ffbd1e8779ab11ffc8c1fdf7635b036deaee0a585a83fe94",  # RAM only: bring c2boot_helper (37888 bytes) to /tmp_wbshd/c2boot
     (102, "c2boot_w2"): "4224c6a69a12e8aecb42b9dcf2b2032739a29662fbb05695b76bf1d36288ec5d",  # RAM only: bring c2boot_cp.so (5968 bytes) to /tmp_wbshd/c2boot
-    (103, "c2boot_w3"): "ed6ff614c5fc8ed3fb3ec7ea141e72838961ca0c0f0b5a457a896877df3ecd63",  # RAM only: bring c2boot_hook.so (8176 bytes) to /tmp_wbshd/c2boot
+    (103, "c2boot_w3"): "0b3aa7e31acd87003ccb03eb722cdd1c8bc004874c742ae990f4d7e36e8f58c4",  # RAM only: bring c2boot_hook.so (8176 bytes) to /tmp_wbshd/c2boot
     (104, "c2boot_w4"): "5dc9ef0ac8c3c649d2714c39068f2d8d8fcc445c518c9fd699c2278fb5566397",  # RAM only: bring libJit_c2_X18.so (26832 bytes) to /tmp_wbshd/c2boot
     (105, "c2boot_w5"): "8d4a1cd117c3d64a34ad299cdd9ce629c4eb641424ad69c2d0b9aec52f29c4b0",  # RAM only: bring libJit_c2_X19.so (27568 bytes) to /tmp_wbshd/c2boot
     (106, "c2boot_w6"): "4863659009316a05ad7788c077709869ab67e45e7e5897c5fa019c8854b6d2ae",  # RAM only: bring libJit_c2_X20.so (27576 bytes) to /tmp_wbshd/c2boot
@@ -194,10 +194,10 @@ LOADER_PINS = {
     (123, "c2boot_w23"): "965672a9e346dd6b3533e5f566169cda761a519a07ccb3beaa444662455e5b85",  # RAM only: bring libJit_c2_D16.so (16904 bytes) to /tmp_wbshd/c2boot
     (124, "c2boot_w24"): "af5268fc3c58298b3b6cec9f8d23806c0c24526af5c915138fb1d61b0f9bb89f",  # RAM only: bring libJit_c2_C16.so (16232 bytes) to /tmp_wbshd/c2boot
     (125, "c2boot_w25"): "7ca95ae22b80167fc0c33fa94388db32e8b337764fb7d4606fb07b55f5081eaf",  # RAM only: bring libJit_c2_I16.so (16528 bytes) to /tmp_wbshd/c2boot
-    (130, "c2boot_w30"): "f1346216006941892cdb9aad45b9275a8d9ccd2513f124eac68ff13b4760f137",  # RAM only: start c2boot_helper once, now, from /tmp_wbshd/c2boot (no flash written)
-    (140, "c2boot_w40"): "9ca6365b99d7535faa8c3e655e9ce93bc7ab780df375f210e4ac283a95368043",  # FLASH: install start-up loader (/etc/c2boot and /etc/ld.so.preload)
+    (130, "c2boot_w30"): "667f57e0980d45892030e8a9c3a2c99e68dd52311fcfeb249cc1986aae54985c",  # RAM only: start c2boot_helper once, now, from /tmp_wbshd/c2boot (no flash written)
+    (140, "c2boot_w40"): "c721391bfca8dc98742f8f299843496fb33dff3f256885286bc34788a1202c1f",  # FLASH: install start-up loader (/etc/c2boot and /etc/ld.so.preload)
     (141, "c2boot_w41"): "5958b122e90c0cbeda86b57efed37d366bdc87b3acc7ace20af91036d8998054",  # FLASH: uninstall start-up loader (removes /etc/ld.so.preload first, then /etc/c2boot)
-    (142, "c2boot_w42"): "8688780388dd54f8db4e2d49a54bb5b331f2d0f00fe259739e568907d097d408",  # read-only: status of start-up loader
+    (142, "c2boot_w42"): "ccf24da471fa9890f491e0a42a4249dd8a4ed8338493d065dd7dbd850651a4ae",  # read-only: status of start-up loader
     (150, "c2boot_w50"): "340123b641911e6e3f8d1fb993c5c9548343d6a1e9e38e32683c97827b86e2ad",  # RAM only: choose plan for W30: check (read-only 4K encoder check X18)
     (151, "c2boot_w51"): "e5acbd7c9dd9e73daeaa1e2611d5e7f1e91ab5b337277110591f4f6af7fa78e9",  # RAM only: choose plan for W30: og2560 (3840x2560 NTSC 24p)
     (152, "c2boot_w52"): "a4666976f8aabbee300184db337982881a5e2a891d5def46cd0d768d4a1eaf90",  # RAM only: choose plan for W30: og2560pal (3840x2560 PAL 25p)
@@ -212,9 +212,9 @@ LOADER_PINS = {
     (161, "c2boot_w61"): "5455bfa0c24dea87beb65096407115c99d6e663af05bcd894940f614de2e765b",  # RAM only: choose plan for W30: og2560ddx (4K + DDX dead/hot-pixel fix)
 }
 LOADER_STEPS = {
-    "W1": ("sdboot/libJit_c2_W1.so", "ab7383a91ed919cdbf64e9c900b71a87f8d8bae92e4295e851af170f0d467316", "RAM only: bring c2boot_helper (37408 bytes) to /tmp_wbshd/c2boot"),
+    "W1": ("sdboot/libJit_c2_W1.so", "5de32a36a02fa8b7ffbd1e8779ab11ffc8c1fdf7635b036deaee0a585a83fe94", "RAM only: bring c2boot_helper (37888 bytes) to /tmp_wbshd/c2boot"),
     "W2": ("sdboot/libJit_c2_W2.so", "4224c6a69a12e8aecb42b9dcf2b2032739a29662fbb05695b76bf1d36288ec5d", "RAM only: bring c2boot_cp.so (5968 bytes) to /tmp_wbshd/c2boot"),
-    "W3": ("sdboot/libJit_c2_W3.so", "ed6ff614c5fc8ed3fb3ec7ea141e72838961ca0c0f0b5a457a896877df3ecd63", "RAM only: bring c2boot_hook.so (8176 bytes) to /tmp_wbshd/c2boot"),
+    "W3": ("sdboot/libJit_c2_W3.so", "0b3aa7e31acd87003ccb03eb722cdd1c8bc004874c742ae990f4d7e36e8f58c4", "RAM only: bring c2boot_hook.so (8176 bytes) to /tmp_wbshd/c2boot"),
     "W4": ("sdboot/libJit_c2_W4.so", "5dc9ef0ac8c3c649d2714c39068f2d8d8fcc445c518c9fd699c2278fb5566397", "RAM only: bring libJit_c2_X18.so (26832 bytes) to /tmp_wbshd/c2boot"),
     "W5": ("sdboot/libJit_c2_W5.so", "8d4a1cd117c3d64a34ad299cdd9ce629c4eb641424ad69c2d0b9aec52f29c4b0", "RAM only: bring libJit_c2_X19.so (27568 bytes) to /tmp_wbshd/c2boot"),
     "W6": ("sdboot/libJit_c2_W6.so", "4863659009316a05ad7788c077709869ab67e45e7e5897c5fa019c8854b6d2ae", "RAM only: bring libJit_c2_X20.so (27576 bytes) to /tmp_wbshd/c2boot"),
@@ -237,10 +237,10 @@ LOADER_STEPS = {
     "W23": ("sdboot/libJit_c2_W23.so", "965672a9e346dd6b3533e5f566169cda761a519a07ccb3beaa444662455e5b85", "RAM only: bring libJit_c2_D16.so (16904 bytes) to /tmp_wbshd/c2boot"),
     "W24": ("sdboot/libJit_c2_W24.so", "af5268fc3c58298b3b6cec9f8d23806c0c24526af5c915138fb1d61b0f9bb89f", "RAM only: bring libJit_c2_C16.so (16232 bytes) to /tmp_wbshd/c2boot"),
     "W25": ("sdboot/libJit_c2_W25.so", "7ca95ae22b80167fc0c33fa94388db32e8b337764fb7d4606fb07b55f5081eaf", "RAM only: bring libJit_c2_I16.so (16528 bytes) to /tmp_wbshd/c2boot"),
-    "W30": ("sdboot/libJit_c2_W30.so", "f1346216006941892cdb9aad45b9275a8d9ccd2513f124eac68ff13b4760f137", "RAM only: start c2boot_helper once, now, from /tmp_wbshd/c2boot (no flash written)"),
-    "W40": ("sdboot/libJit_c2_W40.so", "9ca6365b99d7535faa8c3e655e9ce93bc7ab780df375f210e4ac283a95368043", "FLASH: install start-up loader (/etc/c2boot and /etc/ld.so.preload)"),
+    "W30": ("sdboot/libJit_c2_W30.so", "667f57e0980d45892030e8a9c3a2c99e68dd52311fcfeb249cc1986aae54985c", "RAM only: start c2boot_helper once, now, from /tmp_wbshd/c2boot (no flash written)"),
+    "W40": ("sdboot/libJit_c2_W40.so", "c721391bfca8dc98742f8f299843496fb33dff3f256885286bc34788a1202c1f", "FLASH: install start-up loader (/etc/c2boot and /etc/ld.so.preload)"),
     "W41": ("sdboot/libJit_c2_W41.so", "5958b122e90c0cbeda86b57efed37d366bdc87b3acc7ace20af91036d8998054", "FLASH: uninstall start-up loader (removes /etc/ld.so.preload first, then /etc/c2boot)"),
-    "W42": ("sdboot/libJit_c2_W42.so", "8688780388dd54f8db4e2d49a54bb5b331f2d0f00fe259739e568907d097d408", "read-only: status of start-up loader"),
+    "W42": ("sdboot/libJit_c2_W42.so", "ccf24da471fa9890f491e0a42a4249dd8a4ed8338493d065dd7dbd850651a4ae", "read-only: status of start-up loader"),
     "W50": ("sdboot/libJit_c2_W50.so", "340123b641911e6e3f8d1fb993c5c9548343d6a1e9e38e32683c97827b86e2ad", "RAM only: choose plan for W30: check (read-only 4K encoder check X18)"),
     "W51": ("sdboot/libJit_c2_W51.so", "e5acbd7c9dd9e73daeaa1e2611d5e7f1e91ab5b337277110591f4f6af7fa78e9", "RAM only: choose plan for W30: og2560 (3840x2560 NTSC 24p)"),
     "W52": ("sdboot/libJit_c2_W52.so", "a4666976f8aabbee300184db337982881a5e2a891d5def46cd0d768d4a1eaf90", "RAM only: choose plan for W30: og2560pal (3840x2560 PAL 25p)"),

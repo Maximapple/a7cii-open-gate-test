@@ -418,15 +418,15 @@
  },
  "files": {
   "c2boot_helper": {
-   "sha256": "882d9347bee9d5a0ec25eb812dccc370cdd2f7cb4d0c125ddf3711bed79b00f6",
-   "size": 37408
+   "sha256": "eccfae8283ef2ecd083ac0b61f44b5ea07844dbf550564fffa652a61d35d5a51",
+   "size": 37888
   },
   "c2boot_cp.so": {
    "sha256": "812349b31cfe7712896b8d80e99b95d141fbf22c89334a2677c4aef67963abe3",
    "size": 5968
   },
   "c2boot_hook.so": {
-   "sha256": "c474ebe9dc6d34cca78ea61a06d1954569c758cf92e1113c2e5f60db3a9e9a38",
+   "sha256": "bb8228670d1c1dc2f42000efaabca05ef15e40fc0eb79c9fd9e21cec29db3a32",
    "size": 8176
   },
   "libJit_c2_X18.so": {
@@ -569,9 +569,9 @@
   },
   "W1": {
    "file": "libJit_c2_W1.so",
-   "sha256": "ab7383a91ed919cdbf64e9c900b71a87f8d8bae92e4295e851af170f0d467316",
-   "size": 43904,
-   "what": "RAM only: bring c2boot_helper (37408 bytes) to /tmp_wbshd/c2boot"
+   "sha256": "5de32a36a02fa8b7ffbd1e8779ab11ffc8c1fdf7635b036deaee0a585a83fe94",
+   "size": 44384,
+   "what": "RAM only: bring c2boot_helper (37888 bytes) to /tmp_wbshd/c2boot"
   },
   "W2": {
    "file": "libJit_c2_W2.so",
@@ -581,7 +581,7 @@
   },
   "W3": {
    "file": "libJit_c2_W3.so",
-   "sha256": "ed6ff614c5fc8ed3fb3ec7ea141e72838961ca0c0f0b5a457a896877df3ecd63",
+   "sha256": "0b3aa7e31acd87003ccb03eb722cdd1c8bc004874c742ae990f4d7e36e8f58c4",
    "size": 14672,
    "what": "RAM only: bring c2boot_hook.so (8176 bytes) to /tmp_wbshd/c2boot"
   },
@@ -719,14 +719,14 @@
   },
   "W30": {
    "file": "libJit_c2_W30.so",
-   "sha256": "f1346216006941892cdb9aad45b9275a8d9ccd2513f124eac68ff13b4760f137",
+   "sha256": "667f57e0980d45892030e8a9c3a2c99e68dd52311fcfeb249cc1986aae54985c",
    "size": 12536,
    "what": "RAM only: start c2boot_helper once, now, from /tmp_wbshd/c2boot (no flash written)"
   },
   "W40": {
    "file": "libJit_c2_W40.so",
-   "sha256": "9ca6365b99d7535faa8c3e655e9ce93bc7ab780df375f210e4ac283a95368043",
-   "size": 14816,
+   "sha256": "c721391bfca8dc98742f8f299843496fb33dff3f256885286bc34788a1202c1f",
+   "size": 14864,
    "what": "FLASH: install start-up loader (/etc/c2boot and /etc/ld.so.preload)"
   },
   "W41": {
@@ -737,8 +737,8 @@
   },
   "W42": {
    "file": "libJit_c2_W42.so",
-   "sha256": "8688780388dd54f8db4e2d49a54bb5b331f2d0f00fe259739e568907d097d408",
-   "size": 21272,
+   "sha256": "ccf24da471fa9890f491e0a42a4249dd8a4ed8338493d065dd7dbd850651a4ae",
+   "size": 22712,
    "what": "read-only: status of start-up loader"
   },
   "W50": {
