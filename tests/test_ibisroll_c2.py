@@ -114,7 +114,8 @@ class IbisRollC2Tests(unittest.TestCase):
             if other_path == DESIGN_PATH:
                 continue
             other = json.loads(other_path.read_text(encoding="utf-8"))
-            for item in other.get("sites", []):
+            _sites = other.get("sites", [])
+            for item in (_sites if isinstance(_sites, list) else []):
                 if "ram_address" in item:
                     oa = int(item["ram_address"], 16)
                     on = len(item.get("old", "")) // 2
