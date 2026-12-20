@@ -1,0 +1,37 @@
+PASS  stock process: PP slot empty, DOC slot holds live pointer base+0x52d7430
+PASS  stock process: guard 0x5ce71f0 matches
+PASS  stock process: guard 0x5ce71f8 matches
+PASS  stock process: guard 0x5ce7200 matches
+PASS  stock process: guard 0x5ce7230 matches
+PASS  stock process: guard 0x5ce7240 matches
+PASS  stock process: guard 0x5ce7278 matches
+PASS  stock process: guard 0x5ce7280 matches
+PASS  stock process: guard 0x52867c0 matches
+PASS  stock process: guard 0x52867c8 matches
+PASS  level 36 opens /proc/self/mem O_RDONLY, writes nothing
+PASS  level 36 at stock: verdict READY
+PASS  level 37 apply: checks pass and DONE
+PASS  level 37 apply: single 8-byte write at 0x5ce7238 with live DOC pointer
+PASS  level 36 after apply: verdict APPLIED
+PASS  level 37 re-apply: NOTHING TO DO
+PASS  level 38 put back: DONE, wrote 8 zeros
+PASS  level 38 put back: process equals stock bit-for-bit
+PASS  level 38 at stock: NOTHING TO DO
+PASS  apply refuses single-byte corruption across all 72 guard bytes
+PASS  apply refuses invalid slot (constant)
+PASS  put back refuses invalid slot (constant)
+PASS  apply refuses invalid slot (LAX pointer)
+PASS  put back refuses invalid slot (LAX pointer)
+PASS  apply refuses invalid slot (half pointer)
+PASS  put back refuses invalid slot (half pointer)
+PASS  apply refuses invalid slot (all ones)
+PASS  put back refuses invalid slot (all ones)
+PASS  apply write 1 fail_write: NOT DONE and memory rolled back cleanly
+PASS  apply write 1 unseen_write: NOT DONE and memory rolled back cleanly
+PASS  apply fail+undo-fail: reports UNDO INCOMPLETE
+PASS  preexisting result file: untouched, nothing run
+PASS  missing appFw.so mapping: refused
+PASS  /proc/self/mem open failure: refused
+
+SUMMARY: 34 passed, 0 failed
+ALL PASS

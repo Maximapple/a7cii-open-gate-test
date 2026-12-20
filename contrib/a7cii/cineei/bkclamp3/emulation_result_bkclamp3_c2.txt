@@ -1,0 +1,28 @@
+PASS  level 36 read-only check at stock: READY
+PASS  level 37 apply: 10 sites written and DONE (writes=10)
+PASS  level 37 write ordering: STUB hook word written LAST
+PASS  level 36 after apply: APPLIED
+PASS  level 37 re-apply: NOTHING TO DO
+PASS  level 38 put back: DONE, 10 sites restored
+PASS  level 38 write ordering: STUB hook word restored FIRST
+PASS  level 38 put back: process equals stock bit-for-bit
+PASS  level 38 at stock: NOTHING TO DO
+PASS  apply refuses corrupted STUB+4 guard: nothing written
+PASS  apply fault on write 5 rolls back completely
+PASS  clamp wrapper 0x2ff0aec bkid=0x2cf101d val=2 -> slot A=1, caller buf untouched
+PASS  clamp wrapper 0x2ff0aec bkid=0x2cf101d val=3 -> slot A=1, caller buf untouched
+PASS  clamp wrapper 0x2ff0aec bkid=0x2cf101e val=2 -> slot A=1, caller buf untouched
+PASS  clamp wrapper 0x2ff0aec bkid=0x2cf101e val=3 -> slot A=1, caller buf untouched
+PASS  clamp stub 0x35aa854 bkid=0x2cf101d val=2 -> slot B=1, caller buf untouched
+PASS  clamp stub 0x35aa854 bkid=0x2cf101d val=3 -> slot B=1, caller buf untouched
+PASS  clamp stub 0x35aa854 bkid=0x2cf101e val=2 -> slot B=1, caller buf untouched
+PASS  clamp stub 0x35aa854 bkid=0x2cf101e val=3 -> slot B=1, caller buf untouched
+PASS  passthrough val=0 keeps original x2
+PASS  passthrough val=1 keeps original x2
+PASS  passthrough NULL buffer does not dereference or clamp
+PASS  passthrough other BKID 0x2cf101f
+PASS  passthrough other BKID 0x10704fd
+PASS  passthrough unknown caller return address
+
+SUMMARY: 25 passed, 0 failed
+ALL PASS
