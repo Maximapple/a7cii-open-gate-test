@@ -125,6 +125,10 @@ it; on Linux: `python3-tk`, `python3-tkinter` or `tk`). See `desktop/README.md`.
 
 While it is applied, record only in the format and frame rate above, full frame. Other formats, HD, S&Q and APS-C are not set up.
 
+> **Important (`a7cii#23` — standby / power switch / LCD flip):** Switching the camera off/on, entering standby, or flipping the rear LCD inward can trigger a warm display re-init that resets the coprocessor sensor/screen steps (`ogsq880_c2_v1`, `lcdfill_c2_v2`) back to stock while `outsz2560_c2_v1` and the Linux encoder (`ogfile2560_hs_s_c2_v2`) stay resident in RAM. That leaves a half-patched state that produces 3840×2560 files with a 16:9 letterbox (and on 5.7K, 3840×3840 decode with 3840×2160 active picture). **Recovery:** do a full cold boot (power off, battery out for 10 seconds) and re-apply.
+
+> **Python `-I` isolated launches (`a7cii#28`):** The launchers invoke Python with `-I` (isolated mode), which hides user-site packages. Fresh environments need `pycryptodome` (`Crypto`) and `pyusb` (`usb`) installed into the kit's `.venv` (via `setup.cmd` / `setup.command` / `setup.sh`) for `--dry-run` and live runs to succeed.
+
 ## Windows
 
 Once: install Python 3, run `windows/setup.cmd`, then install the libusb-win32 driver for the camera with Zadig (camera on, Mass

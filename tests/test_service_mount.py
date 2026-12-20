@@ -87,7 +87,8 @@ class ServiceMountTests(unittest.TestCase):
     def test_premounted_unit_sends_zero_mount_packets(self):
         session, sim, stopped = self._run_known_answer()
         self.assertIsNone(stopped)
-        self.assertEqual(R.sent(session), ["SET_FILE_PATH", "GET_FILE2"])
+        # a7cii-20250923-support adds the fail-closed read-only version.txt preflight read after DeviceInfo.xml.
+        self.assertEqual(R.sent(session), ["SET_FILE_PATH", "GET_FILE2", "SET_FILE_PATH", "GET_FILE2"])
         self.assertEqual(sim.mount_log, [])
         self.assertNotIn("jiritsu_mount", session.results)
 
@@ -99,9 +100,10 @@ class ServiceMountTests(unittest.TestCase):
     def test_unmounted_unit_mounts_once_completes_and_unmounts_in_finally(self):
         session, sim, stopped = self._run_known_answer(fault="nomount")
         self.assertIsNone(stopped)
+        # DeviceInfo.xml triggers JIRITSU_MOUNT + retry, then version.txt preflight read, then unmount in finally.
         self.assertEqual(
             R.sent(session),
-            ["SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT", "SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT"],
+            ["SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT", "SET_FILE_PATH", "GET_FILE2", "SET_FILE_PATH", "GET_FILE2", "JIRITSU_MOUNT"],
         )
         self.assertEqual(sim.mount_log, ["0000", "0001"])
         self.assertFalse(sim.mounted)

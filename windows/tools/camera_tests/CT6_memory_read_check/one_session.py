@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
+# Copyright (C) 2026 Maximapple (contributor; see NOTICE)
 """All the steps of an apply in ONE service session (2026-11-29): each pinned library in turn, each through the runner's
 own checks (ct6_level1_run.py), each result saved and removed before the next; it stops at the first step that is not
 done. Before the camera, the whole plan runs on the simulated camera. Used by open_gate_apply_c2.py unless --replug
@@ -365,7 +366,8 @@ def known_libs(plan, ad):
     return {ad.pin(s): ad.key(s) for s in plan if ad.pin(s)}
 
 
-def run_live(plan, libs, ad, firmware, first_clear=None, connect=None, record=None):
+def run_live(plan, libs, ad, firmware, first_clear=None, connect=None, record=None,
+             post_rejection_check=None, session_write=True, pnp_sleep=3):
     """The real session. Returns its results (results['one_session'] per step, results['folder']).
     connect(session) -> inner driver; default ct1_stage2_service.connect (finds the camera, switches it to service mode)."""
     R, c = ad.R, ad.c
@@ -383,30 +385,102 @@ def run_live(plan, libs, ad, firmware, first_clear=None, connect=None, record=No
     if known_before is not None:                         # for this session only: a library of this plan left by a cut-off session
         R.KNOWN_LIBS.update(known_libs(plan, ad))         # is deleted and the session goes on (as fx2_batch.py does)
     try:
-        return _live(plan, libs, ad, firmware, first_clear, connect, record, service)
+        return _live(plan, libs, ad, firmware, first_clear, connect, record, service,
+                     post_rejection_check=post_rejection_check, session_write=session_write, pnp_sleep=pnp_sleep)
     finally:
         if known_before is not None:
             R.KNOWN_LIBS.clear()
             R.KNOWN_LIBS.update(known_before)
 
 
-def _live(plan, libs, ad, firmware, first_clear, connect, record, service):
+def _run_post_rejection_check(session, R, ad, post_rejection_check, pre_identity):
+    check_fn = post_rejection_check or getattr(R, "post_rejection_check", None) or getattr(ad, "post_rejection_check", None)
+    if check_fn is None:
+        return None
+    res = check_fn(session, pre_identity)
+    rec_fn = getattr(R, "record_unresolved_recovery", None)
+    if rec_fn is not None and isinstance(res, dict) and res.get("blocked") and not res.get("stock_confirmed"):
+        rec_fn(res, folder=str(session.dir) if getattr(session, "dir", None) else None)
+    return res
+
+
+def _is_usb_or_timeout_error(exc):
+    """True for USB transport/timeout exceptions where recovery inspection should still run."""
+    if isinstance(exc, TimeoutError):
+        return True
+    name = type(exc).__name__.lower()
+    return "timeout" in name or "usb" in name
+
+
+def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
+          post_rejection_check=None, session_write=True, pnp_sleep=3):
     R, c = ad.R, ad.c
-    with c.Session(ad.name, test="CT6") as session:
+    with c.Session(ad.name, write=session_write, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=firmware, plan=[ad.key(s) for s in plan],
                                libraries={ad.key(s): ad.pin(s) for s in plan}, **(record or {}))
+        check_fn = getattr(R, "check_unresolved_recovery", None)
+        lock = check_fn() if check_fn is not None else None
+        if lock:
+            msg = "blocked before USB by unresolved recovery (%s: %s); cold boot camera (battery out 10s) and pass --ack-cold-boot-recovery" % (
+                lock.get("status", "UNCERTAIN"),
+                lock.get("reason", "recovery state unverified"),
+            )
+            session.results["unresolved_recovery_blocked"] = lock
+            session.results["one_session_stop"] = msg
+            session.log("unresolved_recovery_blocked", **lock)
+            raise c.StopTest(msg)
         try:
             inner = (connect or service.connect)(session)
         except c.StopTest as exc:
             session.results["one_session_stop"] = "before the first step: %s" % exc
+            if isinstance(exc, getattr(service, "SwitchIdentityRejected", ())):
+                session.results["switch_identity_rejected"] = {
+                    "reason": exc.reason,
+                    "pre_identity": exc.pre_identity,
+                    "post_identity": exc.post_identity,
+                }
+                sw = session.results.get("switch_identity") or {}
+                if sw.get("switched") is not False:
+                    pre_id = exc.pre_identity if exc.pre_identity is not None else sw.get("pre")
+                    rec_check = _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+                    if rec_check is not None:
+                        exc.recovery_check = rec_check
             raise
+        except Exception as exc:
+            if not _is_usb_or_timeout_error(exc):
+                raise
+            session.results["one_session_stop"] = "before the first step: %s: %s" % (type(exc).__name__, exc)
+            session.results["service_usb_timeout"] = {
+                "stage": "connect",
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            }
+            if session.results.get("post_rejection_check") is None:
+                pre_id = (session.results.get("switch_identity") or {}).get("pre")
+                _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+            raise c.StopTest("service USB timeout/error during connect (%s: %s)" % (type(exc).__name__, exc)) from exc
         try:
             R.service_session(session, inner, lambda cam: body(session, cam, plan, libs, ad, first_clear=first_clear), libs[ad.key(plan[0])])
         except c.StopTest as exc:
             session.results["one_session_stop"] = str(exc)
+            if session.results.get("known_answer_failed") and session.results.get("post_rejection_check") is None:
+                pre_id = (session.results.get("switch_identity") or {}).get("pre")
+                _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
             raise
+        except Exception as exc:
+            if not _is_usb_or_timeout_error(exc):
+                raise
+            session.results["one_session_stop"] = "%s: %s" % (type(exc).__name__, exc)
+            session.results["service_usb_timeout"] = {
+                "stage": "service_session",
+                "error": "%s: %s" % (type(exc).__name__, exc),
+            }
+            if session.results.get("post_rejection_check") is None and not (session.results.get("one_session") or {}).get("done"):
+                pre_id = (session.results.get("switch_identity") or {}).get("pre")
+                _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+            raise c.StopTest("service USB timeout/error during service session (%s: %s)" % (type(exc).__name__, exc)) from exc
         finally:
-            time.sleep(3)
+            if pnp_sleep:
+                time.sleep(pnp_sleep)
             c.print_pnp(session, "after the stop request")
     res = dict(session.results)
     res["folder"] = str(session.dir) if session.dir else None

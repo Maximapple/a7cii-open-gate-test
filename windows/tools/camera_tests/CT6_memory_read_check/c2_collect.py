@@ -74,17 +74,17 @@ def wanted(small):
 def collect(session, camera, small=False, keep_all=False):
     """Read the files; record what each is; save those that differ (or all with keep_all). Returns the report lines."""
     out = session.results.setdefault("collect", {"files": [], "reference": REF["build"], "reference_version_txt": REF["version_txt"]})
-    there, data = R.read(camera, KNOWN)
+    there, known_data = R.read(camera, KNOWN)
     ref_known = next(f for f in REF["files"] if f["camera"] == KNOWN.decode())
-    if not there or c.sha256(data) != ref_known["sha256"]:
-        raise c.StopTest("DeviceInfo.xml is not the A7C II's (%s); nothing else is read" % ("no file" if not there else "SHA-256 %s" % c.sha256(data)[:16]))
+    if not there or c.sha256(known_data) != ref_known["sha256"]:
+        raise c.StopTest("DeviceInfo.xml is not the A7C II's (%s); nothing else is read" % ("no file" if not there else "SHA-256 %s" % c.sha256(known_data)[:16]))
     session.say("Known-answer read: DeviceInfo.xml is the A7C II's")
     for f in wanted(small):
         cam = f["camera"]
         row = {"camera": cam, "what": f["what"], "size_2_01": f["size"]}
         t0 = time.time()
         try:
-            there, data = (True, data) if cam == KNOWN.decode() else R.read(camera, cam.encode())
+            there, data = (True, known_data) if cam == KNOWN.decode() else R.read(camera, cam.encode())
         except c.StopTest as exc:                   # the camera answered with an error status for this file: note it and go on
             row.update(state="NOT READ", why=str(exc))
             out["files"].append(row)

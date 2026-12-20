@@ -15,7 +15,11 @@ Each refuses to write unless every byte it will change, and its guards, hold the
 firmware it writes nothing. DeviceInfo.xml is byte-identical on the A7 IV 6.02 and the A7C II 2.01, so the known-answer read does
 not tell them apart; the libraries' own checks do.
 """
+import json
+import os
+import re
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +29,8 @@ import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
 
 FIRMWARE, MODEL = "2.01", "ILCE-7CM2"
+VERSION_PATH = b"../../version.txt"
+EXPECTED_BUILDS = ("32014_05.2025101101", "32014_05.2025092301")
 KIT_VERSION = "1.1"                                     # shown by every launcher, the desktop window and the app (versionName)
 KIT_BUILD = "bd37771995275bc46bb0bc73f8932905"          # this kit's build id: printed in the banner and written into every session's manifest.json
 CREDIT = ["A7C II open gate test kit %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_VERSION, KIT_BUILD),
@@ -47,18 +53,18 @@ PINS = {
     (17, "og57cp_c2_v3"): "209e046c47f9e0add8c2f9463fd6fc3e5f18a7606181a6e9684ce72a40772d05",
     (16, "lcdfill_c2_v2"): "4f0903afb480622e558ca163f0a07ac31d922e35b91cc30c1131cf8c81a90dfe",
     (17, "lcdfill_c2_v2"): "1ff0f53b1505212b0704bc1db6af3866c583da7488cfbb943e3e08700be9abb9",
-    (19, "ogfile2560_hs_s_c2_v1"): "b00a8a6ac52d44f513568f1ffa29df5330965ab46c29dab058110298cf5c233a",
-    (20, "ogfile2560_hs_s_c2_v1"): "8c11be5a3da84069ee9acbee636c7104934a7ddcde74cfb6b00919b989aeffdb",
-    (19, "ogfile57r300_c2_v1"): "736407c4b08677eee3315fa06e06480430f25811432d9837c303fdbb2545e21b",
-    (20, "ogfile57r300_c2_v1"): "e84ddbb014041f301c45c9af6ef3e83fbeed5ca8212eacf8c7fedcfb49e66a58",
-    (19, "ogfile57_c2_v1"): "d6f67cfe7d78ec5f5ccca2591ce2f4de263096a8dba644fd8c3d01b80198b12f",
-    (20, "ogfile57_c2_v1"): "2639d39605249ebde472c1866c72cf62ef950220e41890027c8f9c67f131e98b",
+    (19, "ogfile2560_hs_s_c2_v1"): "f1d2a6131965008031516482d2d1fbdbeaf5abeb8965c59af32b4ccc19fe58d9",
+    (20, "ogfile2560_hs_s_c2_v1"): "6c49b3c021cd824bce7e5566dec0671b5fda6f9e25e61d4e372480936db1ba08",
+    (19, "ogfile57r300_c2_v1"): "ea289b5d32b31888270b49261db83b69e6df62a57be1cec2bdfaf733b13cfeb6",
+    (20, "ogfile57r300_c2_v1"): "a232b1326bb06f44173e849821cb43b8fb5ae185ffbb601e06dca36839b9e773",
+    (19, "ogfile57_c2_v1"): "47898f90c4e94d2a35cd35c8bd803e2aaad8861f05d5591eeac6a9356e3af7ec",
+    (20, "ogfile57_c2_v1"): "4377e793055875bade9193d69fe1eb56512f720f0c950a0b65b97f411dd41086",
     # 2026-11-25: the A7 IV's metadata fix (F987/F989): the MP4 headers (tkhd, stsd, Sony's PROF) state 3840x2560 / 5760x3840. The 5.7K step is the
     # A7 IV's ogfile57r300m1_v4 (also I and P pictures only, F981/F986, and the HEVC edit list at 0). build_ogfile.py / build_og57.py --meta --build a7c2_201.
-    (19, "ogfile2560_hs_s_c2_v2"): "d2187e06bd17ac3befc8b9a26802e84c46f388d4de2a7c5aa54da11d58893839",
-    (20, "ogfile2560_hs_s_c2_v2"): "0e1a536e28344b4eecd5792591b43a068f52f54889f2122004dd12ed3e2feb2d",
-    (19, "ogfile57r300m1_c2_v4"): "352829b1dd5eb85c3b7b67a37b496b4cff8c5935d5f846e39c4fd2f32bc49b44",
-    (20, "ogfile57r300m1_c2_v4"): "1cb2149c38aea617514bf299534724d265811d78bdf96fc844dcfe089568a37f",
+    (19, "ogfile2560_hs_s_c2_v2"): "6506a1d054021345cd084e6fa1da32f4719b8a29ad962d1352122a955c3f3987",
+    (20, "ogfile2560_hs_s_c2_v2"): "2800ed90df28e3421f910ebd39cd9b4942e781672fde50714cfe50fd9c8fe6e9",
+    (19, "ogfile57r300m1_c2_v4"): "ce0da47d8ff5ac1d7f8c619ee78e2e1ab5e0a3ceada835caeb17d140abb0efe2",
+    (20, "ogfile57r300m1_c2_v4"): "8b8c40c8b1cd241b50b65f5aa81c05c1e307f2b09c973454551497208daf01c0",
     # 2026-12-01 (session BEYOND; build/build_og_beyond57k.py, modding/OGBEYOND57K_PORT.md): open gate beyond 5.7K on a camera set to PAL, the five sizes of the
     # FX2's pull request 18 (5760x4224, 6144x3968, 6144x4096, 6528x4224, 6528x4288): sensor step (levels 5/6, og57n880_c2_v1 with the size's two first-stage
     # records, drive mode 0x880), output step (levels 16/17: og57cp_c2_v3 with the size and, from 6144x4096 up, the three key-0x5f2 output units enlarged),
@@ -67,32 +73,32 @@ PINS = {
     (6, "og5760x4224n880_c2_v1"): "88a62ec17570361e5e10d7944523654e9e940a65c6c3c0b816bf6c750a506034",
     (16, "og5760x4224cp_c2_v1"): "2d906204d2c4b2a4a718b157b60557f273ae944a2138350d7385d5e74823b5f2",
     (17, "og5760x4224cp_c2_v1"): "d7e3f89204d4edba91e571eff9026dba12860eaea70a7b4869ae6d3adbf0b1ed",
-    (19, "ogfile5760x4224_c2_v1"): "4f924ac97b5dc2f25135cf176d14c9e122db11e90dc077cc8d0b76ea046defae",
-    (20, "ogfile5760x4224_c2_v1"): "81d0c03ced04a33dbc7d73a6f1297550d1c08f859047ab2bb5339ec826cc68f9",
+    (19, "ogfile5760x4224_c2_v1"): "355c46f17428bcdf9c385ef0911de2144495e8de79742af95fe4d6869fe91aeb",
+    (20, "ogfile5760x4224_c2_v1"): "16e509b77a9cbc6b21fd3d4ee5ac977b4a8a9b572c5db344420f00d312a2aee5",
     (5, "og6144x3968n880_c2_v1"): "d49be0573eab5186f7657ae45baf2ad50e4bcd1963df86cd40b6d2e90e44ab04",
     (6, "og6144x3968n880_c2_v1"): "77a9fae964b869ba1eea8c71ddca3f37468345ffaba64a08cc1421b1181b0025",
     (16, "og6144x3968cp_c2_v1"): "68e480c8f5a566b6d28a64c3f845f0a672569d8fe9987dd4886907b89148fd9d",
     (17, "og6144x3968cp_c2_v1"): "3979adca290cc9ede8aded0889af0c8882e3e75c358ef8cb4162aae0ed953cd7",
-    (19, "ogfile6144x3968_c2_v1"): "6478daa8cff8dc18b7db5081ed4a507f81dfd1dc4a4c53d3c62182c65c31b41d",
-    (20, "ogfile6144x3968_c2_v1"): "10d82b8defbee941b7d149beaa3fe3526dac0056ed6647627b380d9b52655705",
+    (19, "ogfile6144x3968_c2_v1"): "131241b937f547d260ded49752e386cada8ea68abcd9a2d8f34614cdbd976161",
+    (20, "ogfile6144x3968_c2_v1"): "c0e8173c03f53db1c9b20f70d646e6a0408e2a895c1ad631d0f94c50d86cfc67",
     (5, "og6144x4096n880_c2_v1"): "69e652a5c33636cfa0e3e0d58b77512ed4ca29e9913ad0dc81acb5d46c852da9",
     (6, "og6144x4096n880_c2_v1"): "c861b4caf525c66a2f73a8f37f719b914b7c5252c7a7a36b9e44fb0aea7683a7",
     (16, "og6144x4096cp_c2_v1"): "4e72f248e4d07a990e8072586626fe0eb038068e277038eda74a5d46b183fdda",
     (17, "og6144x4096cp_c2_v1"): "9b58966b3e70ea5c70992d7f4722e0c13367f5a47376b9ebda12850ea6cbd0be",
-    (19, "ogfile6144x4096_c2_v1"): "2089f44b21e5dc7b73e34e6f2934b10b519e407ac0453ef29f40966645af6aed",
-    (20, "ogfile6144x4096_c2_v1"): "fac1de831d43be65bc77526ec7f397e631ded7c1c1fe9076c18a5c6d308d81ad",
+    (19, "ogfile6144x4096_c2_v1"): "78dbc4309cd33956da281f4923a8c1abaeee4c32fadf217308503a2d40aee061",
+    (20, "ogfile6144x4096_c2_v1"): "4214cd991af72b9ce198eb3a0b7b8bbd6dd727e4fe3602dbf17681601c03a573",
     (5, "og6528x4224n880_c2_v1"): "ef9f7bfb61d6a0b0db5b3ed1d7d46d795e8ce8092343d9e471b9ddcf22efa814",
     (6, "og6528x4224n880_c2_v1"): "88d8c0f685901b108d56f0cae1e8dd713a57799a6f8bca048df41e86a94f956d",
     (16, "og6528x4224cp_c2_v1"): "f9eaeee66301c7e4ad93464e121fb1e0cea44fdd6685f0803e656d6b0e4d4546",
     (17, "og6528x4224cp_c2_v1"): "7d8e68719a08085658ff48e65cc5ae35074b558c452bbfaaaf1015f9c5a65c79",
-    (19, "ogfile6528x4224_c2_v1"): "393f02ba7f55fdcb2be70562a7708012dc7a1d67403c4618d1409826a149df30",
-    (20, "ogfile6528x4224_c2_v1"): "27c8daebe4e6ce70554a26e5b282bacd1fcb2e83f7d5e2ff3706f736b7ea77c2",
+    (19, "ogfile6528x4224_c2_v1"): "696f2dbdc5e05a8064d2d2bfb5c87c93a854fa6f0ee897409d5ff5bd084d7c4a",
+    (20, "ogfile6528x4224_c2_v1"): "a47c64b11171f8e91e14ce81815e8e98c41715fc372d9617ca56a215221e3451",
     (5, "og6528x4288n880_c2_v1"): "490787b97e7aa60118d9fcac780b84d892517b06bbf15f2bc8b3f0dc7856ee19",
     (6, "og6528x4288n880_c2_v1"): "60c9d60419c27e9e709effa93f9a64cd1202b56ee99bb04b52405367b492cd90",
     (16, "og6528x4288cp_c2_v1"): "b691e9ef019769e0c177e2faaa4519d47300957d7cd17a5a304007442aee0aaa",
     (17, "og6528x4288cp_c2_v1"): "34c2fb4c9bb3ca946034211da819b56fb1296d3dc2ce4ee227f7fe0c1ad1f9aa",
-    (19, "ogfile6528x4288_c2_v1"): "ab4e90520c98ee8458f1b1be6387ff0416c380086940b80408628f4aaead6a40",
-    (20, "ogfile6528x4288_c2_v1"): "f9b7c14bdd5f7a5e9c88aafdf64f8d5914093fd54579a48a728eca024f4a7756",
+    (19, "ogfile6528x4288_c2_v1"): "dd52fa12ad548923963920eaef93bde6b1d67b067e4fcbe6acfad0c85050eb9f",
+    (20, "ogfile6528x4288_c2_v1"): "74a162d6e0134f7ac2eee9c64a831d0d4c942ea2bf4a61ddd642b951ab163e80",
     # the C2 preview routine in appFw.so (build/build_lcdcycle_c2.py; its cave is in .rela.dyn: modding/A7C2_PORT_LCDCYCLE.md)
     (19, "lcdcycle_c2_v1"): "15f0bcacb624779a3009c83f67ff732b87fcb4da5d0c39359db9d9cd35c3b1a3",
     (20, "lcdcycle_c2_v1"): "c5006d19529ad9bc30c7216dd4e5f02695bc8f01a509a0ec7caf21f434f5a212",
@@ -125,10 +131,10 @@ PINS.update({
     (6, "ogan7008_880_c2_v1"): "c12a81c0b3051caa9617952b68e7b024c15e69dd424e0da8e56567478d6e3448",
     (16, "ogan69cp_c2_v1"): "e514d07077573ffc9768e0744ce0ada4c4c8ee7d72e376caacab642f9ec9ead2",
     (17, "ogan69cp_c2_v1"): "a18598ef51d9b2a5c2190fa4fd2ee2a1bf3cdeb48c6479c62f942ab09dbc77e2",
-    (19, "ogfile69r300m1_c2_v4"): "0ed65492ad1dc7500ec08770afa2a8926be6d8d4230536e28c2a41d2c9ac47e6",
-    (20, "ogfile69r300m1_c2_v4"): "7df1f177aa30cd2292cdf50147156b6a6cb964d36a96a8448d40d3d93a7a0238",
-    (19, "ogfile69_c2_v1"): "8bcd16c04c43ebf8ea66b7d88f4b2c8fea597ad0dea43236c753aaae72f98a79",
-    (20, "ogfile69_c2_v1"): "ba3070c9b840a57abfcfa58ff28510838bec531e30da168250c477098e9f1ddb",
+    (19, "ogfile69r300m1_c2_v4"): "187ac0c62f84e056dbd104b1de4dd0cdb93b9c119ec80e77ce09861c1b83d054",
+    (20, "ogfile69r300m1_c2_v4"): "b770489c55ba3db302f6f446cfc206a102171fb0db2a34bc90d5021667ed0dd4",
+    (19, "ogfile69_c2_v1"): "9bf2e4dcf79deaf9be863a65e178446965900339ba4c829295d4eb1fa25d9c16",
+    (20, "ogfile69_c2_v1"): "ebfe08aff2799a6151dc7194703d0bbe1ac57b014e33b80cb62cb4db4a590d2b",
 })
 # 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K as one more level 19 / 20 step after the state's encoder step (build/build_ogfile_si.py --build
 # a7c2_201: ogfilesi2560_c2_v1 after ogfile2560_hs_s_c2_v2, ogfilesi57_c2_v1 after ogfile57r300m1_c2_v4), and the same as HEVC with I pictures only
@@ -136,14 +142,14 @@ PINS.update({
 # replaces the AVC step of its size (they share comb row 9, so level 19 refuses the second). Built by helper_c2/build_c2_write.sh, emulated by
 # helper_c2/emu_c2_write.py and build/run_ogfile_sih_emu_ports.py --build a7c2_201. Not run on an A7C II.
 PINS.update({
-    (19, "ogfilesi2560_c2_v1"): "fbd1aebb8f0625ee387ff36771705674ed2148959458ee2299a1bc8fda6a0a46",
-    (20, "ogfilesi2560_c2_v1"): "b430ebc2fe64d65e99b2ec4013d3c1a890797ddc2ac96a16f996f772e5ee1327",
-    (19, "ogfilesi57_c2_v1"): "8f62e2feae696a067f7495a21485991050177d96e1163c8625f91b666966d02d",
-    (20, "ogfilesi57_c2_v1"): "497e227b7bb69029b5d9107ecfe4920982a251bbb8b916a5c9311e7e2268ad15",
-    (19, "ogfilesih2560p1_c2_v1"): "eea0a9460c22ea13eb238e4ff6f772fb2ccb218babc533551120d9caf1e8fd05",
-    (20, "ogfilesih2560p1_c2_v1"): "714d83db63147c41abbbd51cba5c19cf1d299f96a278647ea960646b19113e1d",
-    (19, "ogfilesih57p1_c2_v1"): "1094a819de207c25d21bc9339b6cf270f1ddb6d5b6f54c81ddf28bcce45d42aa",
-    (20, "ogfilesih57p1_c2_v1"): "933125295c202d57533f4d96ec1594d307c3075b6f86d9f773ae3438700f60e4",
+    (19, "ogfilesi2560_c2_v1"): "6cde73a9639217d33e276965c9451a28e3cb5e8f93cfc3615a28c4ae529e4329",
+    (20, "ogfilesi2560_c2_v1"): "d764daa1cc5e4ced05494eed856cfe6c8269cea6739348ed9165f21c7705977d",
+    (19, "ogfilesi57_c2_v1"): "2c389bb789427317f2e4eb11d2a9b36afd82c337603b8ec3d83380018de3d98a",
+    (20, "ogfilesi57_c2_v1"): "11de2927ee83f232ac4ffd5b12d9a37a5cd06c6494308c9d11f133152f40d625",
+    (19, "ogfilesih2560p1_c2_v1"): "2c2788571f4dc2225bf495b7047a5bef1fb55381d601aeebea5d0260dfba9887",
+    (20, "ogfilesih2560p1_c2_v1"): "7e297de61d2edd418ee010667f0544ffb1c586345e60417fdcace834ab4c538f",
+    (19, "ogfilesih57p1_c2_v1"): "f4b8c22af7856221ee39936a6d8178d798ece6c94266ca944f338ec92ab2ae31",
+    (20, "ogfilesih57p1_c2_v1"): "40104a384948956ec4ed7b37453617e00d2906d6ebdfe965163b8279b36a3005",
 })
 # ddxbase_a7cii_v1 (Issue #12, contrib/a7cii/ddxbase): open-gate dead/hot-pixel fix in cpapp-b.bin RAM.
 # Atomic 2-step build: step 1 writes 39 Thumb-2 cave words into dead-zero .text tail 0xc2ff40..0xc2ffdc (ddxbase_cave_c2_v1);
@@ -225,7 +231,41 @@ C2 = HERE / "helper_c2"
 # 2026-11-27, the FX3 kit's fix (2026-11-26): a session cut off after its write (camera restart, cable, Ctrl+C) leaves its library on the
 # service partition, which is flash: it survives a cold boot, and every later step refused to go on. Every library of this kit is one a run
 # may delete (R.KNOWN_LIBS) before it goes on; --remove-library names one more file by its SHA-256 (the stopped run prints it).
-EXTRA_LIBS = {}
+EXTRA_LIBS = {
+    # Prior single-build (2025101101) level 19/20 ogfile* helpers so a leftover file from an earlier run can be deleted safely:
+    "b00a8a6ac52d44f513568f1ffa29df5330965ab46c29dab058110298cf5c233a": "previous 2025101101-only level 19 library (ogfile2560_hs_s_c2_v1)",
+    "8c11be5a3da84069ee9acbee636c7104934a7ddcde74cfb6b00919b989aeffdb": "previous 2025101101-only level 20 library (ogfile2560_hs_s_c2_v1)",
+    "736407c4b08677eee3315fa06e06480430f25811432d9837c303fdbb2545e21b": "previous 2025101101-only level 19 library (ogfile57r300_c2_v1)",
+    "e84ddbb014041f301c45c9af6ef3e83fbeed5ca8212eacf8c7fedcfb49e66a58": "previous 2025101101-only level 20 library (ogfile57r300_c2_v1)",
+    "d6f67cfe7d78ec5f5ccca2591ce2f4de263096a8dba644fd8c3d01b80198b12f": "previous 2025101101-only level 19 library (ogfile57_c2_v1)",
+    "2639d39605249ebde472c1866c72cf62ef950220e41890027c8f9c67f131e98b": "previous 2025101101-only level 20 library (ogfile57_c2_v1)",
+    "d2187e06bd17ac3befc8b9a26802e84c46f388d4de2a7c5aa54da11d58893839": "previous 2025101101-only level 19 library (ogfile2560_hs_s_c2_v2)",
+    "0e1a536e28344b4eecd5792591b43a068f52f54889f2122004dd12ed3e2feb2d": "previous 2025101101-only level 20 library (ogfile2560_hs_s_c2_v2)",
+    "352829b1dd5eb85c3b7b67a37b496b4cff8c5935d5f846e39c4fd2f32bc49b44": "previous 2025101101-only level 19 library (ogfile57r300m1_c2_v4)",
+    "1cb2149c38aea617514bf299534724d265811d78bdf96fc844dcfe089568a37f": "previous 2025101101-only level 20 library (ogfile57r300m1_c2_v4)",
+    "4f924ac97b5dc2f25135cf176d14c9e122db11e90dc077cc8d0b76ea046defae": "previous 2025101101-only level 19 library (ogfile5760x4224_c2_v1)",
+    "81d0c03ced04a33dbc7d73a6f1297550d1c08f859047ab2bb5339ec826cc68f9": "previous 2025101101-only level 20 library (ogfile5760x4224_c2_v1)",
+    "6478daa8cff8dc18b7db5081ed4a507f81dfd1dc4a4c53d3c62182c65c31b41d": "previous 2025101101-only level 19 library (ogfile6144x3968_c2_v1)",
+    "10d82b8defbee941b7d149beaa3fe3526dac0056ed6647627b380d9b52655705": "previous 2025101101-only level 20 library (ogfile6144x3968_c2_v1)",
+    "2089f44b21e5dc7b73e34e6f2934b10b519e407ac0453ef29f40966645af6aed": "previous 2025101101-only level 19 library (ogfile6144x4096_c2_v1)",
+    "fac1de831d43be65bc77526ec7f397e631ded7c1c1fe9076c18a5c6d308d81ad": "previous 2025101101-only level 20 library (ogfile6144x4096_c2_v1)",
+    "393f02ba7f55fdcb2be70562a7708012dc7a1d67403c4618d1409826a149df30": "previous 2025101101-only level 19 library (ogfile6528x4224_c2_v1)",
+    "27c8daebe4e6ce70554a26e5b282bacd1fcb2e83f7d5e2ff3706f736b7ea77c2": "previous 2025101101-only level 20 library (ogfile6528x4224_c2_v1)",
+    "ab4e90520c98ee8458f1b1be6387ff0416c380086940b80408628f4aaead6a40": "previous 2025101101-only level 19 library (ogfile6528x4288_c2_v1)",
+    "f9b7c14bdd5f7a5e9c88aafdf64f8d5914093fd54579a48a728eca024f4a7756": "previous 2025101101-only level 20 library (ogfile6528x4288_c2_v1)",
+    "0ed65492ad1dc7500ec08770afa2a8926be6d8d4230536e28c2a41d2c9ac47e6": "previous 2025101101-only level 19 library (ogfile69r300m1_c2_v4)",
+    "7df1f177aa30cd2292cdf50147156b6a6cb964d36a96a8448d40d3d93a7a0238": "previous 2025101101-only level 20 library (ogfile69r300m1_c2_v4)",
+    "8bcd16c04c43ebf8ea66b7d88f4b2c8fea597ad0dea43236c753aaae72f98a79": "previous 2025101101-only level 19 library (ogfile69_c2_v1)",
+    "ba3070c9b840a57abfcfa58ff28510838bec531e30da168250c477098e9f1ddb": "previous 2025101101-only level 20 library (ogfile69_c2_v1)",
+    "fbd1aebb8f0625ee387ff36771705674ed2148959458ee2299a1bc8fda6a0a46": "previous 2025101101-only level 19 library (ogfilesi2560_c2_v1)",
+    "b430ebc2fe64d65e99b2ec4013d3c1a890797ddc2ac96a16f996f772e5ee1327": "previous 2025101101-only level 20 library (ogfilesi2560_c2_v1)",
+    "8f62e2feae696a067f7495a21485991050177d96e1163c8625f91b666966d02d": "previous 2025101101-only level 19 library (ogfilesi57_c2_v1)",
+    "497e227b7bb69029b5d9107ecfe4920982a251bbb8b916a5c9311e7e2268ad15": "previous 2025101101-only level 20 library (ogfilesi57_c2_v1)",
+    "eea0a9460c22ea13eb238e4ff6f772fb2ccb218babc533551120d9caf1e8fd05": "previous 2025101101-only level 19 library (ogfilesih2560p1_c2_v1)",
+    "714d83db63147c41abbbd51cba5c19cf1d299f96a278647ea960646b19113e1d": "previous 2025101101-only level 20 library (ogfilesih2560p1_c2_v1)",
+    "1094a819de207c25d21bc9339b6cf270f1ddb6d5b6f54c81ddf28bcce45d42aa": "previous 2025101101-only level 19 library (ogfilesih57p1_c2_v1)",
+    "933125295c202d57533f4d96ec1594d307c3075b6f86d9f773ae3438700f60e4": "previous 2025101101-only level 20 library (ogfilesih57p1_c2_v1)",
+}
 REMOVE_HINT = "run the launcher again with --remove-library and that SHA-256"
 
 
@@ -241,7 +281,9 @@ def known_libs():
 
 def install():
     """Point the A7 IV runner at the A7C II: its designs and pins, its firmware version, a canned helper on the simulated camera."""
-    global _selftest
+    global _selftest, _known_answer, _make_sim
+    import ct1_stage2_service as S
+    S.EXPECTED_MODEL = MODEL
     R.DESIGN_LIBS = {}                               # only the A7C II's: an A7 IV design name is refused by --design
     for (level, design), sha in PINS.items():
         R.DESIGN_LIBS.setdefault(design, {})[level] = ("../helper_c2/" + library_file(level, design).name, sha)
@@ -251,11 +293,519 @@ def install():
     R.run_helper = lambda data: (R.canned_result(), "canned")
     R.KNOWN_LIBS = known_libs()
     R.REMOVE_HINT = REMOVE_HINT
+    if VERSION_PATH not in R.PATHS:
+        R.PATHS = R.PATHS + (VERSION_PATH,)
+    if R.known_answer is not known_answer:
+        _known_answer, R.known_answer = R.known_answer, known_answer
+    if R.make_sim is not make_sim:
+        _make_sim, R.make_sim = R.make_sim, make_sim
     if R.selftest is not selftest:
         _selftest, R.selftest = R.selftest, selftest
+    R.post_rejection_check = verify_original_camera_stock_readonly
+    R.check_unresolved_recovery = read_unresolved_recovery
+    R.record_unresolved_recovery = record_unresolved_recovery
 
 
 _selftest = None
+_known_answer = None
+_make_sim = None
+
+
+def known_answer(session, camera):
+    """Verify DeviceInfo.xml first, then require ../../version.txt to match an ILCE-7CM2 2.01 build before any write or deletion."""
+    root_results = getattr(session, "parent", session).results
+    root_results["known_answer_failed"] = True
+    _known_answer(session, camera)
+    there, data = R.read(camera, VERSION_PATH)
+    if not there:
+        raise c.StopTest(
+            "version.txt could not be read (the camera returned no file); "
+            "cannot verify %s %s build (%s). Nothing else is sent"
+            % (MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
+        )
+    build = data.decode("ascii", "replace").strip()
+    if build not in EXPECTED_BUILDS:
+        raise c.StopTest(
+            "version.txt is %r, expected %s %s (%s); "
+            "wrong camera model or unsupported firmware build. Nothing else is sent"
+            % (build, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
+        )
+    root_results["known_answer_failed"] = False
+    root_results["verified_service_model"] = {"model": MODEL, "build": build, "source": "version.txt"}
+    session.say("Known-answer read: version.txt equals %s (%s %s)" % (build, MODEL, FIRMWARE))
+
+
+# ------------------------------------------------------------ post-rejection read-only verification
+
+READ_ONLY_PATHS = (R.KNOWN_PATH, VERSION_PATH, R.LIB_PATH, R.BUSY_PATH, R.RESULT_PATH)
+READ_ONLY_RULES = {
+    (c.PFUNC_ADJUST, 0x1001, R.SET_FILE_PATH): ("SET_FILE_PATH", lambda p: p[:1] == b"\x00" and p[1:] in READ_ONLY_PATHS),
+    (c.PFUNC_ADJUST, 0x1001, R.GET_FILE2): ("GET_FILE2", lambda p: p == b"\x00\xff\x00"),
+}
+
+
+def readonly_service_session(session, inner, body):
+    """Authenticate on the service device under a zero-write ServiceGuard (blocks ALL SET_FILE2 and FILE_DELETE2)."""
+    from pmca.usb.sony import SonySenserAuthDevice, SonySenserCamera, SonySenserDevice
+    driver = c.GuardedDriver(inner, session, "senser_readonly")
+    auth = SonySenserAuthDevice(driver)
+    session.say("Post-rejection check: authenticating read-only (0 writes, 0 deletes)")
+    auth.start()
+    try:
+        auth.authenticate()
+        device = SonySenserDevice(driver)
+        c.ServiceGuard(device, session, READ_ONLY_RULES)
+        return body(SonySenserCamera(device))
+    finally:
+        auth.stop()
+        session.say("Post-rejection read-only stop request sent")
+
+
+def _classify_readcheck_result(data):
+    """Classify an existing /tmp_wbshd/readcheck_result.txt strictly read-only: STOCK_RO, NON_STOCK, or UNCERTAIN."""
+    head = re.match(rb"readcheck 1 level (\d+)\neuid (\d+)\n", data)
+    done = re.search(rb"== done, bytes written before this line: (\d+)\n\Z", data)
+    if not head or not done or int(done.group(1)) != done.start(1):
+        return "UNCERTAIN", "incomplete or malformed readcheck_result.txt"
+    lv = int(head.group(1))
+    if lv in (5, 13, 16, 19, 24, 27, 32, 37, 40):
+        if b"\nDONE: " in data or b": written and read back" in data or b"UNDO INCOMPLETE" in data:
+            return "NON_STOCK", "readcheck_result.txt shows writes at level %d" % lv
+        return "UNCERTAIN", "readcheck_result.txt is from write level %d (not a stock verdict)" % lv
+    if lv in (6, 14, 17, 20, 25, 38):
+        if b"\nNOTHING TO DO: " in data and b": written and read back" not in data:
+            return "STOCK_RO", "put-back level %d reported NOTHING TO DO" % lv
+        if b": written and read back" in data:
+            return "NON_STOCK", "put-back level %d performed writes" % lv
+        return "UNCERTAIN", "inconclusive put-back level %d result" % lv
+    if lv == 18:
+        m = re.search(rb"^== level 18 verdict: (READY|APPLIED|NOT READY):", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 18 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 18 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 18 result has no verdict"
+    if lv == 36:
+        m = re.search(rb"^== level 36 verdict: (READY|APPLIED|PARTLY APPLIED|NOT READY):", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 36 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 36 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 36 result has no verdict"
+    if lv == 23:
+        m = re.search(rb"^== level 23 verdict: (READY|APPLIED|NOT FOUND|NOT READY|NOTHING READ)", data, re.M)
+        if m and m.group(1) == b"READY":
+            return "STOCK_RO", "level 23 read-only verdict READY"
+        if m:
+            return "NON_STOCK", "level 23 verdict %s" % m.group(1).decode()
+        return "UNCERTAIN", "level 23 result has no verdict"
+    if lv == 8:
+        has_stock_rec = re.search(rb"^stored record, its \d+ bytes: stock$", data, re.M) is not None
+        has_nonstock = (re.search(rb"^site 0x[0-9a-f]{8}\n  (?:changed|OTHER)$", data, re.M) is not None
+                        or re.search(rb"^stored record, its \d+ bytes: (?!stock)\w+$", data, re.M) is not None)
+        if has_nonstock:
+            return "NON_STOCK", "level 8 reports non-stock sites or record"
+        if has_stock_rec:
+            return "STOCK_RO", "level 8 read-only reports stock"
+        return "UNCERTAIN", "level 8 result is incomplete"
+    return "UNCERTAIN", "readcheck_result.txt level %d is not a stock verification" % lv
+
+
+def _switch_verified_msc_to_service(session, msc_handle, pre_identity):
+    """Switch a verified original MSC camera back to service mode, re-verifying identity afterwards."""
+    import ct1_stage2_service as service
+    from pmca.usb import MscDevice
+    from pmca.usb.driver.generic import libusb
+    from pmca.usb.sony import isSonyMscCamera
+
+    cand_id = service.read_usb_identity(msc_handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+    if not ok:
+        return None, cand_id, "MSC identity mismatch (%s: %s)" % (reason, msg)
+    inner = libusb.MscContext().openDevice(msc_handle)
+    if sys.platform == "darwin":
+        service.take_over_from_macos(session, inner)
+    elif sys.platform.startswith("linux") and c.OS_NAME != "Android":
+        service.take_over_from_linux(session, inner)
+    info = service.first_msc_contact(session, inner, MscDevice)
+    if not isSonyMscCamera(info):
+        return None, cand_id, "mass-storage device does not identify as a Sony camera"
+    service.phase_a(session, inner)
+    handle = service.wait_for_service_device(session, pre_identity=pre_identity)
+    if handle is None:
+        return None, cand_id, "original camera did not switch to service mode within timeout"
+    post_id = service.read_usb_identity(handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, post_id)
+    if not ok:
+        return None, post_id, "post-switch service identity mismatch (%s: %s)" % (reason, msg)
+    return libusb.VendorSpecificContext().openDevice(handle), post_id, None
+
+
+def recovery_lock_path():
+    """Host-side path tracking an unresolved recovery stop across launcher restarts (host PC only)."""
+    return Path(c.PRIVATE_ROOT) / "unresolved_recovery.json"
+
+
+def record_unresolved_recovery(post_check, folder=None):
+    """Persist host-side lock when post_rejection_check blocks without verified stock state."""
+    if not isinstance(post_check, dict) or not post_check.get("blocked") or post_check.get("stock_confirmed"):
+        return None
+    path = recovery_lock_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "blocked": True,
+        "status": post_check.get("status", "UNCERTAIN"),
+        "reason": post_check.get("reason", "recovery state unverified"),
+        "original_body": post_check.get("original_body"),
+        "stock_evidence": post_check.get("stock_evidence"),
+        "stock_confirmed": False,
+        "folder": folder,
+        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf8")
+    os.replace(tmp, path)
+    return payload
+
+
+def read_unresolved_recovery():
+    """Return active unresolved recovery dict or None; fail closed if the host lock file is corrupt/unreadable."""
+    path = recovery_lock_path()
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf8"))
+    except Exception as exc:
+        return {
+            "blocked": True,
+            "status": "CORRUPT_RECOVERY_STATE",
+            "reason": "unresolved_recovery.json is unreadable or malformed (%s: %s)" % (type(exc).__name__, exc),
+            "stock_confirmed": False,
+        }
+    if not isinstance(data, dict) or not data.get("blocked"):
+        return {
+            "blocked": True,
+            "status": "CORRUPT_RECOVERY_STATE",
+            "reason": "unresolved_recovery.json has invalid or non-blocked schema",
+            "stock_confirmed": False,
+        }
+    return data
+
+
+def clear_unresolved_recovery():
+    """Remove host-side unresolved recovery lock after user acknowledges a camera cold boot."""
+    path = recovery_lock_path()
+    if path.exists():
+        path.unlink()
+        return True
+    return False
+
+
+def _open_readonly_service_driver(session, pre_identity, list_devices=None, open_service=None, switch_to_service=None):
+    """Locate the original camera matching pre_identity on USB and open a service driver (or fail closed)."""
+    import ct1_stage2_service as service
+    list_fn = list_devices or service.libusb_devices
+    try:
+        msc, senser = list_fn()
+    except Exception as exc:
+        return None, None, "failed to list USB devices (%s: %s)" % (type(exc).__name__, exc)
+
+    if len(senser) > 1 or len(msc) + len(senser) > 1:
+        return None, None, "ambiguous USB bus (%d Sony MSC, %d Sony service)" % (len(msc), len(senser))
+    if len(msc) + len(senser) == 0:
+        return None, None, "original camera not present on USB"
+
+    if senser:
+        handle = senser[0]
+        cand_id = service.read_usb_identity(handle)
+        ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+        if not ok:
+            return None, cand_id, "attached service device mismatch (%s: %s)" % (reason, msg)
+        if open_service is not None:
+            return open_service(handle), cand_id, None
+        from pmca.usb.driver.generic import libusb
+        return libusb.VendorSpecificContext().openDevice(handle), cand_id, None
+
+    handle = msc[0]
+    cand_id = service.read_usb_identity(handle)
+    ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+    if not ok:
+        return None, cand_id, "attached MSC device mismatch (%s: %s)" % (reason, msg)
+    if switch_to_service is not None:
+        return switch_to_service(session, handle, pre_identity)
+    return _switch_verified_msc_to_service(session, handle, pre_identity)
+
+
+def default_readonly_stock_check(session, camera, pre_identity, result_info):
+    """Report service-file evidence while keeping live stock state unverified."""
+    writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
+    deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
+    done_steps = (session.results.get("one_session") or {}).get("done", 0)
+    if writes_sent or deletes_sent or done_steps:
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
+            "stock_evidence": "session_had_writes",
+            "live_ram_inspected": False,
+            "writes_sent": writes_sent,
+            "deletes_sent": deletes_sent,
+            "reason": "current session already performed writes/deletes (%d/%d) or completed %d step(s)"
+            % (writes_sent, deletes_sent, done_steps),
+        }
+    r_status = result_info.get("result_status")
+    r_detail = result_info.get("result_detail") or ""
+    if r_status == "STOCK_RO":
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
+            "stock_evidence": "readcheck_result_stock_ro",
+            "live_ram_inspected": False,
+            "writes_sent": 0,
+            "deletes_sent": 0,
+            "reason": "Stock state unverified: the saved read-only result does not establish fresh live state.",
+        }
+    if r_status == "ABSENT":
+        return {
+            "body_label": pre_identity["body_label"],
+            "status": "UNCERTAIN",
+            "stock_confirmed": False,
+            "stock_evidence": "service_fs_clean_no_result",
+            "live_ram_inspected": False,
+            "writes_sent": 0,
+            "deletes_sent": 0,
+            "reason": "Stock state unverified: the service files are clear and no fresh stock result is available.",
+        }
+    return {
+        "body_label": pre_identity["body_label"],
+        "status": "UNCERTAIN",
+        "stock_confirmed": False,
+        "stock_evidence": "inconclusive_result_status",
+        "live_ram_inspected": False,
+        "writes_sent": 0,
+        "deletes_sent": 0,
+        "reason": r_detail or "inconclusive read-only stock verdict",
+    }
+
+
+def verify_original_camera_stock_readonly(
+    session,
+    pre_identity,
+    *,
+    service_driver=None,
+    candidate_identity=None,
+    stock_check=None,
+    readonly_verdict=None,
+    list_devices=None,
+    open_service=None,
+    switch_to_service=None,
+):
+    """Strictly read-only (0 writes, 0 deletes) post-rejection verification of the original camera.
+
+    OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+    Always persists session.results['post_rejection_check'] with blocked=True.
+    """
+    import ct1_stage2_service as service
+    original_body = pre_identity.get("body_label") if isinstance(pre_identity, dict) else None
+
+    def finish(status, helper_absent, stock_confirmed, reason, *, busy_absent=None, stock_evidence=None, live_ram_inspected=False):
+        writes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "SET_FILE2")
+        deletes_sent = sum(1 for e in session.events if e.get("kind") == "service_out" and e.get("name") == "FILE_DELETE2")
+        if writes_sent or deletes_sent:
+            status = "UNCERTAIN"
+            stock_confirmed = False
+            reason = "non-zero write/delete count observed (%d writes, %d deletes)" % (writes_sent, deletes_sent)
+        res = {
+            "blocked": True,
+            "status": status,
+            "original_body": original_body,
+            "helper_absent": helper_absent,
+            "busy_absent": busy_absent,
+            "stock_confirmed": bool(stock_confirmed),
+            "stock_evidence": stock_evidence,
+            "live_ram_inspected": bool(live_ram_inspected),
+            "writes_sent": writes_sent,
+            "deletes_sent": deletes_sent,
+            "reason": reason,
+        }
+        session.results["post_rejection_check"] = res
+        session.log("post_rejection_check", **res)
+        if res.get("blocked") and not res.get("stock_confirmed"):
+            record_unresolved_recovery(res, folder=str(session.dir) if getattr(session, "dir", None) else None)
+        return res
+
+    if not isinstance(pre_identity, dict) or not pre_identity.get("readable") or not pre_identity.get("serial_sha256") or not original_body:
+        return finish("UNCERTAIN", None, False, "pre-switch body identity is missing or unreadable")
+
+    if service_driver is not None:
+        cand_id = candidate_identity
+        if cand_id is None:
+            if getattr(service_driver, "usb_identity", None) is not None:
+                cand_id = service_driver.usb_identity
+            elif getattr(service_driver, "dev", None) is not None:
+                cand_id = service.read_usb_identity(service_driver.dev)
+        if cand_id is not None:
+            ok, reason, msg = service.verify_switch_identity(pre_identity, cand_id)
+            if not ok:
+                return finish("UNCERTAIN", None, False, "attached camera mismatch (%s: %s)" % (reason, msg))
+        inner = service_driver
+    else:
+        try:
+            inner, _cand, err = _open_readonly_service_driver(
+                session,
+                pre_identity,
+                list_devices=list_devices,
+                open_service=open_service,
+                switch_to_service=switch_to_service,
+            )
+        except Exception as exc:
+            return finish("UNCERTAIN", None, False, "camera lookup failed (%s: %s)" % (type(exc).__name__, exc))
+        if inner is None:
+            return finish("UNCERTAIN", None, False, err or "could not open original camera read-only")
+
+    state = {"helper_absent": None, "busy_absent": None}
+
+    def inspect(camera):
+        want_di = (c.EXTRACTED / R.KNOWN_FILE).read_bytes()
+        there_di, data_di = R.read(camera, R.KNOWN_PATH)
+        if not there_di or data_di != want_di:
+            return finish("UNCERTAIN", None, False, "DeviceInfo.xml unreadable or mismatched")
+
+        there_vt, data_vt = R.read(camera, VERSION_PATH)
+        if not there_vt:
+            return finish("UNCERTAIN", None, False, "version.txt unreadable or missing")
+        build = data_vt.decode("ascii", "replace").strip()
+        if build not in EXPECTED_BUILDS:
+            return finish("UNCERTAIN", None, False, "version.txt %r is not an expected %s %s build" % (build, MODEL, FIRMWARE))
+
+        try:
+            there_lib, lib_bytes = R.read(camera, R.LIB_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", None, False, "libJit.so read probe failed (%s: %s)" % (type(exc).__name__, exc))
+        if there_lib:
+            state["helper_absent"] = False
+            return finish(
+                "HELPER_PRESENT",
+                False,
+                False,
+                "/tmp/jiritsu/libJit.so is present on the service partition (%d bytes)" % len(lib_bytes),
+                stock_evidence="helper_present",
+            )
+        state["helper_absent"] = True
+
+        try:
+            there_busy, _busy_bytes = R.read(camera, R.BUSY_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", True, False, "jbusy read probe failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=None)
+        if there_busy:
+            state["busy_absent"] = False
+            return finish(
+                "UNCERTAIN",
+                True,
+                False,
+                "/tmp/jbusy is present; helper execution state is uncertain",
+                busy_absent=False,
+                stock_evidence="jbusy_present",
+            )
+        state["busy_absent"] = True
+
+        try:
+            there_res, res_bytes = R.read(camera, R.RESULT_PATH)
+        except Exception as exc:
+            return finish("UNCERTAIN", True, False, "readcheck_result.txt probe failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=True)
+
+        if there_res:
+            r_status, r_detail = _classify_readcheck_result(res_bytes)
+            if r_status == "NON_STOCK":
+                return finish("NON_STOCK", True, False, r_detail, busy_absent=True, stock_evidence="readcheck_result_non_stock")
+            if r_status != "STOCK_RO":
+                return finish("UNCERTAIN", True, False, r_detail, busy_absent=True, stock_evidence="readcheck_result_uncertain")
+        else:
+            r_status, r_detail = "ABSENT", "readcheck_result.txt absent"
+
+        info = {"result_status": r_status, "result_detail": r_detail, "busy_absent": True}
+        if stock_check is not None:
+            try:
+                verdict = stock_check(session, camera, pre_identity, info)
+            except c.GuardRefusal as exc:
+                return finish("UNCERTAIN", True, False, "stock_check attempted disallowed packet (%s)" % exc, busy_absent=True)
+            except Exception as exc:
+                return finish("UNCERTAIN", True, False, "stock_check failed (%s: %s)" % (type(exc).__name__, exc), busy_absent=True)
+        elif readonly_verdict is not None:
+            verdict = readonly_verdict
+        else:
+            verdict = default_readonly_stock_check(session, camera, pre_identity, info)
+
+        if not isinstance(verdict, dict):
+            return finish("UNCERTAIN", True, False, "missing or invalid zero-write stock verdict", busy_absent=True)
+        if verdict.get("body_label") != original_body:
+            return finish("UNCERTAIN", True, False, "stock verdict body_label does not match original camera", busy_absent=True)
+        if verdict.get("writes_sent", 0) != 0 or verdict.get("deletes_sent", 0) != 0:
+            return finish("UNCERTAIN", True, False, "stock verdict was not produced with 0 writes and 0 deletes", busy_absent=True)
+        v_status = str(verdict.get("status") or "").upper()
+        v_evidence = verdict.get("stock_evidence")
+        v_live_ram = bool(verdict.get("live_ram_inspected", False))
+        if v_status == "NON_STOCK" or verdict.get("non_stock") is True:
+            return finish(
+                "NON_STOCK",
+                True,
+                False,
+                verdict.get("reason") or "camera memory reported non-stock",
+                busy_absent=True,
+                stock_evidence=v_evidence,
+                live_ram_inspected=v_live_ram,
+            )
+        if verdict.get("stock_confirmed") is True:
+            return finish(
+                "CONFIRMED_STOCK_NO_HELPER",
+                True,
+                True,
+                verdict.get("reason") or "confirmed stock state and helper absent (0 writes, 0 deletes)",
+                busy_absent=True,
+                stock_evidence=v_evidence,
+                live_ram_inspected=v_live_ram,
+            )
+        return finish(
+            "UNCERTAIN",
+            True,
+            False,
+            verdict.get("reason") or "inconclusive stock verdict",
+            busy_absent=True,
+            stock_evidence=v_evidence,
+            live_ram_inspected=v_live_ram,
+        )
+
+    try:
+        return readonly_service_session(session, inner, inspect)
+    except Exception as exc:
+        return finish(
+            "UNCERTAIN",
+            state["helper_absent"],
+            False,
+            "read-only session failed (%s: %s)" % (type(exc).__name__, exc),
+            busy_absent=state["busy_absent"],
+        )
+
+
+def make_sim(lib, files=None, fault=None):
+    """Populate ../../version.txt (normalized to /version.txt in Sim.fs) by default unless overridden or set to None."""
+    import posixpath
+    base_dir = posixpath.dirname(R.LIB_PATH.decode())
+    norm_files = {}
+    removed = set()
+    for k, v in (files or {}).items():
+        nk = k if k.startswith("/") else posixpath.normpath(posixpath.join(base_dir, k))
+        if v is None:
+            removed.add(nk)
+        else:
+            norm_files[nk] = v
+    sim = _make_sim(lib, norm_files, fault)
+    for k in removed:
+        sim.fs.pop(k, None)
+    if "/version.txt" not in norm_files and "/version.txt" not in removed:
+        sim.fs["/version.txt"] = b"32014_05.2025101101\n"
+    return sim
 
 
 def selftest(lib):
@@ -298,6 +848,18 @@ def selftest(lib):
         R.KNOWN_LIBS.update(saved)
     s, sim, stopped = R.simulate(lib, R.body_remove_only, files={lp: other})
     check(not stopped and R.sent(s).count(D) == 1 and W not in R.sent(s) and lp not in sim.fs, "--remove-only: deletes another step's library of this kit too, writes nothing")
+    for vt in (b"32014_05.2025101101\n", b"32014_05.2025092301\n"):
+        s, sim, stopped = R.simulate(lib, R.body_run, files={"/version.txt": vt})
+        check(not stopped and R.sent(s).count(W) == 1, "version.txt %s passes preflight" % vt.decode().strip())
+    for label, files in (
+        ("wrong camera model (A7 IV 30181)", {"/version.txt": b"30181_18.2026041801\n", lp: other}),
+        ("unknown A7C II build", {"/version.txt": b"32014_05.2026010101\n", lp: other}),
+        ("missing version.txt", {"/version.txt": None, lp: other}),
+    ):
+        for body_fn, bname in ((R.body_run, "body_run"), (R.body_remove_only, "body_remove_only")):
+            s, sim, stopped = R.simulate(lib, body_fn, files=files)
+            check(stopped and W not in R.sent(s) and D not in R.sent(s) and sim.fs.get(lp) == other,
+                  "%s in %s: stops before leftover delete or write (0 writes, 0 deletes)" % (label, bname))
     check(all(sha in R.KNOWN_LIBS for sha in PINS.values()), "every library of this kit (%d) is one a run may delete" % len(PINS))
     return done
 

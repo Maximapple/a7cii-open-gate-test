@@ -10,50 +10,55 @@
 #   levels 19/20  av-cam.bin at physical 0x401000000 (kemco.txt: memrsv=0x01000000@0x401000000:ex, as the A7 IV)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
-SEN="$H/../../../work/extracted/a7c2_201/0700_part_image/dev/nflasha15/lib/libsencore.so"
+SEN="${A7CII_LIBSENCORE:-$H/../../../work/extracted/a7c2_201/0700_part_image/dev/nflasha15/lib/libsencore.so}"
+PY="${ZIG_PYTHON:-../../../work/venv_zig/Scripts/python.exe}"
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$PY" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 OUT=()
-for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1; do
-  for L in 5 6; do
-    "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
-      readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+if [ "${1:-}" != "--only-mp" ]; then
+  for D in ogsq_c2_v1 og57n_c2_v1 ogsq880_c2_v1 og57n880_c2_v1; do
+    for L in 5 6; do
+      "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+        readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+    done
   done
-done
-for L in 13 14; do
-  "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb4688_c2_v1.h"' -DDMM_GLOBALS=0x01a8c000UL -DG_WORKSPACE=0x558U -DG_UNITS=0x0acU \
-    readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_dmmwb4688_c2_v1.so"; OUT+=("level${L}_dmmwb4688_c2_v1")
-done
-for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
-  for L in 16 17; do
-    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  for L in 13 14; do
+    "${CC[@]}" -DLEVEL=$L '-DDMM_SITES_H="expected_dmm_dmmwb4688_c2_v1.h"' -DDMM_GLOBALS=0x01a8c000UL -DG_WORKSPACE=0x558U -DG_UNITS=0x0acU \
+      readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_dmmwb4688_c2_v1.so"; OUT+=("level${L}_dmmwb4688_c2_v1")
   done
-done
+  for D in outsz2560_c2_v1 og57cp_c2_v3 lcdfill_c2_v2 ddxbase_cave_c2_v1 ddxbase_commit_c2_v1 ibisroll_c2_v1; do
+    for L in 16 17; do
+      "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$D.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+    done
+  done
+fi
 MPS=(ogfile2560_hs_s_c2_v1 ogfile57r300_c2_v1 ogfile57_c2_v1 ogfile2560_hs_s_c2_v2 ogfile57r300m1_c2_v4)
 # 2026-12-01 (fork F2, modding/OGSI_PORT.md): XAVC S-I 4K (AVC) and its HEVC variant, one more level 19 / 20 step after the state's encoder step
 MPS+=(ogfilesi2560_c2_v1 ogfilesi57_c2_v1 ogfilesih57p1_c2_v1 ogfilesih2560p1_c2_v1)
-if [ -f expected_mp_lcdcycle_c2_v1.h ]; then MPS+=(lcdcycle_c2_v1); fi
-if [ -f expected_mp_hevc25_c2_v1.h ]; then MPS+=(hevc25_c2_v1); fi      # 2026-12-01: XAVC S 4K 4:2:2 as HEVC, appFw.so's two code words (modding/OGHEVC25_PORT.md)
+# Beyond 5.7K PAL encoder steps (with dual-build 2025101101 + 2025092301 libmpr.so support)
+MPS+=(ogfile5760x4224_c2_v1 ogfile6144x3968_c2_v1 ogfile6144x4096_c2_v1 ogfile6528x4224_c2_v1 ogfile6528x4288_c2_v1)
+MPS+=(ogfile69r300m1_c2_v4 ogfile69_c2_v1)
+if [ "${1:-}" != "--only-mp" ]; then
+  if [ -f expected_mp_lcdcycle_c2_v1.h ]; then MPS+=(lcdcycle_c2_v1); fi
+  if [ -f expected_mp_hevc25_c2_v1.h ]; then MPS+=(hevc25_c2_v1); fi      # 2026-12-01: XAVC S 4K 4:2:2 as HEVC, appFw.so's two code words (modding/OGHEVC25_PORT.md)
+fi
 for D in "${MPS[@]}"; do
   for L in 19 20; do
     "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
   done
 done
-# 2026-12-01: the 6.9K state (6912x2880) of the A7 IV's F908 on the A7C II (modding/OG69K_PORT.md): sensor sides (NTSC, PAL), output size, encoder steps
-for D in ogan7008_c2_v1 ogan7008_880_c2_v1; do
-  for L in 5 6; do
-    "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
-      readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+if [ "${1:-}" != "--only-mp" ]; then
+  # 2026-12-01: the 6.9K state (6912x2880) of the A7 IV's F908 on the A7C II (modding/OG69K_PORT.md): sensor sides (NTSC, PAL), output size, encoder steps
+  for D in ogan7008_c2_v1 ogan7008_880_c2_v1; do
+    for L in 5 6; do
+      "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" -DIMAGER=0x18aeb8cUL -DCTRL_DRVPARAM=0x684U -DREC=0x170U \
+        readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+    done
   done
-done
-for L in 16 17; do
-  "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_ogan69cp_c2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_ogan69cp_c2_v1.so"; OUT+=("level${L}_ogan69cp_c2_v1")
-done
-for D in ogfile69r300m1_c2_v4 ogfile69_c2_v1; do
-  for L in 19 20; do
-    "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$D.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_c2_level${L}_$D.so"; OUT+=("level${L}_$D")
+  for L in 16 17; do
+    "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_ogan69cp_c2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_c2_level${L}_ogan69cp_c2_v1.so"; OUT+=("level${L}_ogan69cp_c2_v1")
   done
-done
+fi
 cd "$H"
-for N in "${OUT[@]}"; do echo "$(sha256sum libJit_c2_$N.so | cut -d' ' -f1) $(stat -c %s libJit_c2_$N.so) $N"; done
+for N in "${OUT[@]}"; do echo "$("$PY" -c "import hashlib,pathlib,sys;p=pathlib.Path(sys.argv[1]);print(hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_size)" "libJit_c2_$N.so") $N"; done
