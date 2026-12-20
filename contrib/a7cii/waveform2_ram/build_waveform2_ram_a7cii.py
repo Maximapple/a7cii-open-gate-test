@@ -573,7 +573,7 @@ SECTIONS {
         "schema": 1,
         "design": "waveform2_a7cii_v1",
         "target": "Sony ILCE-7CM2 (A7C II) firmware 2.01",
-        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+        "status": "NOT CALLABLE YET over USB (CP XN=1->XN=0 unlock uninvoked) — OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
         "ram_only": True,
         "flash_writes": 0,
         "uxc_edits": 0,

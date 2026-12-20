@@ -2,7 +2,7 @@
   "schema": 1,
   "design": "waveform2_a7cii_v1",
   "target": "Sony ILCE-7CM2 (A7C II) firmware 2.01",
-  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "status": "NOT CALLABLE YET over USB (CP XN=1->XN=0 unlock uninvoked) \u2014 OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
   "ram_only": true,
   "flash_writes": 0,
   "uxc_edits": 0,
@@ -213,12 +213,12 @@
   },
   "helpers": {
     "libJit_a7cii_wfm2_apply.so": {
-      "size_bytes": 23344,
-      "sha256": "c3961452d43cd20d2c80675a85ca383b8cc0994cf11b5288fd0cc5e9ea31e6bc"
+      "size_bytes": 6480,
+      "sha256": "4dbb7dbbb2eec50dbf6f6282e26919ff496c03180ec0d2b6556b6cf4e36039ce"
     },
     "libJit_a7cii_wfm2_putback.so": {
-      "size_bytes": 6624,
-      "sha256": "e290a8f1b4437e96c6d6a322705ad144b2e35715a006a3675f037c280974c40e"
+      "size_bytes": 7136,
+      "sha256": "8429eb93f1790101699df74078a1de052b8aaca82909006bdf0bcb5fa22ae4cc"
     }
   }
 }

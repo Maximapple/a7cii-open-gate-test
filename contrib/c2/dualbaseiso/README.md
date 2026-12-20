@@ -19,7 +19,8 @@ Volatile RAM-only patch for Sony ILCE-7CM2 firmware `2.01` (`appFw.so`, SHA-256 
 - **Disjoint cave / RW state / PLT chain**:
   - RX cave: `0x01653010..0x01653810` (dead `.rela.dyn` `R_AARCH64_RELATIVE` `0x101` 0-addend records).
   - RW state: `0x098A1400..0x098A1440` (64 B inside `PT_LOAD[1]` zero-BSS).
-  - Sibling chain: PLT+8 (0x0165eb48), disjoint from cine-ei (PLT+0) and camid (PLT+4); cave disjoint from aspect-markers (0x01638010), cine-ei (0x0164c008/0x0164d010), camid (0x0164e000).
+  - Sibling chain: PLT+8 (`0x0165eb48`), non-overlapping write from cine-ei (`PLT+0`, `0x0165eb40`) and camid (`PLT+4`); cave disjoint from aspect-markers (`0x01638010`), cine-ei (`0x0164c008`/`0x0164d010`), camid (`0x0164e000`).
+  - **Strict LIFO ordering with `bkclamp3` (`cineei`):** `bkclamp3` carries a read-only `kind=0` guard over `0x0165eb44..0x0165eb50` (expecting stock bytes), whereas `dualbaseiso` does not guard `0x0165eb40`. Apply **`cineei` (`bkclamp3`) first, then `dualbaseiso` (`q37`)**; put back **`dualbaseiso` (`q38`) first, then `cineei-putback` (`bkclamp3`)**.
 - **Pinned steps**: `libJit_c2_q36.so` (check), `libJit_c2_q37.so` (apply), `libJit_c2_q38.so` (putback).
 
 ## Verify

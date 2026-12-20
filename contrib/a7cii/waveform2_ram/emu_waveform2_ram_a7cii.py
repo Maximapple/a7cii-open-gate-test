@@ -532,6 +532,7 @@ def run_ct6_refusal_tests(manifest: dict) -> list[str]:
         if "apply" in so_name:
             assert b"REFUSED: cp cave not pure zero" in data
             assert b"REFUSED: ap relay cave not pure zero" in data
+            assert b"REFUSED: cp mmu unlock not yet callable" in data
         vs = elf.get_section_by_name(".gnu.version_r")
         if vs:
             for _, aux in vs.iter_versions():
@@ -546,7 +547,7 @@ def run_ct6_refusal_tests(manifest: dict) -> list[str]:
     for h in manifest["cp"]["hooks"] + manifest["ap"]["hooks"]:
         ob = bytes.fromhex(h["old_hex"])
         nb = bytes.fromhex(h["new_hex"])
-        assert ob in apply_b and nb in apply_b and ob in pb_b and nb in pb_b, f"Missing hook bytes {h['name']}"
+        assert ob in apply_b and ob in pb_b and nb in pb_b, f"Missing hook bytes {h['name']}"
     passed.append("ct6_helper_embedded_guards_match_manifest")
     return passed
 

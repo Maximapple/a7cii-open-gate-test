@@ -1,7 +1,8 @@
 # RAM-Only Live Exposure Waveform V2 (`waveform2_a7cii_v1`) — Sony ILCE-7CM2 2.01
 
-> **Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+> **Status: NOT CALLABLE YET over USB / OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 > **Scope:** Strictly 100% RAM-only. Zero flash writes, zero `/setting`, zero `Backup.bin`, zero UXC edits.
+> **Apply guard:** `libJit_a7cii_wfm2_apply.so` runs Phase 1 read-only guard/zero-cave checks only and unconditionally refuses with 0 bytes written until a live-USB mechanism to invoke `wfm2_cp_mmu_stub` (`XN=1 -> XN=0`) on the CP is implemented and hardware-verified.
 
 ## Source Attribution
 - Adapted from `waveform2_a7rv_v1` (ported from `hearts-ace/sony-a7r5-custom-firmware`, `firmware/r5/waveform/`) and Erlla Method 20 (`waveform-display-v2`).
