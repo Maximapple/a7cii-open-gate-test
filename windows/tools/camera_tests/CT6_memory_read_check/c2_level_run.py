@@ -164,6 +164,14 @@ PINS.update({
     (16, "ibisroll_c2_v1"): "bd386ac8668a85f01ca2314fb20f46acc88c619dc4e96eb07b3446738b44201b",
     (17, "ibisroll_c2_v1"): "f0b8ee47da9f7629b0a0d90985c2d323594d33b9dfdc0813e02927342b7dd5b4",
 })
+# shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook
+# in appFw.so RAM (RX cave 0x01648000, RW .bss state 0x09880000). Built from helper/readcheck.c (levels 36 check, 37 apply, 38 putback).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+PINS.update({
+    (36, "shutterangle3_c2_v1"): "37789199ca0dd21c82f2fafbe7990da195e89fbbd0b081a964701fafc055e3de",
+    (37, "shutterangle3_c2_v1"): "c7865209a6746cb0d60e979f0edeb438193d7a70ec3562b5d268e1c2b7662084",
+    (38, "shutterangle3_c2_v1"): "59c84f7cb45e32c238915638923ff4687f56153b375468dc5be27e6dcebaac7e",
+})
 # The build id each level 36/37/38 library prints (the runner reports a library that prints another as not this kit's).
 DESIGN_BUILD = {"big6_c2_v1": "42460d9012c60483c8755fa6bd3c1911"}
 C2 = HERE / "helper_c2"
