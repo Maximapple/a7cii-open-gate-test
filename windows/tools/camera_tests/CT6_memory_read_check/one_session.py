@@ -412,6 +412,20 @@ def _is_usb_or_timeout_error(exc):
     return "timeout" in name or "usb" in name
 
 
+class _SlowReadDriver:
+    """Wrap the default USB driver so large CP DMA helpers (e.g. 903-word arri/red, ~6.8s on ZV-E1) do not hit pyusb's 5s timeout."""
+
+    def __init__(self, inner, timeout_ms=25000):
+        self._inner = inner
+        self._timeout_ms = timeout_ms
+
+    def read(self, length, ep=0, timeout=None):
+        return self._inner.read(length, ep, self._timeout_ms if timeout is None else timeout)
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+
 def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
           post_rejection_check=None, session_write=True, pnp_sleep=3):
     R, c = ad.R, ad.c
@@ -430,7 +444,7 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
             session.log("unresolved_recovery_blocked", **lock)
             raise c.StopTest(msg)
         try:
-            inner = (connect or service.connect)(session)
+            inner = connect(session) if connect else _SlowReadDriver(service.connect(session), 25000)
         except c.StopTest as exc:
             session.results["one_session_stop"] = "before the first step: %s" % exc
             if isinstance(exc, getattr(service, "SwitchIdentityRejected", ())):
