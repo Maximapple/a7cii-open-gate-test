@@ -1730,9 +1730,35 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                 svc_diff_port = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 4), product="ILCE-7CM2"))
                 run_both("post_switch_topology_mismatch", lambda: [([msc_good], []), ([], [svc_diff_port])], expect_ok=False, expect_reason="topology_mismatch", pre_switch=False)
 
-                # 4. Direct service attach: non-generic mismatch refused before opening session; matching or generic defers/proceeds cleanly
+                # 3b. Post-switch product descriptor consistency (contradictory refused; known generic "Sony USB Device" preserved)
+                svc_contradict = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7M4"))
+                run_both("post_switch_contradictory_model", lambda: [([msc_good], []), ([], [svc_contradict])], expect_ok=False, expect_reason="post_switch_model_mismatch", pre_switch=False)
+
+                svc_sony_generic = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="Sony USB Device"))
+                run_both(
+                    "post_switch_generic_sony_usb_device",
+                    lambda: [([msc_good], []), ([], [svc_sony_generic])],
+                    expect_ok=True,
+                    expect_source="usb_iproduct_msc",
+                    expect_matched=True,
+                    expect_bound=True,
+                )
+
+                # 4. Direct service attach: only exact ILCE-7CM2 is accepted; mismatch, generic, missing, or unreadable refused before opening session
                 svc_other = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="ILCE-7M4"))
                 run_both("direct_service_model_mismatch", lambda: [([], [svc_other])], expect_ok=False, expect_reason="model_mismatch", pre_switch=True)
+
+                svc_gen = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="DSC"))
+                run_both("direct_service_generic_dsc", lambda: [([], [svc_gen])], expect_ok=False, expect_reason="generic_model", pre_switch=True)
+
+                run_both("direct_service_generic_sony_usb_device", lambda: [([], [svc_sony_generic])], expect_ok=False, expect_reason="model_mismatch", pre_switch=True)
+
+                for miss_val in ("", None):
+                    svc_miss = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product=miss_val))
+                    run_both(f"direct_service_missing_model_{miss_val!r}", lambda h=svc_miss: [([], [h])], expect_ok=False, expect_reason="missing_model", pre_switch=True)
+
+                svc_unread = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product_exc=OSError("usb string failed")))
+                run_both("direct_service_unreadable_model", lambda: [([], [svc_unread])], expect_ok=False, expect_reason="unreadable_model", pre_switch=True)
 
                 run_both(
                     "direct_service_matching_model",
@@ -1740,15 +1766,6 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                     expect_ok=True,
                     expect_source="usb_iproduct_service",
                     expect_matched=True,
-                )
-
-                svc_gen = _FakeHandle(_FakeUsbDev(vid=0x054C, pid=0x0336, serial=s_a, bus=1, port_numbers=(2, 1), product="DSC"))
-                run_both(
-                    "direct_service_generic_falls_back_to_version_txt",
-                    lambda: [([], [svc_gen])],
-                    expect_ok=True,
-                    expect_source="pending_service_version_txt",
-                    expect_matched=False,
                 )
             finally:
                 app.wait_for_drive = orig_wait
