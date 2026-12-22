@@ -31,6 +31,12 @@ import ct6_level1_run as R  # noqa: E402
 FIRMWARE, MODEL = "2.01", "ILCE-7CM2"
 VERSION_PATH = b"../../version.txt"
 EXPECTED_BUILDS = ("32014_05.2025101101", "32014_05.2025092301")
+EXPECTED_VERSION_RAW = (
+    b"32014_05.2025101101",
+    b"32014_05.2025101101\n",
+    b"32014_05.2025092301",
+    b"32014_05.2025092301\n",
+)
 KIT_VERSION = "1.1"                                     # shown by every launcher, the desktop window and the app (versionName)
 KIT_BUILD = "bd37771995275bc46bb0bc73f8932905"          # this kit's build id: printed in the banner and written into every session's manifest.json
 CREDIT = ["A7C II open gate test kit %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern" % (KIT_VERSION, KIT_BUILD),
@@ -340,13 +346,18 @@ def known_answer(session, camera):
             "cannot verify %s %s build (%s). Nothing else is sent"
             % (MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
         )
-    build = data.decode("ascii", "replace").strip()
-    if build not in EXPECTED_BUILDS:
+    if data not in EXPECTED_VERSION_RAW:
         raise c.StopTest(
-            "version.txt is %r, expected %s %s (%s); "
-            "wrong camera model or unsupported firmware build. Nothing else is sent"
-            % (build, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
+            "version.txt raw stamp is %r, expected exact %s %s (%s); "
+            "wrong camera model, unsupported firmware build, or unexpected formatting. Nothing else is sent"
+            % (data, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
         )
+    build = data.decode("ascii").strip()
+    raw_hex = data.hex()
+    prev_raw = root_results.get("verified_service_version_raw_hex")
+    if prev_raw is not None and prev_raw != raw_hex:
+        raise c.StopTest("version.txt raw stamp changed mid-session; refusing. Nothing else is sent")
+    root_results["verified_service_version_raw_hex"] = raw_hex
     root_results["known_answer_failed"] = False
     root_results["verified_service_model"] = {"model": MODEL, "build": build, "source": "version.txt"}
     session.say("Known-answer read: version.txt equals %s (%s %s)" % (build, MODEL, FIRMWARE))
@@ -540,17 +551,17 @@ def clear_unresolved_recovery():
 
 
 def recheck_pre_mutation_recovery(session=None, service_driver=None, list_devices=None, open_service=None, switch_to_service=None):
-    """Clear a pre-mutation BODY_IDENTITY_UNVERIFIED lock only after a zero-write read-only check passes."""
+    """Inspect pre-mutation recovery evidence without releasing the host lock."""
     lock = read_unresolved_recovery()
     if not lock:
         return {"cleared": False, "reason": "no unresolved recovery lock present"}
     if (lock.get("status") != "BODY_IDENTITY_UNVERIFIED"
             or lock.get("pre_mutation") is not True
-            or (lock.get("writes_sent") or 0) != 0
-            or (lock.get("deletes_sent") or 0) != 0):
+            or type(lock.get("writes_sent")) is not int or lock.get("writes_sent") != 0
+            or type(lock.get("deletes_sent")) is not int or lock.get("deletes_sent") != 0):
         raise c.StopTest(
             "Recovery lock (%s) is not eligible for --recheck-recovery (requires pre_mutation=True, "
-            "writes_sent=0, deletes_sent=0). Lock left intact." % lock.get("status", "UNKNOWN")
+            "explicit integer writes_sent=0 and deletes_sent=0). Lock left intact." % lock.get("status", "UNKNOWN")
         )
     if session is None:
         session = c.Session("recheck_recovery", write=False, test="CT6")
@@ -594,9 +605,9 @@ def recheck_pre_mutation_recovery(session=None, service_driver=None, list_device
         there_vt, data_vt = R.read(camera, VERSION_PATH)
         if not there_vt:
             _fail("version.txt unreadable or missing")
-        build = data_vt.decode("ascii", "replace").strip()
-        if build not in EXPECTED_BUILDS:
-            _fail("version.txt %r is not an expected %s %s build" % (build, MODEL, FIRMWARE))
+        if data_vt not in EXPECTED_VERSION_RAW:
+            _fail("version.txt raw stamp %r is not an exact expected %s %s build" % (data_vt, MODEL, FIRMWARE))
+        build = data_vt.decode("ascii").strip()
         verified["build"] = build
 
         there_lib, lib_bytes = R.read(camera, R.LIB_PATH)
@@ -620,19 +631,12 @@ def recheck_pre_mutation_recovery(session=None, service_driver=None, list_device
     except Exception as exc:
         _fail("read-only service session failed (%s: %s)" % (type(exc).__name__, exc))
 
-    path = recovery_lock_path()
-    if path.exists():
-        path.unlink()
-    result = {
-        "cleared": True,
-        "status": "CLEARED_READONLY",
-        "build": verified["build"],
-        "helper_absent": True,
-        "busy_absent": True,
-        "result_ok": True,
-    }
-    session.log("pre_mutation_recovery_cleared", **result)
-    return result
+    session.log("pre_mutation_recovery_inspected", build=verified["build"], lock_retained=True)
+    # File checks cannot prove continuity with the original body or a fresh boot.
+    raise c.StopTest(
+        "Read-only file inspection finished. Original body and recovery remain "
+        "unverified. Recovery lock retained."
+    )
 
 
 def _open_readonly_service_driver(session, pre_identity, list_devices=None, open_service=None, switch_to_service=None):

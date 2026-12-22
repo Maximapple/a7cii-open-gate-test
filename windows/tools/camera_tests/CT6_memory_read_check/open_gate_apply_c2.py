@@ -401,7 +401,7 @@ def _require_recovery_clear():
     say("STOPPED before USB: unresolved recovery lock from an earlier run (%s: %s)."
         % (lock.get("status", "UNCERTAIN"), lock.get("reason", "recovery state unverified")))
     if lock.get("status") == "BODY_IDENTITY_UNVERIFIED" and lock.get("pre_mutation") is True:
-        say("Re-run with --recheck-recovery to perform a zero-write read-only verification check before clearing this lock.")
+        say("Re-run with --recheck-recovery for a diagnostic zero-write read-only inspection (the recovery lock is retained).")
     elif lock.get("status") in ("BODY_IDENTITY_UNVERIFIED", "CORRUPT_RECOVERY_STATE"):
         say("Verified recovery evidence (or repair of a corrupt lock file) is required before proceeding.")
     else:
@@ -1079,10 +1079,7 @@ def main():
         except P.c.StopTest as exc:
             say("STOPPED: %s" % exc)
             raise SystemExit(1) from None
-        if res.get("cleared"):
-            say("Cleared pre-mutation recovery lock after zero-write read-only verification (build %s)." % res.get("build"))
-        else:
-            say("No eligible unresolved recovery lock present (%s)." % res.get("reason", "nothing to clear"))
+        say("No eligible unresolved recovery lock present (%s)." % res.get("reason", "nothing to inspect"))
         sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--recheck-recovery"]
         if len(sys.argv) == 1:
             return
@@ -1175,7 +1172,7 @@ def main():
     ap.add_argument("--ack-cold-boot-recovery", action="store_true",
                     help="acknowledge a 10-second battery-out cold boot and clear an eligible recovery lock; pre-mutation identity locks require --recheck-recovery")
     ap.add_argument("--recheck-recovery", action="store_true",
-                    help="run a zero-write read-only verification check to clear a pre-mutation BODY_IDENTITY_UNVERIFIED lock")
+                    help="diagnostic only: run a zero-write read-only file inspection on a pre-mutation BODY_IDENTITY_UNVERIFIED lock (retains the lock)")
     ap.add_argument("--require-bk4-identity", action="store_true",
                     help="experimental (default off): require unverified normal-mode 0x7A + service BK4 two-bank identity binding")
     ap.add_argument("--remove-library", metavar="SHA256", help="a libJit.so left on the camera's service partition that is none of this kit's: delete it first, "

@@ -384,18 +384,35 @@ class RC2BodyIdentitySafeguardsTests(unittest.TestCase):
                 P.recheck_pre_mutation_recovery(service_driver=sim_wrong_fw)
             self.assertTrue(lock_path.exists())
 
-            # Clean zero-write read-only check clears the lock
+            # Clean diagnostic read-only inspection retains the lock (never clears without continuity proof)
             sim_clean = R.make_sim(lib, files={"/version.txt": b"32014_05.2025101101\n"})
-            res = P.recheck_pre_mutation_recovery(service_driver=sim_clean)
-            self.assertTrue(res["cleared"])
-            self.assertEqual(res["status"], "CLEARED_READONLY")
-            self.assertEqual(res["build"], "32014_05.2025101101")
-            self.assertFalse(lock_path.exists())
+            with self.assertRaises(ct1.StopTest) as cm_recheck:
+                P.recheck_pre_mutation_recovery(service_driver=sim_clean)
+            self.assertIn("Recovery lock retained", str(cm_recheck.exception))
+            self.assertTrue(lock_path.exists())
             codes = [struct.unpack_from("<HH", body, 0)[1] for _pf, body in sim_clean.service_packets]
             self.assertEqual(codes.count(R.SET_FILE2), 0)
             self.assertEqual(codes.count(R.FILE_DELETE2), 0)
 
+            # Non-integer zero counts (None, False, "0") are rejected before USB
+            for bad_val in (None, False, "0"):
+                lock_path.unlink()
+                P.record_unresolved_recovery({
+                    "blocked": True,
+                    "status": "BODY_IDENTITY_UNVERIFIED",
+                    "stock_confirmed": False,
+                    "pre_mutation": True,
+                    "writes_sent": bad_val,
+                    "deletes_sent": 0,
+                    "reason": "bad count",
+                })
+                with self.assertRaises(ct1.StopTest) as cm_cnt:
+                    P.recheck_pre_mutation_recovery(service_driver=sim_clean)
+                self.assertIn("explicit integer", str(cm_cnt.exception))
+                self.assertTrue(lock_path.exists())
+
             # Non-pre-mutation BODY_IDENTITY_UNVERIFIED lock is refused by recheck
+            lock_path.unlink()
             P.record_unresolved_recovery({
                 "blocked": True,
                 "status": "BODY_IDENTITY_UNVERIFIED",
@@ -408,6 +425,26 @@ class RC2BodyIdentitySafeguardsTests(unittest.TestCase):
             with self.assertRaises(ct1.StopTest):
                 P.recheck_pre_mutation_recovery(service_driver=sim_clean)
             self.assertTrue(lock_path.exists())
+
+    def test_known_answer_enforces_exact_untrimmed_fixed_version_stamp(self):
+        P.install()
+        lib = P.library_file(19, "ogfile57_c2_v1").read_bytes()
+        for bad_raw in (b" 32014_05.2025101101\n", b"32014_05.2025101101\r\n", b"32014_05.2025101101 \n"):
+            sess, _sim, stopped = R.simulate(lib, lambda s, cam, _lib: P.known_answer(s, cam), files={"/version.txt": bad_raw})
+            self.assertIsNotNone(stopped, repr(bad_raw))
+            self.assertIn("raw stamp", stopped)
+            self.assertTrue(sess.results.get("known_answer_failed"))
+
+        # Mid-session raw stamp change (different length or build) is refused
+        sess = ct1.Session("fixed_stamp", write=False, test="CT6")
+        sim1 = R.make_sim(lib, files={"/version.txt": b"32014_05.2025101101\n"})
+        R.service_session(sess, sim1, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
+        self.assertEqual(sess.results["verified_service_version_raw_hex"], b"32014_05.2025101101\n".hex())
+        for changed in (b"32014_05.2025101101", b"32014_05.2025092301\n"):
+            sim2 = R.make_sim(lib, files={"/version.txt": changed})
+            with self.assertRaises(ct1.StopTest) as cm_chg:
+                R.service_session(sess, sim2, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
+            self.assertIn("changed mid-session", str(cm_chg.exception))
 
     def test_opt_in_bk4_refuses_post_switch_missing_model(self):
         import types
