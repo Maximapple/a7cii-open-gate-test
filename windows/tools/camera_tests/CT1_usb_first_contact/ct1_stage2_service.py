@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ct1_common as c
 import ct1_compare
+import ct1_body_identity
 
 SENSER_PIDS = (0x02A9, 0x0336)
 EXPECTED_MODEL = None
@@ -391,6 +392,8 @@ def live(session, probes):
 def connect(session, expected_model=None):
     """Find the camera, verify model & identity, switch to service mode if needed, verify pre/post physical identity, return the service driver."""
     want_model = expected_model if expected_model is not None else EXPECTED_MODEL
+    bk4_required = want_model == ct1_body_identity.MODEL and bool(ct1_body_identity.REQUIRE_INDEPENDENT_BK4_IDENTITY)
+    session._normal_body_identity = None
     c.use_pmca()
     c.print_pnp(session, "start")
     msc, senser = libusb_devices()
@@ -454,6 +457,7 @@ def connect(session, expected_model=None):
                 "serial_masked": pre_id.get("serial_masked"),
                 "usb_id": usb_id,
                 "service_body_bound": False,
+                "bk4_identity_required": bk4_required,
             }
             if not model_ok:
                 session.results["switch_identity"]["reason"] = model_reason
@@ -498,6 +502,19 @@ def connect(session, expected_model=None):
                     % (info.manufacturer, info.model, session.results["msc_usb_id"]))
         if not isSonyMscCamera(info):
             raise c.StopTest("the mass-storage device does not identify as a Sony camera")
+        if bk4_required:
+            try:
+                session._normal_body_identity = ct1_body_identity.normal_identity(inner, want_model)
+            except Exception:
+                session.results["switch_identity"]["reason"] = "normal_body_identity_unverified"
+                session.results["model_verification"]["matched"] = False
+                session.log("independent_body_identity_rejected", phase="normal")
+                raise SwitchIdentityRejected(
+                    "normal_body_identity_unverified",
+                    "Refused before switching: independent normal-mode body identity is unavailable.",
+                    pre_identity=pre_id,
+                ) from None
+            session.results["model_verification"]["normal_body_identity_verified"] = True
         session.results["switch_identity"]["switched"] = True
         phase_a(session, inner)
         session.say("Waiting for the camera to switch")
@@ -550,9 +567,13 @@ def connect(session, expected_model=None):
             _, post_model_reason, post_model_msg = verify_usb_model(post_id, want_model)
             # A known generic service label can accompany the already verified body.
             # A contradictory product descriptor invalidates the handoff evidence.
-            if post_model_reason == "model_mismatch" and (post_id.get("product") or "").strip().lower() != "sony usb device":
+            if (bk4_required and post_model_reason in ("missing_model", "unreadable_model")) or (
+                post_model_reason == "model_mismatch" and (post_id.get("product") or "").strip().lower() != "sony usb device"
+            ):
                 session.results["switch_identity"]["matched"] = False
                 session.results["switch_identity"]["reason"] = "post_switch_model_mismatch"
+                if bk4_required:
+                    session.results["independent_body_identity_failed"] = True
                 session.log("switch_identity_rejected", reason="post_switch_model_mismatch", pre=pre_id, post=post_id)
                 raise SwitchIdentityRejected(
                     "post_switch_model_mismatch",
@@ -560,9 +581,14 @@ def connect(session, expected_model=None):
                     pre_identity=pre_id,
                     post_identity=post_id,
                 )
-            session.results["model_verification"]["service_body_bound"] = True
-        session.log("switch_identity_bound", body_label=post_id["body_label"], serial_masked=post_id["serial_masked"])
-        session.say("Verified same physical camera across switch: %s (%s)" % (post_id["body_label"], post_id["serial_masked"]))
+            # When opt-in BK4 binding is active, wait for backup_identity() before marking service_body_bound.
+            session.results["model_verification"]["service_body_bound"] = not bk4_required
+        if bk4_required:
+            session.log("switch_usb_identity_matched")
+            session.say("USB identity matched; independent service backup identity is still required.")
+        else:
+            session.log("switch_identity_bound", body_label=post_id["body_label"], serial_masked=post_id["serial_masked"])
+            session.say("Verified same physical camera across switch: %s (%s)" % (post_id["body_label"], post_id["serial_masked"]))
     else:
         post_id = read_usb_identity(handle)
         if not post_id["readable"] or not post_id.get("serial_sha256"):
@@ -599,6 +625,7 @@ def connect(session, expected_model=None):
                 "body_label": post_id.get("body_label"),
                 "serial_masked": post_id.get("serial_masked"),
                 "usb_id": _format_usb_id(post_id),
+                "bk4_identity_required": bk4_required,
             }
             # A firmware label cannot stand in for an exact USB model on a direct attach.
             if not model_ok:
@@ -613,6 +640,16 @@ def connect(session, expected_model=None):
                     model_reason,
                     "Refused before opening service session (%s): %s. Nothing was written or deleted."
                     % (model_reason, model_msg),
+                    pre_identity=None,
+                    post_identity=post_id,
+                )
+            if bk4_required:
+                session.results["switch_identity"]["matched"] = False
+                session.results["switch_identity"]["reason"] = "normal_body_identity_required"
+                session.results["model_verification"]["matched"] = False
+                raise SwitchIdentityRejected(
+                    "normal_body_identity_required",
+                    "Refused direct service attach: start in normal USB mode for independent body verification.",
                     pre_identity=None,
                     post_identity=post_id,
                 )

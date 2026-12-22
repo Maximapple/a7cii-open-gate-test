@@ -476,9 +476,20 @@ def record_unresolved_recovery(post_check, folder=None):
         "original_body": post_check.get("original_body"),
         "stock_evidence": post_check.get("stock_evidence"),
         "stock_confirmed": False,
+        "pre_mutation": bool(post_check.get("pre_mutation")),
+        "writes_sent": post_check.get("writes_sent"),
+        "deletes_sent": post_check.get("deletes_sent"),
         "folder": folder,
         "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    previous = read_unresolved_recovery()
+    if previous and previous.get("status") in ("BODY_IDENTITY_UNVERIFIED", "CORRUPT_RECOVERY_STATE"):
+        payload["status"] = previous["status"]
+        payload["reason"] = previous.get("reason")
+        payload["original_body"] = previous.get("original_body")
+        payload["pre_mutation"] = bool(previous.get("pre_mutation"))
+        payload["writes_sent"] = previous.get("writes_sent")
+        payload["deletes_sent"] = previous.get("deletes_sent")
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf8")
     os.replace(tmp, path)
@@ -499,7 +510,9 @@ def read_unresolved_recovery():
             "reason": "unresolved_recovery.json is unreadable or malformed (%s: %s)" % (type(exc).__name__, exc),
             "stock_confirmed": False,
         }
-    if not isinstance(data, dict) or not data.get("blocked"):
+    if (not isinstance(data, dict) or data.get("blocked") is not True
+            or data.get("stock_confirmed") is not False
+            or not isinstance(data.get("status"), str) or not data["status"]):
         return {
             "blocked": True,
             "status": "CORRUPT_RECOVERY_STATE",
@@ -513,9 +526,113 @@ def clear_unresolved_recovery():
     """Remove host-side unresolved recovery lock after user acknowledges a camera cold boot."""
     path = recovery_lock_path()
     if path.exists():
+        lock = read_unresolved_recovery()
+        if lock and lock.get("status") in ("BODY_IDENTITY_UNVERIFIED", "CORRUPT_RECOVERY_STATE"):
+            if lock.get("status") == "BODY_IDENTITY_UNVERIFIED" and lock.get("pre_mutation") is True:
+                raise c.StopTest(
+                    "Pre-mutation identity recovery lock is unresolved. A cold-boot acknowledgement alone cannot "
+                    "clear this lock; re-run with --recheck-recovery to run a zero-write read-only check."
+                )
+            raise c.StopTest("Recovery evidence is unresolved. A cold-boot acknowledgement cannot clear this lock.")
         path.unlink()
         return True
     return False
+
+
+def recheck_pre_mutation_recovery(session=None, service_driver=None, list_devices=None, open_service=None, switch_to_service=None):
+    """Clear a pre-mutation BODY_IDENTITY_UNVERIFIED lock only after a zero-write read-only check passes."""
+    lock = read_unresolved_recovery()
+    if not lock:
+        return {"cleared": False, "reason": "no unresolved recovery lock present"}
+    if (lock.get("status") != "BODY_IDENTITY_UNVERIFIED"
+            or lock.get("pre_mutation") is not True
+            or (lock.get("writes_sent") or 0) != 0
+            or (lock.get("deletes_sent") or 0) != 0):
+        raise c.StopTest(
+            "Recovery lock (%s) is not eligible for --recheck-recovery (requires pre_mutation=True, "
+            "writes_sent=0, deletes_sent=0). Lock left intact." % lock.get("status", "UNKNOWN")
+        )
+    if session is None:
+        session = c.Session("recheck_recovery", write=False, test="CT6")
+
+    def _fail(msg):
+        raise c.StopTest("Read-only recovery recheck failed: %s. Lock left intact." % msg)
+
+    if service_driver is not None:
+        inner = service_driver
+    else:
+        import ct1_stage2_service as service
+        list_fn = list_devices or service.libusb_devices
+        try:
+            msc, senser = list_fn()
+        except Exception as exc:
+            _fail("failed to list USB devices (%s: %s)" % (type(exc).__name__, exc))
+        if len(senser) > 1 or len(msc) + len(senser) > 1:
+            _fail("ambiguous USB bus (%d Sony MSC, %d Sony service)" % (len(msc), len(senser)))
+        if len(msc) + len(senser) == 0:
+            _fail("camera not present on USB")
+        if senser:
+            if open_service is not None:
+                inner = open_service(senser[0])
+            else:
+                from pmca.usb.driver.generic import libusb
+                inner = libusb.VendorSpecificContext().openDevice(senser[0])
+        else:
+            if switch_to_service is not None:
+                inner = switch_to_service(session, msc[0])
+            else:
+                inner = service.connect(session, expected_model=MODEL)
+
+    verified = {"build": None}
+
+    def _inspect(camera):
+        want_di = (c.EXTRACTED / R.KNOWN_FILE).read_bytes()
+        there_di, data_di = R.read(camera, R.KNOWN_PATH)
+        if not there_di or data_di != want_di:
+            _fail("DeviceInfo.xml unreadable or mismatched")
+
+        there_vt, data_vt = R.read(camera, VERSION_PATH)
+        if not there_vt:
+            _fail("version.txt unreadable or missing")
+        build = data_vt.decode("ascii", "replace").strip()
+        if build not in EXPECTED_BUILDS:
+            _fail("version.txt %r is not an expected %s %s build" % (build, MODEL, FIRMWARE))
+        verified["build"] = build
+
+        there_lib, lib_bytes = R.read(camera, R.LIB_PATH)
+        if there_lib:
+            _fail("/tmp/jiritsu/libJit.so is present (%d bytes)" % len(lib_bytes))
+
+        there_busy, _busy_bytes = R.read(camera, R.BUSY_PATH)
+        if there_busy:
+            _fail("/tmp/jbusy is present")
+
+        there_res, res_bytes = R.read(camera, R.RESULT_PATH)
+        if there_res:
+            r_status, r_detail = _classify_readcheck_result(res_bytes)
+            if r_status != "STOCK_RO":
+                _fail("readcheck_result.txt is not clean (%s: %s)" % (r_status, r_detail))
+
+    try:
+        readonly_service_session(session, inner, _inspect)
+    except c.StopTest:
+        raise
+    except Exception as exc:
+        _fail("read-only service session failed (%s: %s)" % (type(exc).__name__, exc))
+
+    path = recovery_lock_path()
+    if path.exists():
+        path.unlink()
+    result = {
+        "cleared": True,
+        "status": "CLEARED_READONLY",
+        "build": verified["build"],
+        "helper_absent": True,
+        "busy_absent": True,
+        "result_ok": True,
+    }
+    session.log("pre_mutation_recovery_cleared", **result)
+    return result
 
 
 def _open_readonly_service_driver(session, pre_identity, list_devices=None, open_service=None, switch_to_service=None):

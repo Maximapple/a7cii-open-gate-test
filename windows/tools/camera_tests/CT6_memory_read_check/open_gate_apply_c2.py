@@ -400,8 +400,13 @@ def _require_recovery_clear():
     say()
     say("STOPPED before USB: unresolved recovery lock from an earlier run (%s: %s)."
         % (lock.get("status", "UNCERTAIN"), lock.get("reason", "recovery state unverified")))
-    say(COLD_BOOT)
-    say("After the camera cold boots, clear this host lock by re-running with --ack-cold-boot-recovery. Nothing was sent.")
+    if lock.get("status") == "BODY_IDENTITY_UNVERIFIED" and lock.get("pre_mutation") is True:
+        say("Re-run with --recheck-recovery to perform a zero-write read-only verification check before clearing this lock.")
+    elif lock.get("status") in ("BODY_IDENTITY_UNVERIFIED", "CORRUPT_RECOVERY_STATE"):
+        say("Verified recovery evidence (or repair of a corrupt lock file) is required before proceeding.")
+    else:
+        say(COLD_BOOT)
+        say("After the camera cold boots, clear this host lock by re-running with --ack-cold-boot-recovery. Nothing was sent.")
     raise SystemExit(1)
 
 
@@ -1058,11 +1063,33 @@ def main():
     if "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
         credit()
     if "--ack-cold-boot-recovery" in sys.argv[1:] and "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
-        if P.clear_unresolved_recovery():
+        try:
+            cleared = P.clear_unresolved_recovery()
+        except P.c.StopTest as exc:
+            say("STOPPED before USB: %s" % exc)
+            raise SystemExit(1) from None
+        if cleared:
             say("Cleared host unresolved-recovery lock after cold-boot acknowledgment.")
         else:
             say("No host unresolved-recovery lock present.")
         sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--ack-cold-boot-recovery"]
+    if "--recheck-recovery" in sys.argv[1:] and "--dry-run" not in sys.argv[1:] and "--selftest" not in sys.argv[1:]:
+        try:
+            res = P.recheck_pre_mutation_recovery()
+        except P.c.StopTest as exc:
+            say("STOPPED: %s" % exc)
+            raise SystemExit(1) from None
+        if res.get("cleared"):
+            say("Cleared pre-mutation recovery lock after zero-write read-only verification (build %s)." % res.get("build"))
+        else:
+            say("No eligible unresolved recovery lock present (%s)." % res.get("reason", "nothing to clear"))
+        sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--recheck-recovery"]
+        if len(sys.argv) == 1:
+            return
+    if "--require-bk4-identity" in sys.argv[1:]:
+        import ct1_body_identity
+        ct1_body_identity.REQUIRE_INDEPENDENT_BK4_IDENTITY = True
+        sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--require-bk4-identity"]
     if "--collect" in sys.argv[1:]:
         return collect_main(sys.argv[1:])
     if "--big6-only" in sys.argv[1:] or "--big6-putback" in sys.argv[1:]:
@@ -1146,7 +1173,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="show what each step would send, on a simulated camera; nothing is sent")
     ap.add_argument("--selftest", action="store_true", help="run each step's self-test on a simulated camera; nothing is sent")
     ap.add_argument("--ack-cold-boot-recovery", action="store_true",
-                    help="acknowledge a 10-second battery-out cold boot and clear any persisted unresolved-recovery lock")
+                    help="acknowledge a 10-second battery-out cold boot and clear an eligible recovery lock; pre-mutation identity locks require --recheck-recovery")
+    ap.add_argument("--recheck-recovery", action="store_true",
+                    help="run a zero-write read-only verification check to clear a pre-mutation BODY_IDENTITY_UNVERIFIED lock")
+    ap.add_argument("--require-bk4-identity", action="store_true",
+                    help="experimental (default off): require unverified normal-mode 0x7A + service BK4 two-bank identity binding")
     ap.add_argument("--remove-library", metavar="SHA256", help="a libJit.so left on the camera's service partition that is none of this kit's: delete it first, "
                                                                "only if its SHA-256 is this (a library of this kit is deleted without being named)")
     args = ap.parse_args()

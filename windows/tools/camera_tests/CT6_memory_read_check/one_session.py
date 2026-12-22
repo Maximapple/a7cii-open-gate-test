@@ -235,7 +235,7 @@ def simulate(plan, libs, ad, files=None, fault=None, judge=None, run_helper=None
         try:
             if run_helper is not None:
                 R.run_helper = run_helper
-            R.service_session(session, sim, lambda cam: body(session, cam, plan, libs, ad, sim=sim, judge=judge), libs[ad.key(plan[0])])
+            R.service_session(session, sim, lambda cam: body(session, cam, plan, libs, ad, sim=sim, judge=judge), libs[ad.key(plan[0])], synthetic=True)
         except c.StopTest as exc:
             stopped = str(exc)
         finally:
@@ -435,10 +435,16 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
         check_fn = getattr(R, "check_unresolved_recovery", None)
         lock = check_fn() if check_fn is not None else None
         if lock:
-            msg = "blocked before USB by unresolved recovery (%s: %s); cold boot camera (battery out 10s) and pass --ack-cold-boot-recovery" % (
+            msg = "blocked before USB by unresolved recovery (%s: %s)" % (
                 lock.get("status", "UNCERTAIN"),
                 lock.get("reason", "recovery state unverified"),
             )
+            if lock.get("status") == "BODY_IDENTITY_UNVERIFIED" and lock.get("pre_mutation") is True:
+                msg += "; pass --recheck-recovery for a zero-write read-only check"
+            elif lock.get("status") in ("BODY_IDENTITY_UNVERIFIED", "CORRUPT_RECOVERY_STATE"):
+                msg += "; inspect or replace the corrupt recovery lock before proceeding"
+            else:
+                msg += "; cold boot camera (battery out 10s) and pass --ack-cold-boot-recovery"
             session.results["unresolved_recovery_blocked"] = lock
             session.results["one_session_stop"] = msg
             session.log("unresolved_recovery_blocked", **lock)
@@ -455,10 +461,13 @@ def _live(plan, libs, ad, firmware, first_clear, connect, record, service,
                 }
                 sw = session.results.get("switch_identity") or {}
                 if sw.get("switched") is not False:
-                    pre_id = exc.pre_identity if exc.pre_identity is not None else sw.get("pre")
-                    rec_check = _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
-                    if rec_check is not None:
-                        exc.recovery_check = rec_check
+                    if session.results.get("independent_body_identity_failed"):
+                        R.record_identity_recovery_lock(session)
+                    else:
+                        pre_id = exc.pre_identity if exc.pre_identity is not None else sw.get("pre")
+                        rec_check = _run_post_rejection_check(session, R, ad, post_rejection_check, pre_id)
+                        if rec_check is not None:
+                            exc.recovery_check = rec_check
             raise
         except Exception as exc:
             if not _is_usb_or_timeout_error(exc):

@@ -74,7 +74,7 @@ def check_pmca():
 
 
 def use_pmca():
-    """Make the pmca package importable. Only pmca.usb.* is ever imported by CT1."""
+    """Make the verified PMCA USB and backup parser modules importable."""
     check_pmca()
     root = str(PMCA_ROOT)
     if root not in sys.path:
@@ -485,7 +485,7 @@ SENSER_PART_MAX = 0x100000
 USB_PACKET = 512
 
 
-def read_service_answer(driver, sequence, log=None):
+def read_service_answer(driver, sequence, log=None, max_bytes=None):
     """Read one service answer: (response code, data). Our own reader; it sends nothing.
 
     PMCA-RE's reader reads 512 bytes after every 0x8000 and throws them away. On Windows with
@@ -516,6 +516,10 @@ def read_service_answer(driver, sequence, log=None):
             raise StopTest("service answer has sequence %d, expected %d" % (seq, sequence))
         if total is None:
             total = size
+            if max_bytes is not None and total > max_bytes:
+                raise StopTest("service answer exceeds the permitted size")
+        elif size != total and max_bytes is not None:
+            raise StopTest("service answer size changed during the read")
         part = min(total - len(out), SENSER_PART_MAX)
         got = 0
         empty = 0
@@ -543,11 +547,12 @@ class ServiceGuard:
     read by read_service_answer above instead of PMCA-RE's reader.
     """
 
-    def __init__(self, senser_device, session, rules=None):
+    def __init__(self, senser_device, session, rules=None, max_answer_bytes=None):
         self.session = session
         self.rules = rules
         self._device = senser_device
         self._path_set = None
+        self.max_answer_bytes = max_answer_bytes
         senser_device.sendSenserPacket = self.send
 
     def _send(self, pFunc, data, _oData):
@@ -556,7 +561,7 @@ class ServiceGuard:
             raise GuardRefusal("a %d-byte service packet: CT1 sends only small requests" % len(data))
         header = struct.pack(SENSER_HEADER, len(data), pFunc, device._sequence, 0, 0, 0, 0)
         device.driver.write(header + bytes(data))
-        response, out = read_service_answer(device.driver, device._sequence, self.session.log)
+        response, out = read_service_answer(device.driver, device._sequence, self.session.log, self.max_answer_bytes)
         device._sequence += 1
         return response, out
 
@@ -593,6 +598,7 @@ class GuardedDriver:
         self._inner = inner
         self._session = session
         self._label = label
+        self.redact_reads = False
 
     def getId(self):
         return self._inner.getId()
@@ -604,7 +610,10 @@ class GuardedDriver:
         if ep != 0:
             raise GuardRefusal("read on endpoint index %d (the terminal channel) is not used in CT1" % ep)
         data = self._inner.read(length, ep, timeout)
-        self._session.log("usb_in", dev=self._label, asked=length, bytes=len(data), head=bytes(data[:12]).hex())
+        if self.redact_reads:
+            self._session.log("usb_in", dev=self._label, asked=length, bytes=len(data))
+        else:
+            self._session.log("usb_in", dev=self._label, asked=length, bytes=len(data), head=bytes(data[:12]).hex())
         return data
 
     def write(self, data, ep=0):

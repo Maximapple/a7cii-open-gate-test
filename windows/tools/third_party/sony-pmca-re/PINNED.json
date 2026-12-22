@@ -17,7 +17,8 @@
   "pmca/usb/driver/windows/wpd.py": "c94aaf7aed158729581c2365052ab15d1c5855ce815ad1955a22e0dce36ee801",
   "pmca/usb/sony.py": "4ac3abcd796f5ca6bcf18179065bddef1cc0e2d7201fc6a458fc6c53bdaf541c",
   "pmca/util/__init__.py": "26b5d9bfb2155197edb949ec25f39fc62a87c6318f6a0057ad159331480ca493",
-  "pmca/util/http.py": "e4a2ea7f6b2aba30213f9b80292a65c99a0c9558a48a86923a60d9bfea7bc6da"
+  "pmca/util/http.py": "e4a2ea7f6b2aba30213f9b80292a65c99a0c9558a48a86923a60d9bfea7bc6da",
+  "pmca/backup/__init__.py": "ea09b9650ecd306e5dd4a6c7f1b57dd4b5763c0aa2e5d8509a364bdf7deeba61"
  },
  "source": "https://github.com/ma1co/Sony-PMCA-RE"
 }

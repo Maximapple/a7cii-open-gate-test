@@ -890,7 +890,69 @@ class Guard(c.ServiceGuard):
         return super().send(pFunc, data, oData)
 
 
-def service_session(session, inner, body, lib):
+def record_identity_recovery_lock(session):
+    switch = session.results.get("switch_identity") or {}
+    verdict = {
+        "blocked": True,
+        "status": "BODY_IDENTITY_UNVERIFIED",
+        "stock_confirmed": False,
+        "pre_mutation": True,
+        "writes_sent": 0,
+        "deletes_sent": 0,
+        "reason": "independent body identity could not be established",
+        "original_body": (switch.get("pre") or {}).get("body_label"),
+    }
+    record = globals().get("record_unresolved_recovery")
+    if record is not None:
+        record(verdict, folder=str(session.dir) if session.dir else None)
+    session.results["post_rejection_check"] = verdict
+
+
+def verify_independent_body_identity(session, driver, device, camera):
+    """Check the same authenticated service session before any mutable guard exists."""
+    import ct1_body_identity
+    import ct1_stage2_service as service
+    model = session.results.get("model_verification") or {}
+    switch = session.results.get("switch_identity") or {}
+    try:
+        if not (service.EXPECTED_MODEL in (None, ct1_body_identity.MODEL)
+                and model.get("matched") is True
+                and switch.get("switched") is True and switch.get("matched") is True
+                and model.get("normal_body_identity_verified") is True
+                and model.get("expected_model") == ct1_body_identity.MODEL):
+            raise ct1_body_identity.IdentityError("normal USB identity was not established")
+        expected = getattr(session, "_normal_body_identity", None)
+        if type(expected) is not bytes or len(expected) != 32:
+            raise ct1_body_identity.IdentityError("normal-mode body identity is unavailable")
+        backup_rules = {key: rule for key, rule in c._SERVICE_RULES.items()
+                        if rule[0] == "BACKUP_READ_FROM_MEMORY"}
+        if len(backup_rules) != 1:
+            raise ct1_body_identity.IdentityError("settings backup read is not uniquely permitted")
+        c.ServiceGuard(device, session, backup_rules, max_answer_bytes=ct1_body_identity.MAX_BACKUP_BYTES)
+        driver.redact_reads = True
+        ct1_body_identity.require_service_identity(expected, camera.getBackupPresetData(True))
+    except Exception:
+        model["matched"] = False
+        model["service_body_bound"] = False
+        switch["matched"] = False
+        switch["reason"] = "independent_body_identity_unverified"
+        session.results["independent_body_identity_failed"] = True
+        session.log("independent_body_identity_rejected", phase="service")
+        record_identity_recovery_lock(session)
+        raise service.SwitchIdentityRejected(
+            "independent_body_identity_unverified",
+            "Refused before staging, applying or cleanup: service body identity could not be established.",
+            pre_identity=switch.get("pre"), post_identity=switch.get("post"),
+        ) from None
+    finally:
+        driver.redact_reads = False
+        session._normal_body_identity = None
+    model["service_body_bound"] = True
+    model["independent_body_identity_verified"] = True
+    session.log("independent_body_identity_verified")
+
+
+def service_session(session, inner, body, lib, *, synthetic=False):
     """As CT1's service_session, with this test's guard. The stop request is always sent."""
     from pmca.usb.sony import SonySenserAuthDevice, SonySenserCamera, SonySenserDevice
     driver = c.GuardedDriver(inner, session, "senser")
@@ -901,13 +963,27 @@ def service_session(session, inner, body, lib):
     try:
         auth.authenticate()
         device = SonySenserDevice(driver)
-        guard = Guard(device, session, rules(lib), lib)
         camera = SonySenserCamera(device)
+        import ct1_body_identity
+        import ct1_stage2_service as service
+        model = session.results.get("model_verification") or {}
+        bound = hasattr(session, "_normal_body_identity")
+        bk4_active = bool(ct1_body_identity.REQUIRE_INDEPENDENT_BK4_IDENTITY) or (
+            getattr(session, "_normal_body_identity", None) is not None
+        )
+        if (bk4_active and (not synthetic or bound or model) and
+                (service.EXPECTED_MODEL == ct1_body_identity.MODEL
+                 or model.get("expected_model") == ct1_body_identity.MODEL
+                 or getattr(session, "_normal_body_identity", None) is not None)):
+            verify_independent_body_identity(session, driver, device, camera)
+        guard = Guard(device, session, rules(lib), lib)
         try:
             body(camera)
         finally:
             release_service_partition(session, camera, guard)
     finally:
+        if hasattr(session, "_normal_body_identity"):
+            session._normal_body_identity = None
         auth.stop()
         session.say("Stop request sent")
 
@@ -2240,7 +2316,7 @@ def simulate(lib, body, files=None, fault=None):
     stopped = None
     with contextlib.redirect_stdout(io.StringIO()):
         try:
-            service_session(session, sim, lambda cam: body(session, cam, lib), lib)
+            service_session(session, sim, lambda cam: body(session, cam, lib), lib, synthetic=True)
         except c.StopTest as exc:
             stopped = str(exc)
     return session, sim, stopped
@@ -2673,7 +2749,27 @@ def main():
     run_name = "level%d_run" % LEVEL + ("" if DESIGN == "og4k_data_v1" else "_" + DESIGN)
     with c.Session("clear_result" if (args.clear_result and args.clear_only) else "remove_only" if args.remove_only else run_name, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=args.firmware_shown, level=LEVEL, design=DESIGN)
-        inner = service.connect(session)
+        check_lock = globals().get("check_unresolved_recovery")
+        if check_lock is not None and check_lock():
+            raise c.StopTest("blocked before USB by unresolved recovery")
+        try:
+            inner = service.connect(session)
+        except service.SwitchIdentityRejected as exc:
+            switch = session.results.get("switch_identity") or {}
+            record = globals().get("record_unresolved_recovery")
+            if session.results.get("independent_body_identity_failed") and switch.get("switched") is True:
+                record_identity_recovery_lock(session)
+            elif record is not None and switch.get("switched") is True:
+                verdict = {
+                    "blocked": True,
+                    "status": "UNCERTAIN",
+                    "stock_confirmed": False,
+                    "reason": "USB handoff identity could not be established",
+                    "original_body": (exc.pre_identity or {}).get("body_label"),
+                }
+                record(verdict, folder=str(session.dir) if session.dir else None)
+                session.results["post_rejection_check"] = verdict
+            raise
         try:
             service_session(session, inner, lambda cam: body(session, cam, lib), lib)
         finally:

@@ -1453,11 +1453,20 @@ class A7CIIUmsServiceSwitchSafeguardTests(unittest.TestCase):
                     self.assertEqual(usb_calls["wait"], 0)
                     self.assertEqual(usb_calls["connect"], 0)
 
-                    # Clearing via --ack-cold-boot-recovery removes lock cleanly
+                    # Corrupt lock must NOT be cleared by --ack-cold-boot-recovery alone
                     orig_argv = list(sys.argv)
                     try:
-                        self.assertIsNotNone(P.read_unresolved_recovery())
+                        self.assertEqual(P.read_unresolved_recovery()["status"], "CORRUPT_RECOVERY_STATE")
                         sys.argv = ["open_gate_apply_c2.py", "--ack-cold-boot-recovery", "--putback"]
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            with self.assertRaises(SystemExit) as cm_corrupt:
+                                app.main()
+                        self.assertEqual(cm_corrupt.exception.code, 1)
+                        self.assertEqual(P.read_unresolved_recovery()["status"], "CORRUPT_RECOVERY_STATE")
+
+                        # Restoring a valid UNCERTAIN lock: --ack-cold-boot-recovery clears it cleanly
+                        lock_path.write_text(json.dumps(lock_data), encoding="utf8")
+                        self.assertEqual(P.read_unresolved_recovery()["status"], "UNCERTAIN")
                         app.wait_for_drive = lambda first=True: False
                         import builtins
                         orig_bi_input = builtins.input
