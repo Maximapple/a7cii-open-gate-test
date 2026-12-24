@@ -33,8 +33,8 @@ def _dt_needed(so_bytes: bytes) -> int:
 class Wave26BC2Tests(unittest.TestCase):
     def test_og_rt300_pinned_clean_and_wired(self):
         entries = [
-            (16, "libJit_c2_level16_og_rt300_c2_v1.so", "9e53fdf5eafe017add48ec7d816c97c20798d816328e51ca9f6e44cd4bb254ee"),
-            (17, "libJit_c2_level17_og_rt300_c2_v1.so", "c873418b026cd59ea345875422eb41c9b6313dde357077fefdc2a8be4f4100e8"),
+            (16, "libJit_c2_level16_og_rt300_c2_v1.so", "dc1f65680781ab9791f8910c7bc847a6b7261e2d73185d30746250d7caa33e93"),
+            (17, "libJit_c2_level17_og_rt300_c2_v1.so", "91dbe9b943a6483edf93a7074d43dbedf9fa4dc28085cb2aa0c1ec3a22f2094e"),
         ]
         for lvl, fn, want_sha in entries:
             b = (CT6 / "helper_c2" / fn).read_bytes()

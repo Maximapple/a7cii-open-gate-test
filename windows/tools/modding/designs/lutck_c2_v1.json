@@ -43,14 +43,14 @@
   ],
   "libs": {
     "apply": {
-      "file": "libJit_c2_lutck_apply.so",
-      "bytes": 5912,
-      "sha256": "06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a"
+      "file": "libJit_c2_level16_lutck_c2_v1.so",
+      "bytes": 9976,
+      "sha256": "f4c81f5e4b7fc0a53a0b074d560e79d4e97e09e3db9f0a0b917dfa523bd82c70"
     },
     "putback": {
-      "file": "libJit_c2_lutck_putback.so",
-      "bytes": 5888,
-      "sha256": "ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90"
+      "file": "libJit_c2_level17_lutck_c2_v1.so",
+      "bytes": 9888,
+      "sha256": "189f390726d46db3ccc62b53adbbe272a7c30c4af7144539804ad96d5ba8da6f"
     }
   },
   "sites": [

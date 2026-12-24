@@ -354,15 +354,68 @@ def wait_for_drive(first, timeout=600):
 
 
 def last_result_sha():
-    if not PRIVATE.is_dir():
-        return None
-    for folder in sorted((p for p in PRIVATE.iterdir() if p.is_dir() and p.name.startswith("CT6_")), reverse=True):
+    # A prior folder cannot prove ownership by this body, build and session.
+    # Retain old results until an independent recovery review can bind them.
+    return None
+
+
+def _cycle_ct6_applied(ct6):
+    if not isinstance(ct6, dict):
+        return False
+    if (ct6.get("library_on_camera_after") is not False
+            or "confirm_error" in ct6 or "remove_error" in ct6):
+        return False
+    res = ct6.get("result")
+    if not isinstance(res, dict) or res.get("complete") is not True:
+        return False
+    lv = res.get("level1920")
+    if not isinstance(lv, dict):
+        return False
+    return (lv.get("verb") == "apply"
+            and lv.get("design") == "lcdcycle_c2_v1"
+            and lv.get("done") is True
+            and not lv.get("undo_incomplete")
+            and not lv.get("nothing_to_do"))
+
+
+def has_completed_cycle_apply(private_dir=None):
+    """True only if a completed manifest records an actual CYCLE (lcdcycle_c2_v1) apply on ILCE-7CM2 2.01."""
+    base = Path(private_dir) if private_dir is not None else PRIVATE
+    if not base.is_dir():
+        return False
+    for folder in sorted((p for p in base.iterdir() if p.is_dir() and p.name.startswith("CT6_")), reverse=True):
         try:
             man = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
-            return man["results"]["ct6"]["result"]["sha256"]
+            if not isinstance(man, dict) or man.get("status") != "completed":
+                continue
+            results = man.get("results")
+            if not isinstance(results, dict):
+                continue
+            if results.get("firmware_shown_on_camera") != FIRMWARE:
+                continue
+            res_model = results.get("model")
+            vsm = results.get("verified_service_model")
+            vsm_model = vsm.get("model") if isinstance(vsm, dict) else None
+            if res_model is not None and res_model != P.MODEL:
+                continue
+            if vsm is not None and vsm_model != P.MODEL:
+                continue
+            if res_model != P.MODEL and vsm_model != P.MODEL:
+                continue
+            one = results.get("one_session")
+            if isinstance(one, dict) and isinstance(one.get("steps"), list):
+                for entry in one["steps"]:
+                    if (isinstance(entry, dict)
+                            and entry.get("step") == "lcdcycle_c2_v1"
+                            and entry.get("ok") is True
+                            and _cycle_ct6_applied(entry.get("ct6"))):
+                        return True
+            if results.get("level") == 19 and results.get("design") == "lcdcycle_c2_v1":
+                if _cycle_ct6_applied(results.get("ct6")):
+                    return True
         except (OSError, KeyError, TypeError, ValueError):
             continue
-    return None
+    return False
 
 
 def outcome(folder, facts_key):
@@ -375,6 +428,9 @@ def outcome(folder, facts_key):
         if why:
             return False, "the run stopped before the step began (%s)" % why, None
         return False, "the session's record could not be read (%s)" % e, None
+    if (not isinstance(ct6, dict) or ct6.get("library_on_camera_after") is not False
+            or "confirm_error" in ct6 or "remove_error" in ct6):
+        return False, "helper cleanup was not confirmed", None
     res = ct6.get("result") or {}
     f = res.get(facts_key) or {}
     sha = res.get("sha256")
@@ -462,6 +518,7 @@ def one_session_apply(steps, shown, family, clear):
         raise SystemExit(1)
     c, R, osn = one_session_modules()
     ad = osn.DesignAdapter(R, c, name="one_session_%dsteps" % len(steps))
+    ad.require_confirmed_cleanup = True
     libs = osn.libraries(steps, ad)
     say()
     say("All %d steps in ONE USB connection (no replug). Each library is the pinned one; the session stops at the first step that is" % len(steps))
@@ -520,6 +577,7 @@ def offline(mode, steps, one=True):
     if one:                                              # the live apply's way: the whole plan in ONE session on the simulated camera
         c, R, osn = one_session_modules()
         ad = osn.DesignAdapter(R, c)
+        ad.require_confirmed_cleanup = True
         libs = osn.libraries(steps, ad)
         good, bad = osn.selftest(steps, libs, ad)
         for line in good:
@@ -1200,7 +1258,8 @@ def main():
         raise SystemExit("This kit has no C2 preview-cycle step. Nothing was sent.")
     if args.no_lcd32:
         steps = [x for x in steps if x not in (LCD_32, CYCLE)]
-    if not (args.cycle or (args.putback and not args.no_cycle)):         # 2026-11-29: the C2 cycle is an option (reported not working)
+    include_cycle = args.cycle or (args.putback and not args.no_cycle and has_completed_cycle_apply())
+    if not include_cycle:         # 2026-11-29: the C2 cycle is an option (reported not working); default --putback gates on completed apply
         steps = [x for x in steps if x != CYCLE]
     if args.no_meta:
         steps = [{ENC_HS_S_META: ENC_HS_S, ENC_57_META: ENC_57_300, ENC_69_V4: ENC_69}.get(x, x) for x in steps]

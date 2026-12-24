@@ -13,6 +13,10 @@
 #define BODY_TAG "app"
 #endif
 
+#ifndef TARGET_LIB
+#define TARGET_LIB "/appFw.so"
+#endif
+
 #ifndef LEVEL
 #error "Build with -DLEVEL=..."
 #endif
@@ -166,7 +170,7 @@ static u64 find_appfw_base(void)
         (void)parse_hex(&q);
         if (*q != ' ') continue;
         ++q;
-        if (q[0] == 'r' && q[2] == 'x' && ends_with(line, n, "/appFw.so")) {
+        if (q[0] == 'r' && q[2] == 'x' && ends_with(line, n, TARGET_LIB)) {
             while (*q && *q != ' ' && *q != '\n') ++q;
             while (*q == ' ') ++q;
             if (parse_hex(&q) == 0) {
@@ -196,7 +200,7 @@ static int range_mapped(u64 va, u32 len, int want_rw)
             if (*q != ' ') continue;
             ++q;
             if (cur < lo || cur >= hi) continue;
-            int own = ends_with(line, n, "/appFw.so");
+            int own = ends_with(line, n, TARGET_LIB);
             int anon = 1;
             for (u64 k = 0; k < n; ++k) {
                 if (line[k] == '/' || line[k] == '[') anon = 0;
@@ -273,10 +277,10 @@ static void run_step(void)
 
     u64 base = find_appfw_base();
     if (!base) {
-        text(&o, "!! appFw.so RX base not found or ambiguous; nothing is written\nNOT DONE: base unavailable\n");
+        text(&o, "!! " TARGET_LIB " RX base not found or ambiguous; nothing is written\nNOT DONE: base unavailable\n");
         goto out;
     }
-    text(&o, "appFw base ");
+    text(&o, TARGET_LIB " base ");
     hex64(&o, base);
     text(&o, "\n");
 

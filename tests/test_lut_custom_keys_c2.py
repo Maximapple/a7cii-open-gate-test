@@ -7,7 +7,7 @@ import c2_level_run as R
 import open_gate_apply_c2 as A
 class LutCustomKeysTests(unittest.TestCase):
     def test_libs_pinned_size_arch_dt_needed_and_clean(self):
-        entries = [('libJit_c2_level16_lutck_c2_v1.so', '06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a', 'lutck_c2_v1'), ('libJit_c2_level17_lutck_c2_v1.so', 'ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90', 'lutck_c2_v1')]
+        entries = [('libJit_c2_level16_lutck_c2_v1.so', 'f4c81f5e4b7fc0a53a0b074d560e79d4e97e09e3db9f0a0b917dfa523bd82c70', 'lutck_c2_v1'), ('libJit_c2_level17_lutck_c2_v1.so', '189f390726d46db3ccc62b53adbbe272a7c30c4af7144539804ad96d5ba8da6f', 'lutck_c2_v1')]
         for fn, want_sha, design in entries:
             p = CT6 / 'helper_c2' / fn
             self.assertTrue(p.is_file(), str(p))
@@ -33,7 +33,7 @@ class LutCustomKeysTests(unittest.TestCase):
             self.assertTrue(d['still_flags_zero'])
             self.assertIn('OFFLINE-EMULATED ONLY', d['status'])
     def test_pins_and_step(self):
-        self.assertEqual(R.PINS[(16, 'lutck_c2_v1')], '06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a')
-        self.assertEqual(R.PINS[(17, 'lutck_c2_v1')], 'ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90')
+        self.assertEqual(R.PINS[(16, 'lutck_c2_v1')], 'f4c81f5e4b7fc0a53a0b074d560e79d4e97e09e3db9f0a0b917dfa523bd82c70')
+        self.assertEqual(R.PINS[(17, 'lutck_c2_v1')], '189f390726d46db3ccc62b53adbbe272a7c30c4af7144539804ad96d5ba8da6f')
         self.assertEqual(A.LUTCK[1], 'lutck_c2_v1')
 if __name__ == '__main__': unittest.main()

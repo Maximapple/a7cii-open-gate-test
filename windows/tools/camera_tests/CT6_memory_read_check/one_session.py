@@ -182,9 +182,16 @@ def body(session, camera, plan, libs, ad, sim=None, first_clear=None, judge=None
         finally:
             ct6 = ss.results.get("ct6", {})
             entry["ct6"] = ct6
-            if ct6.get("result"):
+            clean = (isinstance(ct6, dict) and ct6.get("library_on_camera_after") is False
+                     and "confirm_error" not in ct6 and "remove_error" not in ct6)
+            blocked = getattr(ad, "require_confirmed_cleanup", False) and not clean
+            if not blocked and ct6.get("result"):
                 session.results["ct6"] = ct6               # the newest result left on the RAM disk: the next normal run deletes it by this SHA
                 session.results["which"] = k
+        if blocked:
+            rec["stopped_at"] = n
+            entry["text"] = "helper cleanup was not confirmed"
+            raise c.StopTest("step %d (%s): %s" % (n, k, entry["text"]))
         facts = ct6.get("result")
         if not facts:
             rec["stopped_at"] = n

@@ -435,16 +435,21 @@ class RC2BodyIdentitySafeguardsTests(unittest.TestCase):
             self.assertIn("raw stamp", stopped)
             self.assertTrue(sess.results.get("known_answer_failed"))
 
-        # Mid-session raw stamp change (different length or build) is refused
-        sess = ct1.Session("fixed_stamp", write=False, test="CT6")
-        sim1 = R.make_sim(lib, files={"/version.txt": b"32014_05.2025101101\n"})
-        R.service_session(sess, sim1, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
-        self.assertEqual(sess.results["verified_service_version_raw_hex"], b"32014_05.2025101101\n".hex())
+        # Mid-session raw stamp change (different length or build) is refused and latches the session
         for changed in (b"32014_05.2025101101", b"32014_05.2025092301\n"):
+            sess = ct1.Session("fixed_stamp", write=False, test="CT6")
+            sim1 = R.make_sim(lib, files={"/version.txt": b"32014_05.2025101101\n"})
+            R.service_session(sess, sim1, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
+            self.assertEqual(sess.results["verified_service_version_raw_hex"], b"32014_05.2025101101\n".hex())
             sim2 = R.make_sim(lib, files={"/version.txt": changed})
             with self.assertRaises(ct1.StopTest) as cm_chg:
                 R.service_session(sess, sim2, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
             self.assertIn("changed mid-session", str(cm_chg.exception))
+            self.assertTrue(sess.results.get("known_answer_failed"))
+            sim3 = R.make_sim(lib, files={"/version.txt": b"32014_05.2025101101\n"})
+            with self.assertRaises(ct1.StopTest) as cm_latch:
+                R.service_session(sess, sim3, lambda cam: P.known_answer(sess, cam), lib, synthetic=True)
+            self.assertIn("prior identity check failed", str(cm_latch.exception))
 
     def test_opt_in_bk4_refuses_post_switch_missing_model(self):
         import types

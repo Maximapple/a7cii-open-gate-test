@@ -33,10 +33,10 @@ def _dt_needed(so_bytes: bytes) -> int:
 class Wave28FC2Tests(unittest.TestCase):
     def test_hfr_fallback_pinned_clean_and_wired(self):
         entries = [
-            (16, "hfr_cp_c2_v1", "libJit_c2_level16_hfr_cp_c2_v1.so", "068c9f71e6bf021728289dc906169aed5ad215ae41ef65f1c8c93f76d42e557d", 1),
-            (17, "hfr_cp_c2_v1", "libJit_c2_level17_hfr_cp_c2_v1.so", "0b07897cf5a70d0db0aa005cb448a8db6ddac12562f48ea3938bce6ebf1380b0", 1),
-            (16, "hfr_mpr_c2_v1", "libJit_c2_level16_hfr_mpr_c2_v1.so", "3b6b936fd83f6467bdeb8a2c5a2ebe97900e53d93b12fed499e5bb54528a36e6", 0),
-            (17, "hfr_mpr_c2_v1", "libJit_c2_level17_hfr_mpr_c2_v1.so", "7d112e6958a383aca2064b3f0d433671e8b0e0b49be32bd90462ade443e29d27", 0),
+            (16, "hfr_cp_c2_v1", "libJit_c2_level16_hfr_cp_c2_v1.so", "24125aa9a84864e7546a94b4795b28625bc564330544d726f9af6d530754b27a", 1),
+            (17, "hfr_cp_c2_v1", "libJit_c2_level17_hfr_cp_c2_v1.so", "0d1ddeb30b5dd8aa4d46f83d92d3d88571e48d7a7273908885c180d0c27b660f", 1),
+            (16, "hfr_mpr_c2_v1", "libJit_c2_level16_hfr_mpr_c2_v1.so", "7db8b0af1e31a9ea04c6ea282f15bba2b1bd7703ea1f7cc8b20422db73c0d1b2", 0),
+            (17, "hfr_mpr_c2_v1", "libJit_c2_level17_hfr_mpr_c2_v1.so", "bae706ad8ff83dd13cd7d1060ff63581b87aeab131fec0e71992716b10cf4e07", 0),
         ]
         for lvl, design, fn, want_sha, want_needed in entries:
             b = (CT6 / "helper_c2" / fn).read_bytes()

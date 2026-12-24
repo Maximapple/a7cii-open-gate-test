@@ -184,25 +184,25 @@ PINS.update({
     (17, "awbprio88_c2_v1"): "89e8a64c374ebb43445a941398d63ff5c5d1264122601a8522f345fec7450ad3",
     (16, "lensaf_c2_v1"): "018e68a5d39d02199392f551555aec53b85f35d357be1fa9e057a151254483ba",
     (17, "lensaf_c2_v1"): "91b957bd8b30963e213b7d1b81d428073bddb1af93dc6b2ba0374039e8ff5855",
-    (16, "lutck_c2_v1"): "06aa80daf2f6b679e974478742675cdc1ee9c46634327596f53d175926549b8a",
-    (17, "lutck_c2_v1"): "ffbe057e51629df80ceb5106d74e6509ce0918d6e947065f72b4350a3c910d90",
-    (16, "histlvl_c2_v1"): "77f568622827924bf23656cdad03e38c822dd2b9d9558ab7606ddacf30881b95",
-    (17, "histlvl_c2_v1"): "e62a7cbaf30799de02c216f6e8e7f0075b7e8ce4d0a074e594b9290ef17f640c",
+    (16, "lutck_c2_v1"): "f4c81f5e4b7fc0a53a0b074d560e79d4e97e09e3db9f0a0b917dfa523bd82c70",
+    (17, "lutck_c2_v1"): "189f390726d46db3ccc62b53adbbe272a7c30c4af7144539804ad96d5ba8da6f",
+    (16, "histlvl_c2_v1"): "509485f2a31325b58c5f4afc15fbd94c773a36195399478e74da1a6585a01613",
+    (17, "histlvl_c2_v1"): "0bcf040563690574256df66fa43da46bebaac44997468e9f9035d414ff39cad2",
     (16, "lcddcal_c2_v1"): "1039dae03e73997b348ab6c51fd6f15a1a43f823ad2b22acfbc4c2f93653e8c6",
     (17, "lcddcal_c2_v1"): "a4e6252e1fdbff60cdac7ca52c2b0a7161d39b40da395860bedef5dbe0c3ff04",
-    (16, "vertdisp_c2_v1"): "9c950ae2b06930ec836faf65c3d705211e2fb37a7cdcdb00ac7201e4895d166a",
-    (17, "vertdisp_c2_v1"): "85bd7a9f5d31114954f1635a9376fd479bf655e3758cdbc6a277461fc31a1295",
+    (16, "vertdisp_c2_v1"): "d9fe9c0da9596d73d36214475677fad0f547ff9b571774846036c65aac90ad51",
+    (17, "vertdisp_c2_v1"): "e5fa780dad887e6c3850cff31886f133f7150504d47fc9870b11a210207a7b44",
     (16, "dsqprot_c2_v1"): "8a21c23ad34bf43774de59ee88c08ac4bc8d0adc186ae63a6d0784840721b60b",
     (17, "dsqprot_c2_v1"): "f37d31fc3e719456e7202f22f8a7777ace550b9ad74b1fb440a224ba0ca63daa",
     (16, "vnroff_c2_v1"): "24381c635ff506d4e5c037dada63302ef43861bce69ec3777693e40eba2b153b",
     (17, "vnroff_c2_v1"): "320d4a6ec99bf277cea602960f73e3e707750d2a307b0cb303e702d015ff78dc",
-    (16, "og_rt300_c2_v1"): "9e53fdf5eafe017add48ec7d816c97c20798d816328e51ca9f6e44cd4bb254ee",
-    (17, "og_rt300_c2_v1"): "c873418b026cd59ea345875422eb41c9b6313dde357077fefdc2a8be4f4100e8",
+    (16, "og_rt300_c2_v1"): "dc1f65680781ab9791f8910c7bc847a6b7261e2d73185d30746250d7caa33e93",
+    (17, "og_rt300_c2_v1"): "91dbe9b943a6483edf93a7074d43dbedf9fa4dc28085cb2aa0c1ec3a22f2094e",
     # Wave 28C: hfr-fallback (CP cave 0xc2f8c0 210/288 B + libmpr.so cave 0x6e2e0 400/400 B, DT_NEEDED=[]; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY).
-    (16, "hfr_cp_c2_v1"): "068c9f71e6bf021728289dc906169aed5ad215ae41ef65f1c8c93f76d42e557d",
-    (17, "hfr_cp_c2_v1"): "0b07897cf5a70d0db0aa005cb448a8db6ddac12562f48ea3938bce6ebf1380b0",
-    (16, "hfr_mpr_c2_v1"): "3b6b936fd83f6467bdeb8a2c5a2ebe97900e53d93b12fed499e5bb54528a36e6",
-    (17, "hfr_mpr_c2_v1"): "7d112e6958a383aca2064b3f0d433671e8b0e0b49be32bd90462ade443e29d27",
+    (16, "hfr_cp_c2_v1"): "24125aa9a84864e7546a94b4795b28625bc564330544d726f9af6d530754b27a",
+    (17, "hfr_cp_c2_v1"): "0d1ddeb30b5dd8aa4d46f83d92d3d88571e48d7a7273908885c180d0c27b660f",
+    (16, "hfr_mpr_c2_v1"): "7db8b0af1e31a9ea04c6ea282f15bba2b1bd7703ea1f7cc8b20422db73c0d1b2",
+    (17, "hfr_mpr_c2_v1"): "bae706ad8ff83dd13cd7d1060ff63581b87aeab131fec0e71992716b10cf4e07",
 })
 
 # shutterangle3_c2_v1 (contrib/a7cii/shutter3): lock-free dual-plane 180-deg shutter-angle OSD + unified set_shut_seq hook
@@ -337,26 +337,20 @@ _make_sim = None
 def known_answer(session, camera):
     """Verify DeviceInfo.xml first, then require ../../version.txt to match an ILCE-7CM2 2.01 build before any write or deletion."""
     root_results = getattr(session, "parent", session).results
+    if root_results.get("known_answer_failed", False) is not False:
+        raise c.StopTest("A prior identity check failed in this session")
     root_results["known_answer_failed"] = True
+    root_results.pop("verified_service_model", None)
     _known_answer(session, camera)
-    there, data = R.read(camera, VERSION_PATH)
-    if not there:
-        raise c.StopTest(
-            "version.txt could not be read (the camera returned no file); "
-            "cannot verify %s %s build (%s). Nothing else is sent"
-            % (MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
-        )
-    if data not in EXPECTED_VERSION_RAW:
-        raise c.StopTest(
-            "version.txt raw stamp is %r, expected exact %s %s (%s); "
-            "wrong camera model, unsupported firmware build, or unexpected formatting. Nothing else is sent"
-            % (data, MODEL, FIRMWARE, " or ".join(EXPECTED_BUILDS))
-        )
-    build = data.decode("ascii").strip()
-    raw_hex = data.hex()
-    prev_raw = root_results.get("verified_service_version_raw_hex")
-    if prev_raw is not None and prev_raw != raw_hex:
-        raise c.StopTest("version.txt raw stamp changed mid-session; refusing. Nothing else is sent")
+    reply = R.read(camera, VERSION_PATH)
+    if (type(reply) is not tuple or len(reply) != 2 or reply[0] is not True
+            or type(reply[1]) is not bytes or reply[1] not in EXPECTED_VERSION_RAW):
+        raise c.StopTest("Missing or inexact version.txt raw stamp")
+    build = reply[1].decode("ascii").rstrip("\n")
+    raw_hex = reply[1].hex()
+    prev_raw = root_results.get("verified_service_version_raw_hex", raw_hex)
+    if type(prev_raw) is not str or prev_raw != raw_hex:
+        raise c.StopTest("version.txt raw stamp changed mid-session")
     root_results["verified_service_version_raw_hex"] = raw_hex
     root_results["known_answer_failed"] = False
     root_results["verified_service_model"] = {"model": MODEL, "build": build, "source": "version.txt"}

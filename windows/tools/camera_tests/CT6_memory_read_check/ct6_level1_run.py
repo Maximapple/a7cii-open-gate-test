@@ -1108,6 +1108,9 @@ def remove_leftover(session, camera, out, data):
     remove(session, camera, left)
     gone = left.get("library_on_camera_after") is False
     out["leftover_removed"] = {"sha256": sha, "name": KNOWN_LIBS[sha], "bytes": len(data), "remove_status": left.get("remove_status"), "gone": gone}
+    if "remove_error" in left or "confirm_error" in left:
+        out["cleanup_unverified"] = True
+        raise c.StopTest("Leftover helper removal encountered an error")
     if not gone:
         raise c.StopTest("the library an earlier session left on the service partition (%s) could not be deleted (%s). Nothing was written."
                          % (KNOWN_LIBS[sha], text(left.get("remove_status"))))
@@ -2076,6 +2079,8 @@ def body_clear_result(session, camera, lib):
     session.say("Delete request: status %s" % text(out["delete_status"]))
     out["result_on_camera_after"] = read(camera, RESULT_PATH)[0]
     session.say("Confirmed: no result file on the RAM disk" if out["result_on_camera_after"] is False else "!! the result file is still there")
+    if out["result_on_camera_after"] is not False:
+        raise c.StopTest("Standalone result removal was not confirmed")
 
 
 def body_remove_only(session, camera, lib):
@@ -2093,6 +2098,9 @@ def body_remove_only(session, camera, lib):
     if c.sha256(data) != LIB_SHA256:
         raise c.StopTest("the libJit.so on the camera (%d bytes) is not this script's library. It is left alone." % len(data))
     remove(session, camera, out)
+    if (out.get("library_on_camera_after") is not False
+            or "remove_error" in out or "confirm_error" in out):
+        raise c.StopTest("Standalone helper removal was not confirmed")
 
 
 # ------------------------------------------------------------ simulated camera
@@ -2747,6 +2755,7 @@ def main():
     CLEAR_SHA = args.clear_result
     body = body_clear_result if (args.clear_result and args.clear_only) else body_remove_only if args.remove_only else body_run
     run_name = "level%d_run" % LEVEL + ("" if DESIGN == "og4k_data_v1" else "_" + DESIGN)
+    action_finished = False
     with c.Session("clear_result" if (args.clear_result and args.clear_only) else "remove_only" if args.remove_only else run_name, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=args.firmware_shown, level=LEVEL, design=DESIGN)
         check_lock = globals().get("check_unresolved_recovery")
@@ -2772,6 +2781,7 @@ def main():
             raise
         try:
             service_session(session, inner, lambda cam: body(session, cam, lib), lib)
+            action_finished = True
         finally:
             time.sleep(3)
             c.print_pnp(session, "after the stop request")
@@ -2781,6 +2791,9 @@ def main():
                 {False: "no (confirmed)", True: "YES", None: "not sent" if not out.get("library_sent") and not args.remove_only else "UNKNOWN"}[out.get("library_on_camera_after")]))
             print("When this test sequence is over, cold boot the camera (battery out for 10 seconds). A cold boot, or a restart, also undoes "
                   "whatever levels 5, 13, 16, 19 and 37 wrote, and ends a level 40 producer: do not cold boot between the steps of one test.")
+    # Session suppresses StopTest after recording a stopped manifest.
+    if body in (body_clear_result, body_remove_only) and not action_finished:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
